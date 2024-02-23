@@ -1,21 +1,39 @@
-package ch.epfl.chacun;/*
- *	Author:      Jeanne
- *	Date:        20/02/2024
- */
+package ch.epfl.chacun;
 
 import java.util.List;
 
+/** The four cardinal directions.
+ *
+ * @author Jeanne
+ * @author Guillaume
+ */
 public enum Direction {
-    N, E, S, W;
 
+    // The four cardinal directions.
+    N,
+    E,
+    S,
+    W;
+
+    // The list of all the directions.
     public static final List<Direction> ALL = List.of(Direction.values());
 
+    // The number of directions.
     public static final int COUNT = ALL.size();
 
+    /** The new direction obtained by rotating by the given rotation.
+     *
+     * @param rotation the rotation to apply
+     * @return the new direction obtained
+     */
     public Direction rotated(Rotation rotation) {
         return ALL.get((this.ordinal() + rotation.ordinal()) % COUNT);
     }
 
+    /** Obtain the opposite direction of the current one.
+     *
+     * @return the opposite direction
+     */
     public Direction opposite() {
         return ALL.get((this.ordinal() + 2) % COUNT);
     }

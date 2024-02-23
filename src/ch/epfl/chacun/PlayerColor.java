@@ -1,11 +1,21 @@
-package ch.epfl.chacun;/*
- *	Author:      Jeanne
- *	Date:        19/02/2024
- */
+package ch.epfl.chacun;
+
 import java.util.List;
 
+/** An enumeration of the different colors a player can have.
+ *
+ * @author Jeanne
+ * @author Guillaume
+ */
 public enum PlayerColor {
-    RED, BLUE, GREEN, YELLOW, PURPLE;
 
+    // The different colors a player can have
+    RED,
+    BLUE,
+    GREEN,
+    YELLOW,
+    PURPLE;
+
+    // A list of all the colors
     public static final List<PlayerColor> ALL = List.of(PlayerColor.values());
 }
