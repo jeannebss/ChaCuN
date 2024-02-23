@@ -26,4 +26,5 @@ public enum Rotation {
     public int degreesCW(){
         return this.ordinal() * 90;
     }
+
 }
