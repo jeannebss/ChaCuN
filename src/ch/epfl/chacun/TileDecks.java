@@ -33,7 +33,6 @@ public record TileDecks(List<Tile> startTiles, List<Tile> normalTiles, List<Tile
             return normalTiles.getFirst();
         else
             return menhirTiles.getFirst();
-
     }
 
     public TileDecks withTopTileDrawn(Tile.Kind kind) {
@@ -43,14 +42,13 @@ public record TileDecks(List<Tile> startTiles, List<Tile> normalTiles, List<Tile
 
         if (kind == Tile.Kind.START) {
             startTiles.remove(0);
-            return new TileDecks(startTiles, normalTiles, menhirTiles);
         } else if (kind == Tile.Kind.NORMAL) {
             normalTiles.remove(0);
-            return new TileDecks(startTiles, normalTiles, menhirTiles);
         } else {
             menhirTiles.remove(0);
-            return new TileDecks(startTiles, normalTiles, menhirTiles);
         }
+        return new TileDecks(startTiles, normalTiles, menhirTiles);
+
     }
 
     //public TileDecks withTopTileDrawnUntil(Tile.Kind kind, Predicate<Tile> predicate);
