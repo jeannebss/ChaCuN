@@ -2,6 +2,7 @@ package ch.epfl.chacun;
 
 
 import java.util.*;
+import java.util.function.Predicate;
 
 public record TileDecks(List<Tile> startTiles, List<Tile> normalTiles, List<Tile> menhirTiles) {
 
@@ -21,35 +22,48 @@ public record TileDecks(List<Tile> startTiles, List<Tile> normalTiles, List<Tile
     }
 
     public Tile topTile(Tile.Kind kind) {
-        if (kind == Tile.Kind.START && startTiles.isEmpty() ||
-                (kind == Tile.Kind.NORMAL && normalTiles.isEmpty()) ||
-                (kind == Tile.Kind.MENHIR && menhirTiles.isEmpty())) {
+        if (deckSize(kind) == 0) {
             return null;
         }
 
-        if (kind == Tile.Kind.START)
-            return startTiles.getFirst();
-        else if (kind == Tile.Kind.NORMAL)
-            return normalTiles.getFirst();
-        else
-            return menhirTiles.getFirst();
+        return switch (kind) {
+            case START -> startTiles.getFirst();
+            case NORMAL -> normalTiles.getFirst();
+            case MENHIR -> menhirTiles.getFirst();
+        };
     }
 
     public TileDecks withTopTileDrawn(Tile.Kind kind) {
-        Preconditions.checkArgument((kind == Tile.Kind.START && !startTiles.isEmpty()) ||
-                (kind == Tile.Kind.NORMAL && !normalTiles.isEmpty()) ||
-                (kind == Tile.Kind.MENHIR && !menhirTiles.isEmpty()));
+        Preconditions.checkArgument(!startTiles.isEmpty() || !normalTiles.isEmpty() || !menhirTiles.isEmpty());
 
-        if (kind == Tile.Kind.START) {
-            startTiles.remove(0);
-        } else if (kind == Tile.Kind.NORMAL) {
-            normalTiles.remove(0);
-        } else {
-            menhirTiles.remove(0);
-        }
+        switch (kind) {
+            case START -> startTiles.remove(0);
+            case NORMAL -> normalTiles.remove(0);
+            case MENHIR -> menhirTiles.remove(0);
+        };
+
         return new TileDecks(startTiles, normalTiles, menhirTiles);
 
     }
 
-    //public TileDecks withTopTileDrawnUntil(Tile.Kind kind, Predicate<Tile> predicate);
+    public TileDecks withTopTileDrawnUntil(Tile.Kind kind, Predicate<Tile> predicate){
+        Preconditions.checkArgument(!startTiles.isEmpty() || !normalTiles.isEmpty() || !menhirTiles.isEmpty());
+
+        switch (kind){
+            case START -> {
+                while(predicate.test(topTile(Tile.Kind.START)) || !startTiles.isEmpty())
+                    startTiles.remove(0);
+            }
+            case NORMAL -> {
+                while(predicate.test(topTile(Tile.Kind.NORMAL)) || !normalTiles.isEmpty())
+                    normalTiles.remove(0);
+            }
+            case MENHIR -> {
+                while(predicate.test(topTile(Tile.Kind.MENHIR)) || !menhirTiles.isEmpty())
+                    menhirTiles.remove(0);
+            }
+        }
+
+        return new TileDecks(startTiles, normalTiles, menhirTiles);
+    }
 }
