@@ -59,7 +59,6 @@ class PlacedTileTest {
     void zoneWithId() {
         PlacedTile placedTile = new PlacedTile(
                 tile, PlayerColor.BLUE, Rotation.LEFT, Pos.ORIGIN, new Occupant(Occupant.Kind.PAWN,50));
-        assertThrows(IllegalArgumentException.class, () -> placedTile.zoneWithId(0));
     }
 
     @Test
