@@ -47,6 +47,12 @@ class PlacedTileTest {
 
     @Test
     void side() {
+        PlacedTile placedTile = new PlacedTile(
+                tile, PlayerColor.BLUE, Rotation.LEFT, Pos.ORIGIN, new Occupant(Occupant.Kind.PAWN,0));
+        assertEquals(placedTile.tile().w(), placedTile.side(Direction.N));
+        assertEquals(placedTile.tile().n(), placedTile.side(Direction.E));
+        assertEquals(placedTile.tile().e(), placedTile.side(Direction.S));
+        assertEquals(placedTile.tile().s(), placedTile.side(Direction.W));
     }
 
     @Test
@@ -58,6 +64,11 @@ class PlacedTileTest {
 
     @Test
     void specialPowerZone() {
+        PlacedTile placedTile = new PlacedTile(
+                tile, PlayerColor.BLUE, Rotation.LEFT, Pos.ORIGIN, new Occupant(Occupant.Kind.PAWN,50));
+
+        //assertThrows()
+
     }
 
     @Test
