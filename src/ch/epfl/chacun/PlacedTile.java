@@ -22,12 +22,7 @@ public record PlacedTile(Tile tile, PlayerColor placer, Rotation rotation, Pos p
     }
 
     public TileSide side(Direction direction) {
-        int ordinal;
-        if (direction.rotated(rotation).ordinal()==0){
-            ordinal = 3;
-        } else {
-            ordinal = direction.rotated(rotation).ordinal()-1;
-        }
+        int ordinal = direction.rotated(rotation.negated()).ordinal();
         return tile.sides().get(ordinal);
     }
 
@@ -108,10 +103,10 @@ public record PlacedTile(Tile tile, PlayerColor placer, Rotation rotation, Pos p
     }
 
     public int idOfZoneOccupiedBy(Occupant.Kind occupantKind){
-        if (occupant.kind() != occupantKind || occupantKind==null){
-            return -1;
-        } else {
+        if ( occupant!=null && occupant.kind() == occupantKind ){
             return occupant.zoneId();
+        } else {
+            return -1;
         }
     }
 }
