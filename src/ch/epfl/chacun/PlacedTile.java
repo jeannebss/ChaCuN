@@ -4,7 +4,9 @@ import java.util.*;
 
 public record PlacedTile(Tile tile, PlayerColor placer, Rotation rotation, Pos pos, Occupant occupant) {
     public PlacedTile {
-        Preconditions.checkArgument(tile != null && rotation != null && pos != null);
+        Objects.requireNonNull(tile);
+        Objects.requireNonNull(rotation);
+        Objects.requireNonNull(pos);
     }
 
     public PlacedTile(Tile tile, PlayerColor placer, Rotation rotation, Pos pos) {

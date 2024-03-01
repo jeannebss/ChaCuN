@@ -24,8 +24,7 @@ public record Occupant(Kind kind, int zoneId) {
      */
     public Occupant {
         Objects.requireNonNull(kind);
-        if (zoneId < 0)
-            throw new IllegalArgumentException();
+        Preconditions.checkArgument(zoneId>=0);
     }
 
     /** The method that returns the number of occupants in a zone

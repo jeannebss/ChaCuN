@@ -13,7 +13,6 @@ public record TileDecks(List<Tile> startTiles, List<Tile> normalTiles, List<Tile
     }
 
     public int deckSize(Tile.Kind kind) {
-
         return switch (kind) {
             case START -> startTiles.size();
             case NORMAL -> normalTiles.size();
@@ -41,14 +40,11 @@ public record TileDecks(List<Tile> startTiles, List<Tile> normalTiles, List<Tile
             case NORMAL -> normalTiles.remove(0);
             case MENHIR -> menhirTiles.remove(0);
         };
-
         return new TileDecks(startTiles, normalTiles, menhirTiles);
-
     }
 
     public TileDecks withTopTileDrawnUntil(Tile.Kind kind, Predicate<Tile> predicate){
         Preconditions.checkArgument(!startTiles.isEmpty() || !normalTiles.isEmpty() || !menhirTiles.isEmpty());
-
         switch (kind){
             case START -> {
                 while(predicate.test(topTile(Tile.Kind.START)) || !startTiles.isEmpty())
