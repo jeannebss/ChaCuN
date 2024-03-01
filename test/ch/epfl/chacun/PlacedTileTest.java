@@ -8,9 +8,9 @@ class PlacedTileTest {
 
     Tile tile = new Tile(0, Tile.Kind.START,
             new TileSide.Forest(new Zone.Forest(0, Zone.Forest.Kind.PLAIN)),
-            new TileSide.Forest(new Zone.Forest(0, Zone.Forest.Kind.PLAIN)),
-            new TileSide.Forest(new Zone.Forest(0, Zone.Forest.Kind.PLAIN)),
-            new TileSide.Forest(new Zone.Forest(0, Zone.Forest.Kind.PLAIN)));
+            new TileSide.Forest(new Zone.Forest(1, Zone.Forest.Kind.PLAIN)),
+            new TileSide.Forest(new Zone.Forest(2, Zone.Forest.Kind.PLAIN)),
+            new TileSide.Forest(new Zone.Forest(3, Zone.Forest.Kind.PLAIN)));
 
     @Test
     void placedTileConstructorThrowsOnNullTileRotationOrPos() {
@@ -51,6 +51,9 @@ class PlacedTileTest {
 
     @Test
     void zoneWithId() {
+        PlacedTile placedTile = new PlacedTile(
+                tile, PlayerColor.BLUE, Rotation.LEFT, Pos.ORIGIN, new Occupant(Occupant.Kind.PAWN,50));
+        assertThrows(IllegalArgumentException.class, () -> placedTile.zoneWithId(0));
     }
 
     @Test

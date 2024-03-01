@@ -41,10 +41,10 @@ public sealed interface TileSide {
         }
     }
 
-    record River(Zone.Meadow meadow, Zone.River river, Zone.Meadow meadow2) implements TileSide {
+    record River(Zone.Meadow meadow1, Zone.River river, Zone.Meadow meadow2) implements TileSide {
         @Override
         public List<Zone> zones() {
-            return List.of(meadow, river, meadow2);
+            return List.of(meadow1, river, meadow2);
         }
 
         @Override

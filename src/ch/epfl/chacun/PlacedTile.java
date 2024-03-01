@@ -22,12 +22,13 @@ public record PlacedTile(Tile tile, PlayerColor placer, Rotation rotation, Pos p
     }
 
     public TileSide side(Direction direction) {
-        return switch (direction.rotated(rotation)) {
-            case N -> tile.sides().get(0);
-            case E -> tile.sides().get(1);
-            case S -> tile.sides().get(2);
-            case W -> tile.sides().get(3);
-        };
+        int ordinal;
+        if (direction.rotated(rotation).ordinal()==0){
+            ordinal = 3;
+        } else {
+            ordinal = direction.rotated(rotation).ordinal()-1;
+        }
+        return tile.sides().get(ordinal);
     }
 
     public Zone zoneWithId(int id) {
@@ -98,7 +99,7 @@ public record PlacedTile(Tile tile, PlayerColor placer, Rotation rotation, Pos p
     }
 
     public PlacedTile withOccupant(Occupant occupant){
-        Preconditions.checkArgument(this.occupant != null);
+        Preconditions.checkArgument(this.occupant == null);
         return new PlacedTile(this.tile, this.placer, this.rotation, this.pos, occupant);
     }
 
