@@ -33,7 +33,7 @@ public record PlacedTile(Tile tile, PlayerColor placer, Rotation rotation, Pos p
 
     public Zone zoneWithId(int id) {
         for (Zone zone : tile.zones()) {
-            if (zone.tileId() == id) {
+            if (zone.id() == id) {
                 return zone;
             }
         }
