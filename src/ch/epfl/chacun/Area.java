@@ -1,0 +1,53 @@
+package ch.epfl.chacun;
+
+import java.util.HashSet;
+import java.util.List;
+import java.util.Set;
+
+
+public record Area<Z>(Set<Z> zones, List<PlayerColor> occupants, int openConnections) {
+
+    public Area{
+        if (openConnections<0)
+            throw new IllegalArgumentException();
+        zones = Set.copyOf(zones);
+        occupants = List.copyOf(occupants);
+
+    }
+
+    public static boolean hasMenhir(Area<Zone.Forest> forest){
+        for(Zone.Forest zone : forest.zones()){
+            if(zone.kind() == Zone.Forest.Kind.WITH_MENHIR)
+                return true;
+
+        }
+        return false;
+    }
+
+    public static int mushroomGroupCount(Area<Zone.Forest> forest){
+        int count = 0;
+        for(Zone.Forest zone : forest.zones()){
+            if(zone.kind() == Zone.Forest.Kind.WITH_MUSHROOMS){
+                count+=1;
+
+            }
+        }
+        return count;
+    }
+
+    static Set<Animal> animals(Area<Zone.Meadow> meadow, Set<Animal> cancelledAnimals){
+        Set<Animal> animals = new HashSet<>();
+        for(Zone.Meadow zone : meadow.zones()){
+            animals.addAll(zone.animals());
+        }
+        animals.addAll(cancelledAnimals);
+        return animals;
+    }
+    // faut faire fishcount
+
+
+
+
+
+
+}

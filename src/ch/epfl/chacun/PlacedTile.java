@@ -86,7 +86,7 @@ public record PlacedTile(Tile tile, PlayerColor placer, Rotation rotation, Pos p
             if (zone instanceof Zone.Forest || zone instanceof Zone.Meadow || zone instanceof Zone.River) {
                 occupantSet.add(new Occupant(Occupant.Kind.PAWN, zone.id()));
             }
-            if (zone instanceof Zone.River || zone instanceof Zone.Lake) {
+            if (zone instanceof Zone.River river && !river.hasLake() || zone instanceof Zone.Lake) {
                 occupantSet.add(new Occupant(Occupant.Kind.HUT, zone.id()));
             }
         }
