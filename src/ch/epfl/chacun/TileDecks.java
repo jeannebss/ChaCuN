@@ -35,20 +35,21 @@ public record TileDecks(List<Tile> startTiles, List<Tile> normalTiles, List<Tile
     public TileDecks withTopTileDrawn(Tile.Kind kind) {
         Preconditions.checkArgument(deckSize(kind)!= 0);
 
-        switch (kind) {
-            case START -> {return new TileDecks(startTiles.subList(1, startTiles.size()), normalTiles, menhirTiles);}
-            case NORMAL -> {return new TileDecks(startTiles, normalTiles.subList(1, normalTiles.size()), menhirTiles);}
-            case MENHIR -> {return new TileDecks(startTiles,normalTiles, menhirTiles.subList(1, menhirTiles.size()));}
-        }
-        return new TileDecks(startTiles, normalTiles, menhirTiles);
+        return switch (kind) {
+            case START -> new TileDecks(startTiles.subList(1, startTiles.size()), normalTiles, menhirTiles);
+            case NORMAL -> new TileDecks(startTiles, normalTiles.subList(1, normalTiles.size()), menhirTiles);
+            case MENHIR -> new TileDecks(startTiles,normalTiles, menhirTiles.subList(1, menhirTiles.size()));
+        };
+
+
     }
 
     public TileDecks withTopTileDrawnUntil(Tile.Kind kind, Predicate<Tile> predicate){
-        Preconditions.checkArgument(!startTiles.isEmpty() || !normalTiles.isEmpty() || !menhirTiles.isEmpty());
 
-        if (!predicate.test(topTile(kind))){
-            return(withTopTileDrawn(kind).withTopTileDrawnUntil(kind, predicate));
-        } else
-            return this;
+        if (!predicate.test(this.topTile(kind)) && deckSize(kind) != 0){
+            return this.withTopTileDrawn(kind).withTopTileDrawnUntil(kind, predicate);
+
+        }
+        return this;
     }
 }
