@@ -34,7 +34,7 @@ public record Area<Z extends Zone>(Set<Z> zones, List<PlayerColor> occupants, in
         return count;
     }
 
-    static Set<Animal> animals(Area<Zone.Meadow> meadow, Set<Animal> cancelledAnimals) {
+    public static Set<Animal> animals(Area<Zone.Meadow> meadow, Set<Animal> cancelledAnimals) {
         Set<Animal> animals = new HashSet<>();
         for (Zone.Meadow zone : meadow.zones()) {
             for (Animal animal : zone.animals()) {
@@ -167,6 +167,19 @@ public record Area<Z extends Zone>(Set<Z> zones, List<PlayerColor> occupants, in
     }
 
     public Set<Integer> tileIds(){
+        Set<Integer> set = new HashSet<>();
+        for (Zone zone : zones){
+            set.add(zone.id());
+        }
+        return set;
+    }
 
+    public Zone zoneWithSpecialPower(Zone.SpecialPower specialPower){
+        for (Zone zone : zones){
+            if (zone.specialPower().equals(specialPower)){
+                return zone;
+            }
+        }
+        return null;
     }
 }
