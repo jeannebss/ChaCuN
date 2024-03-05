@@ -42,7 +42,6 @@ public record Area<Z extends Zone>(Set<Z> zones, List<PlayerColor> occupants, in
                     if(cancelledAnimals.add(animal))
                         animals.add(animal);
                 }
-
             }
         }
 
