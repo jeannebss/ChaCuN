@@ -144,4 +144,22 @@ public record Area<Z extends Zone>(Set<Z> zones, List<PlayerColor> occupants, in
         occupantsWithTheNewOne.add(occupant);
         return new Area<>(zones,occupantsWithTheNewOne,openConnections);
     }
+
+    public Area<Z> withoutOccupant(PlayerColor occupant){
+        Preconditions.checkArgument(occupants.contains(occupant));
+        List<PlayerColor> occupantsWithoutOne = occupants;
+        occupantsWithoutOne.remove(occupant);
+        return new Area<>(zones, occupantsWithoutOne, openConnections);
+    }
+
+    public Area<Z> withoutOccupants(){
+        //List<PlayerColor> noOccupants= occupants;
+        //noOccupants.removeAll(occupants);
+        List<PlayerColor> noOccupants = new ArrayList<>();
+        return new Area<>(zones,noOccupants,openConnections);
+    }
+
+    public Set<Integer> tileIds(){
+
+    }
 }
