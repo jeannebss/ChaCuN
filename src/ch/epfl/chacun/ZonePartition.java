@@ -40,12 +40,13 @@ public record ZonePartition<Z extends Zone>(Set<Area<Z>> areas) {
 
         public void addInitialOccupant(Z zone, PlayerColor color){
 
-            for (Area area : areaPartition){
+            for (Area<Z> area : areaPartition){
+                Preconditions.checkArgument(!area.isOccupied());
                 if (area.zones().contains(zone)){
                     Preconditions.checkArgument(!area.isOccupied());
                     List<PlayerColor> addedOccupant = new ArrayList<>();
                     addedOccupant.add(color);
-                    Area newArea = new Area(area.zones(),addedOccupant, area.openConnections());
+                    Area<Z> newArea = new Area<Z>(area.zones(),addedOccupant, area.openConnections());
                     areaPartition.remove(area);
                     areaPartition.add(newArea);
                     return;
@@ -56,12 +57,12 @@ public record ZonePartition<Z extends Zone>(Set<Area<Z>> areas) {
         }
 
         public void removeOccupant(Z zone, PlayerColor color){
-            for (Area area : areaPartition){
+            for (Area<Z> area : areaPartition){
+                Preconditions.checkArgument(area.occupants().contains(color));
                 if (area.zones().contains(zone)){
-                    Preconditions.checkArgument(area.occupants().contains(color));
                     List<PlayerColor> removedOccupant = area.occupants();
                     removedOccupant.remove(color);
-                    Area newArea = new Area(area.zones(),removedOccupant, area.openConnections());
+                    Area<Z> newArea = new Area<Z>(area.zones(),removedOccupant, area.openConnections());
                     areaPartition.remove(area);
                     areaPartition.add(newArea);
                     return;
@@ -71,9 +72,9 @@ public record ZonePartition<Z extends Zone>(Set<Area<Z>> areas) {
         }
 
         public void removeAllOccupantsOf(Area<Z> area){
-            for (Area areaOfAreas : areaPartition){
+            for (Area<Z> areaOfAreas : areaPartition){
                 if (areaOfAreas.equals(area)){
-                    Area newArea = new Area(area.zones(),new ArrayList<>(), area.openConnections());
+                    Area<Z> newArea = new Area<Z>(area.zones(),new ArrayList<>(), area.openConnections());
                     areaPartition.remove(area);
                     areaPartition.add(newArea);
                     return;
@@ -83,9 +84,9 @@ public record ZonePartition<Z extends Zone>(Set<Area<Z>> areas) {
         }
 
         public void union(Z zone1, Z zone2){
-            Area area1 = null;
-            Area area2 = null;
-            for (Area area : areaPartition){
+            Area<Z> area1 = null;
+            Area<Z> area2 = null;
+            for (Area<Z> area : areaPartition){
                 if (area.zones().contains(zone1)){
                     area1 = area;
                 }
