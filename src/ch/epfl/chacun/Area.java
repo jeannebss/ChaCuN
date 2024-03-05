@@ -54,9 +54,10 @@ public record Area<Z>(Set<Z> zones, List<PlayerColor> occupants, int openConnect
 
     public static int riverSystemFishCount(Area<Zone.Water> riverSystem){
         int count = 0;
-        for(Zone.River : riverSystem.zones()){
+        for(Zone.Water zone : riverSystem.zones()){
             count += zone.fishCount();
         }
+        return count;
     }
 
 
