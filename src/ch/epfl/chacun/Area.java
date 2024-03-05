@@ -37,17 +37,31 @@ public record Area<Z>(Set<Z> zones, List<PlayerColor> occupants, int openConnect
 
     static Set<Animal> animals(Area<Zone.Meadow> meadow, Set<Animal> cancelledAnimals){
         Set<Animal> animals = new HashSet<>();
-        for(Zone.Meadow zone : meadow.zones()){
-            animals.addAll(zone.animals());
+        for (Zone.Meadow zone : meadow.zones()) {
+            for (Animal animal : zone.animals()) {
+                boolean mustBeTrue = true;
+                for (Animal cancelled : cancelledAnimals) {
+                    if (!animals.equals(cancelled))
+                        mustBeTrue = false;
+                }
+                if (mustBeTrue)
+                    animals.add(animal);
+            }
         }
-        animals.addAll(cancelledAnimals);
+
         return animals;
     }
 
     public static int riverFishCount(Area<Zone.River> river){
         int count = 0;
-        for(Zone.River zone : river.zones()){
-            count += zone.fishCount();
+        for (Zone.River zone : river.zones()) {
+            if (zone.hasLake() && lakes.add(zone.lake())) { // est ce que le .add dans le if fait la fonction ou juste la boolean
+                lakes.add(zone.lake());
+                count += zone.fishCount();
+                count += zone.lake().fishCount();
+            } else {
+                count += zone.fishCount();
+            }
         }
         return count;
     }
@@ -60,6 +74,23 @@ public record Area<Z>(Set<Z> zones, List<PlayerColor> occupants, int openConnect
         return count;
     }
 
+    public static int lakeCount(Area<Zone.Water> riverSystem) {
+        Set<Animal> lakes = new HashSet<>();
+        int count = 0;
+        for (Zone.Water zone : riverSystem.zones()) {
+
+
+        }
+        return count;
+    }
+
+    public boolean isClosed() {
+        return openConnections == 0;
+    }
+
+    public boolean isOccupied() {
+        return !occupants.isEmpty();
+    }
 
 
 
