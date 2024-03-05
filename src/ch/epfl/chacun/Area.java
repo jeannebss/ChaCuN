@@ -1,147 +1,68 @@
 package ch.epfl.chacun;
 
-import java.util.*;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Set;
 
 
-public record Area<Z extends Zone>(Set<Z> zones, List<PlayerColor> occupants, int openConnections) {
+public record Area<Z>(Set<Z> zones, List<PlayerColor> occupants, int openConnections) {
 
-    public Area {
-        if (openConnections < 0)
+    public Area{
+        if (openConnections<0)
             throw new IllegalArgumentException();
         zones = Set.copyOf(zones);
-        List<PlayerColor> sortedOccupants = new ArrayList<>(occupants);
-        Collections.sort(sortedOccupants);
-        occupants = List.copyOf(sortedOccupants);
+        occupants = List.copyOf(occupants);
 
     }
 
-    public static boolean hasMenhir(Area<Zone.Forest> forest) {
-        for (Zone.Forest zone : forest.zones()) {
-            if (zone.kind() == Zone.Forest.Kind.WITH_MENHIR)
+    public static boolean hasMenhir(Area<Zone.Forest> forest){
+        for(Zone.Forest zone : forest.zones()){
+            if(zone.kind() == Zone.Forest.Kind.WITH_MENHIR)
                 return true;
 
         }
         return false;
     }
 
-    public static int mushroomGroupCount(Area<Zone.Forest> forest) {
+    public static int mushroomGroupCount(Area<Zone.Forest> forest){
         int count = 0;
-        for (Zone.Forest zone : forest.zones()) {
-            if (zone.kind() == Zone.Forest.Kind.WITH_MUSHROOMS) {
-                count += 1;
+        for(Zone.Forest zone : forest.zones()){
+            if(zone.kind() == Zone.Forest.Kind.WITH_MUSHROOMS){
+                count+=1;
 
             }
         }
         return count;
     }
 
-    static Set<Animal> animals(Area<Zone.Meadow> meadow, Set<Animal> cancelledAnimals) {
+    static Set<Animal> animals(Area<Zone.Meadow> meadow, Set<Animal> cancelledAnimals){
         Set<Animal> animals = new HashSet<>();
-        for (Zone.Meadow zone : meadow.zones()) {
-            for (Animal animal : zone.animals()) {
-                boolean mustBeTrue = true;
-                for (Animal cancelled : cancelledAnimals) {
-                    if (!animals.equals(cancelled))
-                        mustBeTrue = false;
-                }
-                if (mustBeTrue)
-                    animals.add(animal);
-            }
+        for(Zone.Meadow zone : meadow.zones()){
+            animals.addAll(zone.animals());
         }
-
+        animals.addAll(cancelledAnimals);
         return animals;
     }
 
-
-    public static int riverFishCount(Area<Zone.River> river) {
-        Set<Zone.Lake> lakes = new HashSet<>();
+    public static int riverFishCount(Area<Zone.River> river){
         int count = 0;
-        for (Zone.River zone : river.zones()) {
-            if (zone.hasLake() && lakes.add(zone.lake())) { // est ce que le .add dans le if fait la fonction ou juste la boolean
-                lakes.add(zone.lake());
-                count += zone.fishCount();
-                count += zone.lake().fishCount();
-            } else {
-                count += zone.fishCount();
-            }
-        }
-        return count;
-    }
-
-    public static int riverSystemFishCount(Area<Zone.Water> riverSystem) {
-        int count = 0;
-        for (Zone.Water zone : riverSystem.zones()) {
+        for(Zone.River zone : river.zones()){
             count += zone.fishCount();
         }
         return count;
     }
 
-    public static int lakeCount(Area<Zone.Water> riverSystem) {
-        Set<Animal> lakes = new HashSet<>();
+    public static int riverSystemFishCount(Area<Zone.Water> riverSystem){
         int count = 0;
-        for (Zone.Water zone : riverSystem.zones()) {
-
-
+        for(Zone.Water zone : riverSystem.zones()){
+            count += zone.fishCount();
         }
         return count;
     }
 
-    public boolean isClosed() {
-        return openConnections == 0;
-    }
 
-    public boolean isOccupied() {
-        return !occupants.isEmpty();
-    }
 
-    public Set<PlayerColor> majorityOccupants() {
-        int[] table = new int[PlayerColor.ALL.size()];
-        for (PlayerColor playerColor : occupants) {
-            table[playerColor.ordinal()]++;
-        }
 
-        Set<PlayerColor> playerColor = new HashSet<>();
 
-        int max = Arrays.stream(table).max().getAsInt();
-        /**
-         * int max = 0;
-         * for (int number : table) {
-            if (number > max) {
-                max = number;
-            }
-        }
-         **/
-        if (max > 0) {
-            for (int i = 0; i < table.length; ++i) {
-                if (table[i] == max) {
-                    for (PlayerColor playerColor1 : occupants) {
-                        if (playerColor1.equals(PlayerColor.ALL.get(i))) {
-                            playerColor.add(playerColor1);
-                        }
-                    }
-                }
-            }
-            return playerColor;
-        } else
-            return null;
-    }
 
-    public Area<Z> connectTo(Area<Z> that){
-        if (this.equals(that)){
-            return new Area<>(zones,occupants,openConnections-2);
-        } else {
-            Set<Z> allZones = this.zones;
-            allZones.addAll(that.zones);
-            List<PlayerColor> allOccupants = occupants;
-            allOccupants.addAll(that.occupants);
-            return new Area<>(allZones,allOccupants,openConnections + that.openConnections -2);
-        }
-    }
-
-    public Area<Z> withInitialOccupant(PlayerColor occupant){
-        Preconditions.checkArgument(!isOccupied());
-        List<PlayerColor> occupantsWithTheNewOne = occupants;
-        occupantsWithTheNewOne.add(occupant);
-        return new Area<>(zones,occupantsWithTheNewOne,openConnections);
-    }
 }
