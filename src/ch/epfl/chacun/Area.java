@@ -43,7 +43,21 @@ public record Area<Z>(Set<Z> zones, List<PlayerColor> occupants, int openConnect
         animals.addAll(cancelledAnimals);
         return animals;
     }
-    // faut faire fishcount
+
+    public static int riverFishCount(Area<Zone.River> river){
+        int count = 0;
+        for(Zone.River zone : river.zones()){
+            count += zone.fishCount();
+        }
+        return count;
+    }
+
+    public static int riverSystemFishCount(Area<Zone.Water> riverSystem){
+        int count = 0;
+        for(Zone.River : riverSystem.zones()){
+            count += zone.fishCount();
+        }
+    }
 
 
 
