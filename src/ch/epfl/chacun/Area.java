@@ -76,11 +76,19 @@ public record Area<Z extends Zone>(Set<Z> zones, List<PlayerColor> occupants, in
     }
 
     public static int lakeCount(Area<Zone.Water> riverSystem) {
-        Set<Animal> lakes = new HashSet<>();
+        Set<Zone.Lake> lakes = new HashSet<>();
         int count = 0;
         for (Zone.Water zone : riverSystem.zones()) {
-
-
+            boolean shouldBeTrue = true;
+            for(Zone.Lake lake : lakes) {
+                if (((Zone.River) zone).hasLake() && !lakes.add(((Zone.River) zone).lake())) {
+                    shouldBeTrue = false;
+                }
+            }
+            if (shouldBeTrue && ((Zone.River) zone).hasLake()) {
+                count += 1;
+                lakes.add(((Zone.River)zone).lake());
+            }
         }
         return count;
     }
