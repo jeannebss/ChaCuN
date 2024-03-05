@@ -43,7 +43,7 @@ public record ZonePartition<Z extends Zone>(Set<Area<Z>> areas) {
             for (Area<Z> area : areaPartition){
                 Preconditions.checkArgument(!area.isOccupied());
                 if (area.zones().contains(zone)){
-                    Preconditions.checkArgument(!area.isOccupied());
+
                     List<PlayerColor> addedOccupant = new ArrayList<>();
                     addedOccupant.add(color);
                     Area<Z> newArea = new Area<Z>(area.zones(),addedOccupant, area.openConnections());
