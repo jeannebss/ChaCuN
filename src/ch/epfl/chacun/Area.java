@@ -6,8 +6,7 @@ import java.util.*;
 public record Area<Z extends Zone>(Set<Z> zones, List<PlayerColor> occupants, int openConnections) {
 
     public Area {
-        if (openConnections < 0)
-            throw new IllegalArgumentException();
+        Preconditions.checkArgument(openConnections >= 0);
         zones = Set.copyOf(zones);
         List<PlayerColor> sortedOccupants = new ArrayList<>(occupants);
         Collections.sort(sortedOccupants);
