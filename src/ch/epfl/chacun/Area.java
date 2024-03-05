@@ -18,7 +18,6 @@ public record Area<Z extends Zone>(Set<Z> zones, List<PlayerColor> occupants, in
         for (Zone.Forest zone : forest.zones()) {
             if (zone.kind() == Zone.Forest.Kind.WITH_MENHIR)
                 return true;
-
         }
         return false;
     }
@@ -40,11 +39,10 @@ public record Area<Z extends Zone>(Set<Z> zones, List<PlayerColor> occupants, in
             for (Animal animal : zone.animals()) {
                 boolean mustBeTrue = true;
                 for (Animal cancelled : cancelledAnimals) {
-                    if (!animals.equals(cancelled))
-                        mustBeTrue = false;
+                    if(cancelledAnimals.add(animal))
+                        animals.add(animal);
                 }
-                if (mustBeTrue)
-                    animals.add(animal);
+
             }
         }
 

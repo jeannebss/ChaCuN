@@ -1,0 +1,193 @@
+package ch.epfl.chacun;
+import static org.junit.jupiter.api.Assertions.*;
+
+import ch.epfl.chacun.Area;
+import ch.epfl.chacun.PlayerColor;
+import ch.epfl.chacun.Zone;
+
+import org.junit.jupiter.api.Test;
+
+import java.util.*;
+
+public class AreaTest {
+
+    @Test
+    public void testAreaCreation() {
+        Set<Zone> zones = new HashSet<>();
+        zones.add(new Zone.River(1002, 1, new Zone.Lake(1, 1, Zone.SpecialPower.SHAMAN)));
+        zones.add(new Zone.Forest(1000, Zone.Forest.Kind.WITH_MENHIR));
+        List<PlayerColor> occupants = new ArrayList<>();
+        occupants.add(PlayerColor.RED);
+        occupants.add(PlayerColor.BLUE);
+        Area<Zone> area = new Area<>(zones, occupants, 2);
+        assertEquals(zones, area.zones());
+        assertEquals(occupants, area.occupants());
+        assertEquals(2, area.openConnections());
+    }
+
+    @Test//(expected = IllegalArgumentException.class)
+    public void testNegativeOpenConnections() {
+        Set<Zone> zones = new HashSet<>();
+        zones.add(new Zone.River(1002, 1, new Zone.Lake(1, 1, Zone.SpecialPower.SHAMAN)));
+        List<PlayerColor> occupants = new ArrayList<>();
+        assertThrows(IllegalArgumentException.class, ()-> new Area<>(zones, occupants, -1));
+    }
+
+    @Test
+    public void testSortedOccupants() {
+        Set<Zone> zones = new HashSet<>();
+        zones.add(new Zone.River(1002, 1, new Zone.Lake(1, 1, Zone.SpecialPower.SHAMAN)));
+        List<PlayerColor> occupants = new ArrayList<>();
+        occupants.add(PlayerColor.RED);
+        occupants.add(PlayerColor.BLUE);
+        Area<Zone> area = new Area<>(zones, occupants, 2);
+        List<PlayerColor> expectedOccupants = new ArrayList<>(List.of(PlayerColor.RED, PlayerColor.BLUE));
+        assertEquals(expectedOccupants, area.occupants());
+    }
+
+    @Test
+    public void testImmutableFields() {
+        Set<Zone> zones = new HashSet<>();
+        zones.add(new Zone.River(1002, 1, new Zone.Lake(1, 1, Zone.SpecialPower.SHAMAN)));
+        List<PlayerColor> occupants = new ArrayList<>();
+        occupants.add(PlayerColor.RED);
+        Area<Zone> area = new Area<>(zones, occupants, 2);
+        assertThrows(UnsupportedOperationException.class, () -> area.zones().add(new Zone.River(1002, 1, new Zone.Lake(1, 1, Zone.SpecialPower.SHAMAN))));
+        assertThrows(UnsupportedOperationException.class, () -> area.occupants().add(PlayerColor.BLUE));
+    }
+
+    @Test
+    public void testEqualsAndHashCode() {
+        Set<Zone> zones1 = new HashSet<>();
+        zones1.add(new Zone.River(1002, 1, new Zone.Lake(1, 1, Zone.SpecialPower.SHAMAN)));
+        Set<Zone> zones2 = new HashSet<>();
+        zones2.add(new Zone.River(1002, 1, new Zone.Lake(1, 1, Zone.SpecialPower.SHAMAN)));
+        List<PlayerColor> occupants1 = new ArrayList<>();
+        occupants1.add(PlayerColor.RED);
+        List<PlayerColor> occupants2 = new ArrayList<>();
+        occupants2.add(PlayerColor.RED);
+        Area<Zone> area1 = new Area<>(zones1, occupants1, 2);
+        Area<Zone> area2 = new Area<>(zones2, occupants2, 2);
+        assertEquals(area1, area2);
+        assertEquals(area1.hashCode(), area2.hashCode());
+    }
+
+    @Test
+    public void testHasMenhirNoMenhir() {
+        Set<Zone.Forest> zones = new HashSet<>();
+        zones.add(new Zone.Forest(1001, Zone.Forest.Kind.WITH_MENHIR));
+        zones.add(new Zone.Forest(1000, Zone.Forest.Kind.PLAIN));
+        Area<Zone.Forest> area = new Area<>(zones, Collections.emptyList(), 2);
+        assertTrue(Area.hasMenhir(area));
+    }
+
+    @Test
+    public void testHasMenhirWithMenhir() {
+        Set<Zone.Forest> zones = new HashSet<>();
+        zones.add(new Zone.Forest(100, Zone.Forest.Kind.PLAIN));
+        zones.add(new Zone.Forest(101, Zone.Forest.Kind.WITH_MENHIR));
+        Area<Zone.Forest> area = new Area<>(zones, Collections.emptyList(), 2);
+        assertTrue(Area.hasMenhir(area));
+    }
+
+    @Test
+    public void testHasMenhirEmptyForest() {
+        Set<Zone.Forest> zones = new HashSet<>();
+        Area<Zone.Forest> area = new Area<>(zones, Collections.emptyList(), 2);
+        assertFalse(Area.hasMenhir(area));
+    }
+
+
+    @Test
+    public void testMushroomGroupCountNoMushrooms() {
+        Set<Zone.Forest> zones = new HashSet<>();
+        zones.add(new Zone.Forest(1, Zone.Forest.Kind.PLAIN));
+        zones.add(new Zone.Forest(2, Zone.Forest.Kind.PLAIN));
+        Area<Zone.Forest> area = new Area<>(zones, Collections.emptyList(), 2);
+        assertEquals(0, Area.mushroomGroupCount(area));
+    }
+
+    @Test
+    public void testMushroomGroupCountOneMushroomGroup() {
+        Set<Zone.Forest> zones = new HashSet<>();
+        zones.add(new Zone.Forest(5, Zone.Forest.Kind.PLAIN));
+        zones.add(new Zone.Forest(12, Zone.Forest.Kind.WITH_MUSHROOMS));
+        Area<Zone.Forest> area = new Area<>(zones, Collections.emptyList(), 2);
+        assertEquals(1, Area.mushroomGroupCount(area));
+    }
+
+    @Test
+    public void testMushroomGroupCountMultipleMushroomGroups() {
+        Set<Zone.Forest> zones = new HashSet<>();
+        zones.add(new Zone.Forest(4, Zone.Forest.Kind.WITH_MUSHROOMS));
+        zones.add(new Zone.Forest(3, Zone.Forest.Kind.WITH_MUSHROOMS));
+        Area<Zone.Forest> area = new Area<>(zones, Collections.emptyList(), 2);
+        assertEquals(2, Area.mushroomGroupCount(area));
+    }
+
+    @Test
+    public void testMushroomGroupCountEmptyForest() {
+        Set<Zone.Forest> zones = new HashSet<>();
+        Area<Zone.Forest> area = new Area<>(zones, Collections.emptyList(), 2);
+        assertEquals(0, Area.mushroomGroupCount(area));
+    }
+
+    public void testAnimalsNoAnimals() {
+        Set<Zone.Meadow> zones = new HashSet<>();
+        zones.add(new Zone.Meadow(1, Collections.emptyList(), Zone.SpecialPower.HUNTING_TRAP));
+        zones.add(new Zone.Meadow(3, Collections.emptyList(), Zone.SpecialPower.SHAMAN));
+        Area<Zone.Meadow> area = new Area<>(zones, Collections.emptyList(), 2);
+        Set<Animal> cancelledAnimals = new HashSet<>();
+        cancelledAnimals.add(new Animal(1, Animal.Kind.MAMMOTH));
+        assertEquals(0, Area.animals(area, cancelledAnimals).size());
+    }
+
+    @Test
+    public void testAnimalsOneAnimalNotCancelled() {
+        Set<Zone.Meadow> zones = new HashSet<>();
+        List<Animal> animals = new ArrayList<>();
+        animals.add(new Animal(3, Animal.Kind.AUROCHS));
+        zones.add(new Zone.Meadow(42, animals, Zone.SpecialPower.PIT_TRAP));
+        Area<Zone.Meadow> area = new Area<>(zones, Collections.emptyList(), 2);
+        Set<Animal> cancelledAnimals = new HashSet<>();
+        cancelledAnimals.add(new Animal(7, Animal.Kind.MAMMOTH));
+        assertEquals(1, Area.animals(area, cancelledAnimals).size());
+    }
+
+    @Test
+    public void testAnimalsMultipleAnimalsNotCancelled() {
+        Set<Zone.Meadow> zones = new HashSet<>();
+        List<Animal> animals = new ArrayList<>();
+        animals.add(new Animal(3, Animal.Kind.MAMMOTH));
+        animals.add(new Animal(4, Animal.Kind.AUROCHS));
+        zones.add(new Zone.Meadow(23, animals, Zone.SpecialPower.RAFT));
+        Area<Zone.Meadow> area = new Area<>(zones, Collections.emptyList(), 2);
+        Set<Animal> cancelledAnimals = new HashSet<>();
+        cancelledAnimals.add(new Animal(1, Animal.Kind.DEER));
+        assertEquals(2, Area.animals(area, cancelledAnimals).size());
+    }
+
+    @Test
+    public void testAnimalsAllAnimalsCancelled() {
+        Set<Zone.Meadow> zones = new HashSet<>();
+        List<Animal> animals = new ArrayList<>();
+        animals.add(new Animal(6, Animal.Kind.DEER));
+        animals.add(new Animal(3, Animal.Kind.TIGER));
+        zones.add(new Zone.Meadow(45, animals, Zone.SpecialPower.WILD_FIRE));
+        Area<Zone.Meadow> area = new Area<>(zones, Collections.emptyList(), 2);
+        Set<Animal> cancelledAnimals = new HashSet<>(animals);
+        assertEquals(0, Area.animals(area, cancelledAnimals).size());
+    }
+
+    @Test
+    public void testAnimalsEmptyMeadow() {
+        Set<Zone.Meadow> zones = new HashSet<>();
+        Area<Zone.Meadow> area = new Area<>(zones, Collections.emptyList(), 2);
+        Set<Animal> cancelledAnimals = new HashSet<>();
+        cancelledAnimals.add(new Animal(90, Animal.Kind.TIGER));
+        assertEquals(0, Area.animals(area, cancelledAnimals).size());
+    }
+
+
+
+}
