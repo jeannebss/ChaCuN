@@ -2,6 +2,9 @@ package ch.epfl.chacun;
 
 /**
  * A record representing an animal in the game
+ *
+ * @param id the id of the animal
+ * @param kind the kind of the animal
  * @author Jeanne
  * @author Guillaume
  */

@@ -6,6 +6,9 @@ import java.util.*;
  * A record representing an area of a tile
  *
  * @param <Z> the type of the zone
+ * @param zones the zones of the area
+ * @param occupants the occupants of the area
+ * @param openConnections the open connections of the area
  * @author Jeanne
  * @author Guillaume
  */
