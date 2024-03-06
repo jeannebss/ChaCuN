@@ -188,6 +188,47 @@ public class AreaTest {
         assertEquals(0, Area.animals(area, cancelledAnimals).size());
     }
 
+    @Test
+    public void testRiverFishCountNoLakes() {
+        Set<Zone.River> zones = new HashSet<>();
+        zones.add(new Zone.River(0, 0, new Zone.Lake(997, 0, Zone.SpecialPower.LOGBOAT)));
+        zones.add(new Zone.River(2, 2, new Zone.Lake(996, 0, Zone.SpecialPower.LOGBOAT)));
+        Area<Zone.River> area = new Area<>(zones, Collections.emptyList(), 2);
+        assertEquals(2, Area.riverFishCount(area));
+    }
+
+    @Test
+    public void testRiverFishCountWithLakes() {
+        Set<Zone.River> zones = new HashSet<>();
+        zones.add(new Zone.River(0, 0, new Zone.Lake(998, 0, Zone.SpecialPower.LOGBOAT)));
+        Zone.Lake lake1 = new Zone.Lake(1000, 2, Zone.SpecialPower.LOGBOAT);
+        zones.add(new Zone.River(1283, 0, lake1));
+        zones.add(new Zone.River(267, 3, new Zone.Lake(999, 0, Zone.SpecialPower.LOGBOAT)));
+        Zone.Lake lake2 = new Zone.Lake(5, 5, Zone.SpecialPower.LOGBOAT);
+        zones.add(new Zone.River(134, 0, lake2));
+        Area<Zone.River> area = new Area<>(zones, Collections.emptyList(), 2);
+        assertEquals(10, Area.riverFishCount(area)); // 0 + 3 + 2 + 5
+    }
+
+    @Test
+    public void testRiverFishCountSomeLakes() {
+        Set<Zone.River> zones = new HashSet<>();
+        zones.add(new Zone.River(1, 0, new Zone.Lake(1000, 0, Zone.SpecialPower.LOGBOAT)));
+        Zone.Lake lake1 = new Zone.Lake(2, 3, Zone.SpecialPower.RAFT);
+        zones.add(new Zone.River(3, 0, lake1));
+        zones.add(new Zone.River(4, 2, new Zone.Lake(1001, 0, Zone.SpecialPower.LOGBOAT)));
+        zones.add(new Zone.River(5, 5, new Zone.Lake(1002, 0, Zone.SpecialPower.LOGBOAT)));
+        Area<Zone.River> area = new Area<>(zones, Collections.emptyList(), 2);
+        assertEquals(10, Area.riverFishCount(area)); // 0 + 3 + 2 + 5
+    }
+
+    @Test
+    public void testRiverFishCountEmptyRiver() {
+        Set<Zone.River> zones = new HashSet<>();
+        Area<Zone.River> area = new Area<>(zones, Collections.emptyList(), 2);
+        assertEquals(0, Area.riverFishCount(area));
+    }
+
 
 
 }
