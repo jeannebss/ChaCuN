@@ -93,7 +93,7 @@ public record Area<Z extends Zone>(Set<Z> zones, List<PlayerColor> occupants, in
         int count = 0;
         for (Zone.River zone : river.zones()) {
             if (zone.hasLake() && lakes.add(zone.lake())) { // est ce que le .add dans le if fait la fonction ou juste la boolean
-                lakes.add(zone.lake());
+                //lakes.add(zone.lake());
                 count += zone.fishCount();
                 count += zone.lake().fishCount();
             } else {
@@ -110,12 +110,24 @@ public record Area<Z extends Zone>(Set<Z> zones, List<PlayerColor> occupants, in
      * @return the number of fish in the river system
      */
     public static int riverSystemFishCount(Area<Zone.Water> riverSystem) {
+        Set<Zone.Lake> lakes = new HashSet<>();
         int count = 0;
         for (Zone.Water zone : riverSystem.zones()) {
-            count += zone.fishCount();
+            if (((Zone.River)zone).hasLake() && lakes.add(((Zone.River)zone).lake())) { // est ce que le .add dans le if fait la fonction ou juste la boolean
+                //lakes.add(zone.lake());
+                count += zone.fishCount();
+                count += ((Zone.River)zone).lake().fishCount();
+            } else {
+                count += zone.fishCount();
+            }
+
+
+
+
         }
         return count;
     }
+
 
     /**
      * Counts the number of lakes in the river system
@@ -127,15 +139,8 @@ public record Area<Z extends Zone>(Set<Z> zones, List<PlayerColor> occupants, in
         Set<Zone.Lake> lakes = new HashSet<>();
         int count = 0;
         for (Zone.Water zone : riverSystem.zones()) {
-            boolean shouldBeTrue = true;
-            for(Zone.Lake lake : lakes) {
-                if (((Zone.River) zone).hasLake() && !lakes.add(((Zone.River) zone).lake())) {
-                    shouldBeTrue = false;
-                }
-            }
-            if (shouldBeTrue && ((Zone.River) zone).hasLake()) {
-                count += 1;
-                lakes.add(((Zone.River)zone).lake());
+            if (((Zone.River) zone).hasLake() && lakes.add(((Zone.River) zone).lake())) {
+                count++;
             }
         }
         return count;
