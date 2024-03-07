@@ -344,6 +344,56 @@ public class AreaTest {
         Set<PlayerColor> expected = new HashSet<>(Collections.singletonList(PlayerColor.RED));
         assertEquals(expected, area.majorityOccupants());
     }
+    @Test
+    public void testConnectToIdenticalAreas() {
+        Set<Zone.Forest> zones = new HashSet<>();
+        zones.add(new Zone.Forest(1, Zone.Forest.Kind.PLAIN));
+        zones.add(new Zone.Forest(2, Zone.Forest.Kind.WITH_MENHIR));
+        List<PlayerColor> occupants = Arrays.asList(PlayerColor.RED, PlayerColor.BLUE);
+        Area<Zone.Forest> area1 = new Area<>(zones, occupants, 4);
+        Area<Zone.Forest> area2 = new Area<>(zones, occupants, 4);
+        Area<Zone.Forest> connectedArea = area1.connectTo(area2);
+        assertEquals(2, connectedArea.openConnections());
+    }
+
+    @Test
+    public void testConnectToDifferentAreas() {
+        Set<Zone.Forest> zones1 = new HashSet<>();
+        zones1.add(new Zone.Forest(1, Zone.Forest.Kind.PLAIN));
+        List<PlayerColor> occupants1 = Collections.singletonList(PlayerColor.RED);
+        Area<Zone.Forest> area1 = new Area<>(zones1, occupants1, 2);
+
+        Set<Zone.Forest> zones2 = new HashSet<>();
+        zones2.add(new Zone.Forest(2, Zone.Forest.Kind.WITH_MENHIR));
+        List<PlayerColor> occupants2 = Collections.singletonList(PlayerColor.BLUE);
+        Area<Zone.Forest> area2 = new Area<>(zones2, occupants2, 3);
+
+        Area<Zone.Forest> connectedArea = area1.connectTo(area2);
+        assertEquals(3, connectedArea.openConnections());
+        assertEquals(2, connectedArea.zones().size());
+        assertTrue(connectedArea.occupants().containsAll(occupants1));
+        assertTrue(connectedArea.occupants().containsAll(occupants2));
+    }
+
+    @Test
+    public void testConnectToEmptyArea() {
+        Set<Zone.Forest> zones = new HashSet<>();
+        zones.add(new Zone.Forest(1, Zone.Forest.Kind.PLAIN));
+        List<PlayerColor> occupants = Collections.singletonList(PlayerColor.RED);
+        Area<Zone.Forest> area1 = new Area<>(zones, occupants, 2);
+        Area<Zone.Forest> emptyArea = new Area<>(Collections.emptySet(), Collections.emptyList(), 0);
+        Area<Zone.Forest> connectedArea = area1.connectTo(emptyArea);
+        assertEquals(2, connectedArea.openConnections());
+        assertEquals(area1.zones(), connectedArea.zones());
+        assertEquals(area1.occupants(), connectedArea.occupants());
+    }
+
+
+
+
+
+
+
 }
 
 
