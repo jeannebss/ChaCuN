@@ -30,7 +30,7 @@ public class AreaTest {
         Set<Zone> zones = new HashSet<>();
         zones.add(new Zone.River(1002, 1, new Zone.Lake(1, 1, Zone.SpecialPower.SHAMAN)));
         List<PlayerColor> occupants = new ArrayList<>();
-        assertThrows(IllegalArgumentException.class, ()-> new Area<>(zones, occupants, -1));
+        assertThrows(IllegalArgumentException.class, () -> new Area<>(zones, occupants, -1));
     }
 
     @Test
@@ -230,49 +230,48 @@ public class AreaTest {
     }
 
 
+    // Les autres tests précédents
 
-        // Les autres tests précédents
+    @Test
+    public void testRiverSystemFishCountNoLakes() {
+        Set<Zone.Water> zones = new HashSet<>();
+        zones.add(new Zone.River(1, 2, null));
+        zones.add(new Zone.River(2, 3, null));
+        Area<Zone.Water> area = new Area<>(zones, Collections.emptyList(), 2);
+        assertEquals(5, Area.riverSystemFishCount(area));
+    }
 
-        @Test
-        public void testRiverSystemFishCountNoLakes() {
-            Set<Zone.Water> zones = new HashSet<>();
-            zones.add(new Zone.River(1, 2, null));
-            zones.add(new Zone.River(2, 3, null));
-            Area<Zone.Water> area = new Area<>(zones, Collections.emptyList(), 2);
-            assertEquals(5, Area.riverSystemFishCount(area));
-        }
+    @Test
+    public void testRiverSystemFishCountWithLakes() {
+        Set<Zone.Water> zones = new HashSet<>();
+        zones.add(new Zone.River(1, 2, null));
+        Zone.Lake lake1 = new Zone.Lake(2, 3, null);
+        zones.add(new Zone.River(3, 4, lake1));
+        zones.add(new Zone.River(4, 5, null));
+        Zone.Lake lake2 = new Zone.Lake(5, 6, null);
+        zones.add(new Zone.River(6, 7, lake2));
+        Area<Zone.Water> area = new Area<>(zones, Collections.emptyList(), 2);
+        assertEquals(27, Area.riverSystemFishCount(area)); // 2 + (3 + 4) + 5 + (6 + 7)
+    }
 
-        @Test
-        public void testRiverSystemFishCountWithLakes() {
-            Set<Zone.Water> zones = new HashSet<>();
-            zones.add(new Zone.River(1, 2, null));
-            Zone.Lake lake1 = new Zone.Lake(2, 3, null);
-            zones.add(new Zone.River(3, 4, lake1));
-            zones.add(new Zone.River(4, 5, null));
-            Zone.Lake lake2 = new Zone.Lake(5, 6, null);
-            zones.add(new Zone.River(6, 7, lake2));
-            Area<Zone.Water> area = new Area<>(zones, Collections.emptyList(), 2);
-            assertEquals(27, Area.riverSystemFishCount(area)); // 2 + (3 + 4) + 5 + (6 + 7)
-        }
+    @Test
+    public void testRiverSystemFishCountSomeLakes() {
+        Set<Zone.Water> zones = new HashSet<>();
+        zones.add(new Zone.River(1, 2, null));
+        Zone.Lake lake1 = new Zone.Lake(2, 3, null);
+        zones.add(new Zone.River(3, 4, lake1));
+        zones.add(new Zone.River(4, 5, null));
+        zones.add(new Zone.River(5, 6, null));
+        Area<Zone.Water> area = new Area<>(zones, Collections.emptyList(), 2);
+        assertEquals(20, Area.riverSystemFishCount(area)); // 2 + (3 + 4) + 5 + 6
+    }
 
-        @Test
-        public void testRiverSystemFishCountSomeLakes() {
-            Set<Zone.Water> zones = new HashSet<>();
-            zones.add(new Zone.River(1, 2, null));
-            Zone.Lake lake1 = new Zone.Lake(2, 3, null);
-            zones.add(new Zone.River(3, 4, lake1));
-            zones.add(new Zone.River(4, 5, null));
-            zones.add(new Zone.River(5, 6, null));
-            Area<Zone.Water> area = new Area<>(zones, Collections.emptyList(), 2);
-            assertEquals(20, Area.riverSystemFishCount(area)); // 2 + (3 + 4) + 5 + 6
-        }
-
-        @Test
-        public void testRiverSystemFishCountEmptyRiverSystem() {
-            Set<Zone.Water> zones = new HashSet<>();
-            Area<Zone.Water> area = new Area<>(zones, Collections.emptyList(), 2);
-            assertEquals(0, Area.riverSystemFishCount(area));
-        }
+    @Test
+    public void testRiverSystemFishCountEmptyRiverSystem() {
+        Set<Zone.Water> zones = new HashSet<>();
+        Area<Zone.Water> area = new Area<>(zones, Collections.emptyList(), 2);
+        assertEquals(0, Area.riverSystemFishCount(area));
+    }
 
     @Test
     public void testLakeCountNoLakes() {
@@ -344,6 +343,7 @@ public class AreaTest {
         Set<PlayerColor> expected = new HashSet<>(Collections.singletonList(PlayerColor.RED));
         assertEquals(expected, area.majorityOccupants());
     }
+
     @Test
     public void testConnectToIdenticalAreas() {
         Set<Zone.Forest> zones = new HashSet<>();
@@ -394,7 +394,7 @@ public class AreaTest {
         List<PlayerColor> occupants = Collections.singletonList(PlayerColor.RED);
         Area<Zone.Forest> area = new Area<>(zones, occupants, 2);
 
-        assertThrows(IllegalArgumentException.class, ()-> area.withInitialOccupant(PlayerColor.BLUE));
+        assertThrows(IllegalArgumentException.class, () -> area.withInitialOccupant(PlayerColor.BLUE));
     }
 
     @Test
@@ -447,18 +447,4 @@ public class AreaTest {
 
 
 
-
-
-
-
-
-
-
-
-
-
 }
-
-
-
-
