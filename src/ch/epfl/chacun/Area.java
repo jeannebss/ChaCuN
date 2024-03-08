@@ -152,7 +152,7 @@ public record Area<Z extends Zone>(Set<Z> zones, List<PlayerColor> occupants, in
      * @return true if the area has no openConnections, false otherwise
      */
     public boolean isClosed() {
-        return openConnections() == 0;
+        return openConnections== 0;
     }
 
     /**
@@ -161,7 +161,7 @@ public record Area<Z extends Zone>(Set<Z> zones, List<PlayerColor> occupants, in
      * @return true if the area list of occupants is not empty, false otherwise
      */
     public boolean isOccupied() {
-        return !occupants().isEmpty();
+        return !occupants.isEmpty();
     }
 
     /**
@@ -171,7 +171,7 @@ public record Area<Z extends Zone>(Set<Z> zones, List<PlayerColor> occupants, in
      */
     public Set<PlayerColor> majorityOccupants() {
         int[] table = new int[PlayerColor.ALL.size()];
-        for (PlayerColor playerColor : occupants()) {
+        for (PlayerColor playerColor : occupants) {
             table[playerColor.ordinal()]++;
         }
 
@@ -182,7 +182,7 @@ public record Area<Z extends Zone>(Set<Z> zones, List<PlayerColor> occupants, in
         if (max > 0) {
             for (int i = 0; i < table.length; ++i) {
                 if (table[i] == max) {
-                    for (PlayerColor playerColor1 : occupants()) {
+                    for (PlayerColor playerColor1 : occupants) {
                         if (playerColor1.equals(PlayerColor.ALL.get(i))) {
                             playerColor.add(playerColor1);
                         }
@@ -202,13 +202,13 @@ public record Area<Z extends Zone>(Set<Z> zones, List<PlayerColor> occupants, in
      */
     public Area<Z> connectTo(Area<Z> that){
         if (this.equals(that)){
-            return new Area<>(zones(),occupants(),openConnections()-2);
+            return new Area<>(zones,occupants,openConnections-2);
         } else {
-            Set<Z> allZones =  new HashSet<>(this.zones());
-            allZones.addAll(that.zones());
-            List<PlayerColor> allOccupants = new ArrayList<>(this.occupants());
-            allOccupants.addAll(that.occupants());
-            return new Area<>(allZones,allOccupants,openConnections() + that.openConnections() -2);
+            Set<Z> allZones = new HashSet<>(List.copyOf(zones));
+            allZones.addAll(List.copyOf(that.zones));
+            List<PlayerColor> allOccupants = new ArrayList<>(List.copyOf(occupants));
+            allOccupants.addAll(List.copyOf(that.occupants));
+            return new Area<>(allZones,allOccupants,openConnections + that.openConnections -2);
         }
     }
 
@@ -220,9 +220,9 @@ public record Area<Z extends Zone>(Set<Z> zones, List<PlayerColor> occupants, in
      */
     public Area<Z> withInitialOccupant(PlayerColor occupant){
         Preconditions.checkArgument(!isOccupied());
-        List<PlayerColor> occupantsWithTheNewOne = occupants();
+        List<PlayerColor> occupantsWithTheNewOne = occupants;
         occupantsWithTheNewOne.add(occupant);
-        return new Area<>(zones(),occupantsWithTheNewOne,openConnections());
+        return new Area<>(zones,occupantsWithTheNewOne,openConnections);
     }
 
 
@@ -233,10 +233,10 @@ public record Area<Z extends Zone>(Set<Z> zones, List<PlayerColor> occupants, in
      * @return a new area without the given occupant
      */
     public Area<Z> withoutOccupant(PlayerColor occupant){
-        Preconditions.checkArgument(occupants().contains(occupant));
-        List<PlayerColor> occupantsWithoutOne = occupants();
+        Preconditions.checkArgument(occupants.contains(occupant));
+        List<PlayerColor> occupantsWithoutOne = occupants;
         occupantsWithoutOne.remove(occupant);
-        return new Area<>(zones(), occupantsWithoutOne, openConnections());
+        return new Area<>(zones, occupantsWithoutOne, openConnections);
     }
 
     /**
@@ -245,7 +245,7 @@ public record Area<Z extends Zone>(Set<Z> zones, List<PlayerColor> occupants, in
      * @return a new area without any occupants
      */
     public Area<Z> withoutOccupants(){
-        return new Area<>(zones(),new ArrayList<>(),openConnections());
+        return new Area<>(zones,new ArrayList<>(),openConnections);
     }
 
     /**
@@ -255,7 +255,7 @@ public record Area<Z extends Zone>(Set<Z> zones, List<PlayerColor> occupants, in
      */
     public Set<Integer> tileIds(){
         Set<Integer> set = new HashSet<>();
-        for (Zone zone : zones()){
+        for (Zone zone : zones){
             set.add(zone.id());
         }
         return set;
@@ -268,7 +268,7 @@ public record Area<Z extends Zone>(Set<Z> zones, List<PlayerColor> occupants, in
      * @return the zone with the given special power, null if there is none
      */
     public Zone zoneWithSpecialPower(Zone.SpecialPower specialPower){
-        for (Zone zone : zones()){
+        for (Zone zone : zones){
             if (zone.specialPower().equals(specialPower)){
                 return zone;
             }
