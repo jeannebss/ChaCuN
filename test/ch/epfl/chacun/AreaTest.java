@@ -409,6 +409,46 @@ public class AreaTest {
 
 
 
+    @Test
+    public void testWithoutOccupantPresent() {
+        Set<Zone.Forest> zones = Collections.singleton(new Zone.Forest(1, Zone.Forest.Kind.PLAIN));
+        List<PlayerColor> occupants = new ArrayList<>(Arrays.asList(PlayerColor.RED, PlayerColor.BLUE));
+        Area<Zone.Forest> area = new Area<>(zones, occupants, 2);
+        Area<Zone.Forest> updatedArea = area.withoutOccupant(PlayerColor.RED);
+        assertEquals(1, updatedArea.occupants().size());
+        assertFalse(updatedArea.occupants().contains(PlayerColor.RED));
+    }
+
+    @Test
+    public void testWithoutOccupantAbsent() {
+        Set<Zone.Forest> zones = Collections.singleton(new Zone.Forest(1, Zone.Forest.Kind.PLAIN));
+        List<PlayerColor> occupants = Collections.singletonList(PlayerColor.RED);
+        Area<Zone.Forest> area = new Area<>(zones, occupants, 2);
+        assertThrows(IllegalArgumentException.class, ()-> area.withInitialOccupant(PlayerColor.BLUE));
+    }
+
+    @Test
+    public void testWithoutOccupantsWithOccupants() {
+        Set<Zone.Forest> zones = Collections.singleton(new Zone.Forest(1, Zone.Forest.Kind.PLAIN));
+        List<PlayerColor> occupants = new ArrayList<>(Arrays.asList(PlayerColor.RED, PlayerColor.BLUE));
+        Area<Zone.Forest> area = new Area<>(zones, occupants, 2);
+        Area<Zone.Forest> updatedArea = area.withoutOccupants();
+        assertTrue(updatedArea.occupants().isEmpty());
+    }
+
+    @Test
+    public void testWithoutOccupantsWithoutOccupants() {
+        Set<Zone.Forest> zones = Collections.singleton(new Zone.Forest(1, Zone.Forest.Kind.PLAIN));
+        List<PlayerColor> occupants = Collections.emptyList();
+        Area<Zone.Forest> area = new Area<>(zones, occupants, 2);
+        Area<Zone.Forest> updatedArea = area.withoutOccupants();
+        assertEquals(0, updatedArea.occupants().size());
+    }
+
+
+
+
+
 
 
 
