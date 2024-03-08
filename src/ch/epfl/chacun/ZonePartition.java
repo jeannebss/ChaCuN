@@ -15,7 +15,7 @@ public record ZonePartition<Z extends Zone>(Set<Area<Z>> areas) {
     }
 
     public Area<Z> areaContaining(Z zone){
-        for (Area<Z> area : areas){
+        for (Area<Z> area : areas()){
             for (Zone z : area.zones()){
                 if (z.equals(zone)){
                     return area;
