@@ -381,12 +381,35 @@ public class AreaTest {
         zones.add(new Zone.Forest(1, Zone.Forest.Kind.PLAIN));
         List<PlayerColor> occupants = Collections.singletonList(PlayerColor.RED);
         Area<Zone.Forest> area1 = new Area<>(zones, occupants, 2);
-        Area<Zone.Forest> emptyArea = new Area<>(Collections.emptySet(), Collections.emptyList(), 0);
+        Area<Zone.Forest> emptyArea = new Area<>(Collections.emptySet(), Collections.emptyList(), 1);
         Area<Zone.Forest> connectedArea = area1.connectTo(emptyArea);
-        assertEquals(2, connectedArea.openConnections());
+        assertEquals(1, connectedArea.openConnections());
         assertEquals(area1.zones(), connectedArea.zones());
         assertEquals(area1.occupants(), connectedArea.occupants());
     }
+
+    @Test
+    public void testWithInitialOccupantAlreadyOccupied() {
+        Set<Zone.Forest> zones = Collections.singleton(new Zone.Forest(1, Zone.Forest.Kind.PLAIN));
+        List<PlayerColor> occupants = Collections.singletonList(PlayerColor.RED);
+        Area<Zone.Forest> area = new Area<>(zones, occupants, 2);
+
+        assertThrows(IllegalArgumentException.class, ()-> area.withInitialOccupant(PlayerColor.BLUE));
+    }
+
+    @Test
+    public void testWithInitialOccupantNotOccupied() {
+        Set<Zone.Forest> zones = Collections.singleton(new Zone.Forest(1, Zone.Forest.Kind.PLAIN));
+        List<PlayerColor> occupants = Collections.emptyList();
+        Area<Zone.Forest> area = new Area<>(zones, occupants, 2);
+        Area<Zone.Forest> updatedArea = area.withInitialOccupant(PlayerColor.RED);
+        assertEquals(1, updatedArea.occupants().size());
+        assertTrue(updatedArea.occupants().contains(PlayerColor.RED));
+    }
+
+
+
+
 
 
 
