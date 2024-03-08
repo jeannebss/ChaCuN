@@ -202,13 +202,13 @@ public record Area<Z extends Zone>(Set<Z> zones, List<PlayerColor> occupants, in
      */
     public Area<Z> connectTo(Area<Z> that){
         if (this.equals(that)){
-            return new Area<>(zones,occupants,openConnections-2);
+            return new Area<>(zones(),occupants(),openConnections()-2);
         } else {
-            Set<Z> allZones = this.zones;
-            allZones.addAll(that.zones);
-            List<PlayerColor> allOccupants = occupants;
-            allOccupants.addAll(that.occupants);
-            return new Area<>(allZones,allOccupants,openConnections + that.openConnections -2);
+            Set<Z> allZones =  new HashSet<>(this.zones());
+            allZones.addAll(that.zones());
+            List<PlayerColor> allOccupants = new ArrayList<>(this.occupants());
+            allOccupants.addAll(that.occupants());
+            return new Area<>(allZones,allOccupants,openConnections() + that.openConnections() -2);
         }
     }
 
