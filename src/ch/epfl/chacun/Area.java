@@ -191,7 +191,7 @@ public record Area<Z extends Zone>(Set<Z> zones, List<PlayerColor> occupants, in
             }
             return playerColor;
         } else
-            return null;
+            return new HashSet<>();
     }
 
     /**
