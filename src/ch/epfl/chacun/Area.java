@@ -93,7 +93,6 @@ public record Area<Z extends Zone>(Set<Z> zones, List<PlayerColor> occupants, in
         int count = 0;
         for (Zone.River zone : river.zones()) {
             if (zone.hasLake() && lakes.add(zone.lake())) { // est ce que le .add dans le if fait la fonction ou juste la boolean
-                //lakes.add(zone.lake());
                 count += zone.fishCount();
                 count += zone.lake().fishCount();
             } else {
@@ -110,20 +109,9 @@ public record Area<Z extends Zone>(Set<Z> zones, List<PlayerColor> occupants, in
      * @return the number of fish in the river system
      */
     public static int riverSystemFishCount(Area<Zone.Water> riverSystem) {
-        Set<Zone.Lake> lakes = new HashSet<>();
         int count = 0;
-        for (Zone.Water zone : riverSystem.zones()) {
-            if (((Zone.River)zone).hasLake() && lakes.add(((Zone.River)zone).lake())) { // est ce que le .add dans le if fait la fonction ou juste la boolean
-                //lakes.add(zone.lake());
-                count += zone.fishCount();
-                count += ((Zone.River)zone).lake().fishCount();
-            } else {
-                count += zone.fishCount();
-            }
-
-
-
-
+        for (Zone.Water zone : riverSystem.zones) {
+            count += zone.fishCount();
         }
         return count;
     }
@@ -136,10 +124,10 @@ public record Area<Z extends Zone>(Set<Z> zones, List<PlayerColor> occupants, in
      * @return the number of lakes in the river system
      */
     public static int lakeCount(Area<Zone.Water> riverSystem) {
-        Set<Zone.Lake> lakes = new HashSet<>();
+
         int count = 0;
         for (Zone.Water zone : riverSystem.zones()) {
-            if (((Zone.River) zone).hasLake() && lakes.add(((Zone.River) zone).lake())) {
+            if (zone instanceof Zone.Lake) {
                 count++;
             }
         }
@@ -256,7 +244,7 @@ public record Area<Z extends Zone>(Set<Z> zones, List<PlayerColor> occupants, in
     public Set<Integer> tileIds(){
         Set<Integer> set = new HashSet<>();
         for (Zone zone : zones){
-            set.add(zone.id());
+            set.add(Zone.tileId(zone.id()));
         }
         return set;
     }
@@ -269,7 +257,7 @@ public record Area<Z extends Zone>(Set<Z> zones, List<PlayerColor> occupants, in
      */
     public Zone zoneWithSpecialPower(Zone.SpecialPower specialPower){
         for (Zone zone : zones){
-            if (zone.specialPower().equals(specialPower)){
+            if (zone.specialPower() != null && zone.specialPower().equals(specialPower)){
                 return zone;
             }
         }
