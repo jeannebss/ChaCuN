@@ -79,9 +79,12 @@ public record ZonePartitions(ZonePartition<Zone.Forest> forests, ZonePartition<Z
                 }
                 case TileSide.River(Zone.Meadow m1, Zone.River r1, Zone.Meadow m4)
                     when s2 instanceof TileSide.River(Zone.Meadow meadow1, Zone.River river, Zone.Meadow meadow2) ->{
-
+                    riversBuilder.union(r1, river);
+                    meadowsBuilder.union(m1, meadow2);
+                    meadowsBuilder.union(m4, meadow1);
 
                 }
+                // faire pareil avec les forets.
                 default -> throw new IllegalArgumentException();
 
             }
