@@ -1,5 +1,8 @@
 package ch.epfl.chacun;
 
+import ch.epfl.chacun.TileSide.River;
+
+import java.util.ArrayList;
 import java.util.Set;
 
 public record ZonePartitions(ZonePartition<Zone.Forest> forests, ZonePartition<Zone.Meadow> meadows,
@@ -71,6 +74,23 @@ public record ZonePartitions(ZonePartition<Zone.Forest> forests, ZonePartition<Z
         }
 
         public void connectSides(TileSide s1, TileSide s2){
+            switch (s1) {
+                case TileSide.Meadow(Zone.Meadow m1)
+                        when s2 instanceof TileSide.Meadow(Zone.Meadow m2) ->{
+
+                }
+                case TileSide.Forest(Zone.Forest m1)
+                        when s2 instanceof TileSide.Forest(Zone.Forest m3) ->{
+
+                }
+                default -> throw new IllegalArgumentException();
+
+
+
+
+
+
+            }
 
         }
 

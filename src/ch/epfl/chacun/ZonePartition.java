@@ -44,14 +44,6 @@ public record ZonePartition<Z extends Zone>(Set<Area<Z>> areas) {
             Area<Z> newArea = new Area<Z>(area.zones(),addedOccupant, area.openConnections());
             areaPartition.remove(area);
             areaPartition.add(newArea);
-
-
-
-
-
-
-
-
         }
 
         public void removeOccupant(Z zone, PlayerColor color){
@@ -63,8 +55,6 @@ public record ZonePartition<Z extends Zone>(Set<Area<Z>> areas) {
             Area<Z> newArea = new Area<Z>(area.zones(),removedOccupant, area.openConnections());
             areaPartition.remove(area);
             areaPartition.add(newArea);
-
-
         }
 
         public void removeAllOccupantsOf(Area<Z> area){
