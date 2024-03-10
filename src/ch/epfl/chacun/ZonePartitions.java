@@ -1,0 +1,103 @@
+package ch.epfl.chacun;
+
+import java.util.Set;
+
+public record ZonePartitions(ZonePartition<Zone.Forest> forests, ZonePartition<Zone.Meadow> meadows,
+                             ZonePartition<Zone.River> rivers, ZonePartition<Zone.Water> riverSystems) {
+
+    public final static ZonePartitions EMPTY = new ZonePartitions(new ZonePartition<>(),
+            new ZonePartition<>(), new ZonePartition<>(), new ZonePartition<>());
+
+
+
+
+
+
+
+    public static final class Builder{
+        private ZonePartition.Builder<Zone.Forest> forestsBuilder;
+        private ZonePartition.Builder<Zone.Meadow> meadowsBuilder;
+        private ZonePartition.Builder<Zone.River> riversBuilder;
+        private ZonePartition.Builder<Zone.Water> waterSystemBuilder;
+
+        public Builder(ZonePartitions initial){
+            forestsBuilder = new ZonePartition.Builder<>(initial.forests());
+            meadowsBuilder = new ZonePartition.Builder<>(initial.meadows());
+            riversBuilder = new ZonePartition.Builder<>(initial.rivers());
+            waterSystemBuilder = new ZonePartition.Builder<>(initial.riverSystems());
+
+        }
+
+        public void addTile(Tile tile){
+
+            int sides[] = new int[tile.zones().size()];
+            for(TileSide side : tile.sides()){
+                for(Zone zone : side.zones()){
+                    sides[zone.localId()]++;
+                    if(zone instanceof Zone.River && ((Zone.River) zone).hasLake()) {
+                        sides[zone.localId()]++;
+                        sides[((Zone.River) zone).lake().localId()]++;
+                    }
+                }
+            }
+
+            for(Zone zone : tile.zones()){
+                if(zone instanceof Zone.Forest){
+                    forestsBuilder.addSingleton(((Zone.Forest)zone), sides[zone.localId()]);
+                }
+                if(zone instanceof Zone.Meadow){
+                    meadowsBuilder.addSingleton(((Zone.Meadow)zone), sides[zone.localId()]);
+                }
+                if(zone instanceof Zone.River){
+                    riversBuilder.addSingleton(((Zone.River)zone), sides[zone.localId()]);
+                }
+                if(zone instanceof Zone.Water){
+                    if(((Zone.River)zone).hasLake()){
+                        waterSystemBuilder.union(((Zone.River) zone), ((Zone.River) zone).lake());
+                    }
+                    else
+                        waterSystemBuilder.addSingleton(((Zone.Water)zone), sides[zone.localId()]);
+                }
+
+            }
+
+
+
+
+
+
+
+
+        }
+
+        public void connectSides(TileSide s1, TileSide s2){
+
+        }
+
+        public void addInitialOccupant(PlayerColor player, Occupant.Kind occupantKind, Zone occupiedZone){
+
+        }
+
+        public void removePawn(PlayerColor player, Zone occupiedZone){
+
+        }
+
+        public void clearGatherers(Area<Zone.Forest> forest){
+
+        }
+
+        public void clearFishers(Area<Zone.River> river){
+
+        }
+        /*public ZonePartitions build(){
+
+        }*/
+
+
+
+
+
+    }
+
+
+}
