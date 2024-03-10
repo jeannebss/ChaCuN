@@ -69,15 +69,22 @@ public record ZonePartitions(ZonePartition<Zone.Forest> forests, ZonePartition<Z
             switch (s1) {
                 case TileSide.Meadow(Zone.Meadow m1)
                         when s2 instanceof TileSide.Meadow(Zone.Meadow m2) ->{
-                    ZonePartition.Builder.union(m1,m2); // je sais pas si c'est bien ca
+                    meadowsBuilder.union(m1,m2);
 
                 }
                 case TileSide.Forest(Zone.Forest m1)
                         when s2 instanceof TileSide.Forest(Zone.Forest m3) ->{
-                    ZonePartition.Builder.union(m1,m2);                }
+                    forestsBuilder.union(m1, m3);
+//faire les méthodes que les connectent
+                }
+                case TileSide.River(Zone.Meadow m1, Zone.River r1, Zone.Meadow m4)
+                    when s2 instanceof TileSide.River(Zone.Meadow meadow1, Zone.River river, Zone.Meadow meadow2) ->{
+
+
+                }
                 default -> throw new IllegalArgumentException();
 
-            }// revoir si faut ajouter certains cas parce que je suis pas sur pour riviére et lakes.
+            }
 
         }
 
@@ -85,7 +92,7 @@ public record ZonePartitions(ZonePartition<Zone.Forest> forests, ZonePartition<Z
             switch(occupiedZone) {
                 case Zone.Forest
                         when occupiedZone instanceof Zone.Forest->{ // remplire chaque cas.
-
+                    forestsBuilder.addInitialOccupant((Zone.Forest)occupiedZone, );
                 }
                 case Zone.Meadow
                         when occupiedZone instanceof Zone.Meadow->{
