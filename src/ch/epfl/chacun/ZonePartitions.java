@@ -63,24 +63,40 @@ public record ZonePartitions(ZonePartition<Zone.Forest> forests, ZonePartition<Z
                 }
 
             }
-
-
-
-
-
-
-
-
         }
 
         public void connectSides(TileSide s1, TileSide s2){
             switch (s1) {
                 case TileSide.Meadow(Zone.Meadow m1)
                         when s2 instanceof TileSide.Meadow(Zone.Meadow m2) ->{
+                    ZonePartition.Builder.union(m1,m2); // je sais pas si c'est bien ca
 
                 }
                 case TileSide.Forest(Zone.Forest m1)
                         when s2 instanceof TileSide.Forest(Zone.Forest m3) ->{
+                    ZonePartition.Builder.union(m1,m2);                }
+                default -> throw new IllegalArgumentException();
+
+            }// revoir si faut ajouter certains cas parce que je suis pas sur pour riviére et lakes.
+
+        }
+
+        public void addInitialOccupant(PlayerColor player, Occupant.Kind occupantKind, Zone occupiedZone){
+            switch(occupiedZone) {
+                case Zone.Forest
+                        when occupiedZone instanceof Zone.Forest->{ // remplire chaque cas.
+
+                }
+                case Zone.Meadow
+                        when occupiedZone instanceof Zone.Meadow->{
+
+                }
+                case Zone.Lake
+                        when occupiedZone instanceof Zone.Lake->{
+
+                }
+                case Zone.River
+                        when occupiedZone instanceof Zone.River->{
 
                 }
                 default -> throw new IllegalArgumentException();
@@ -89,14 +105,10 @@ public record ZonePartitions(ZonePartition<Zone.Forest> forests, ZonePartition<Z
 
 
 
-
             }
-
         }
 
-        public void addInitialOccupant(PlayerColor player, Occupant.Kind occupantKind, Zone occupiedZone){
 
-        }
 
         public void removePawn(PlayerColor player, Zone occupiedZone){
 

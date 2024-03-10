@@ -69,7 +69,7 @@ public record ZonePartition<Z extends Zone>(Set<Area<Z>> areas) {
             throw new IllegalArgumentException();
         }
 
-        public void union(Z zone1, Z zone2){
+        public static void union(Z zone1, Z zone2){
             Area<Z> area1 = searchForArea(zone1);
             Area<Z> area2 = searchForArea(zone2);
             Area<Z> mergedAreas = area1.connectTo(area2);
