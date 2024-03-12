@@ -38,13 +38,14 @@ public record ZonePartitions(ZonePartition<Zone.Forest> forests, ZonePartition<Z
                 for(Zone zone : side.zones()){
                     sides[zone.localId()]++;
                     if(zone instanceof Zone.River && ((Zone.River) zone).hasLake()) {
-                        sides[zone.localId()]++;
+                        //sides[zone.localId()]++;
                         sides[((Zone.River) zone).lake().localId()]++;
                     }
                 }
             }
 
             for(Zone zone : tile.zones()){
+                // faire un switch
                 if(zone instanceof Zone.Forest){
                     forestsBuilder.addSingleton(((Zone.Forest)zone), sides[zone.localId()]);
                 }
@@ -75,7 +76,6 @@ public record ZonePartitions(ZonePartition<Zone.Forest> forests, ZonePartition<Z
                 case TileSide.Forest(Zone.Forest m1)
                         when s2 instanceof TileSide.Forest(Zone.Forest m3) ->{
                     forestsBuilder.union(m1, m3);
-//faire les méthodes que les connectent
                 }
                 case TileSide.River(Zone.Meadow m1, Zone.River r1, Zone.Meadow m4)
                     when s2 instanceof TileSide.River(Zone.Meadow meadow1, Zone.River river, Zone.Meadow meadow2) ->{
@@ -84,7 +84,7 @@ public record ZonePartitions(ZonePartition<Zone.Forest> forests, ZonePartition<Z
                     meadowsBuilder.union(m4, meadow1);
 
                 }
-                // faire pareil avec les forets.
+
                 default -> throw new IllegalArgumentException();
 
             }
@@ -93,20 +93,24 @@ public record ZonePartitions(ZonePartition<Zone.Forest> forests, ZonePartition<Z
 
         public void addInitialOccupant(PlayerColor player, Occupant.Kind occupantKind, Zone occupiedZone){
             switch(occupiedZone) {
-                case Zone.Forest
-                        when occupiedZone instanceof Zone.Forest->{ // remplire chaque cas.
-                    forestsBuilder.addInitialOccupant((Zone.Forest)occupiedZone, );
-                }
-                case Zone.Meadow
-                        when occupiedZone instanceof Zone.Meadow->{
+                case Zone.Forest forest
+                        when occupantKind.equals(Occupant.Kind.PAWN)->{
+                    forestsBuilder.addInitialOccupant(forest, player);
 
                 }
-                case Zone.Lake
-                        when occupiedZone instanceof Zone.Lake->{
+                case Zone.Meadow meadow
+                        when occupantKind.equals(Occupant.Kind.PAWN)->{
+                    meadowsBuilder.addInitialOccupant(meadow, player);
 
                 }
-                case Zone.River
-                        when occupiedZone instanceof Zone.River->{
+                case Zone.River river
+                        when occupantKind.equals(Occupant.Kind.PAWN)->{
+                    riversBuilder.addInitialOccupant(river, player);
+
+                }
+                case Zone.Water water
+                        when occupantKind.equals(Occupant.Kind.HUT)->{
+                    waterSystemBuilder.addInitialOccupant(water, player);
 
                 }
                 default -> throw new IllegalArgumentException();

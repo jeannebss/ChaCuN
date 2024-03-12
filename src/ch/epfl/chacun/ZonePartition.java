@@ -26,7 +26,7 @@ public record ZonePartition<Z extends Zone>(Set<Area<Z>> areas) {
 
         private HashSet<Area<Z>> areaPartition;
         public Builder(ZonePartition<Z> zonePartition){
-            areaPartition = new HashSet<>(Set.copyOf(zonePartition.areas));
+            areaPartition = new HashSet<>(zonePartition.areas);
         }
 
         public void addSingleton(Z zone, int openConnections){
