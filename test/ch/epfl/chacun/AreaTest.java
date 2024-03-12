@@ -1,449 +1,518 @@
 package ch.epfl.chacun;
-import static org.junit.jupiter.api.Assertions.*;
-
-import ch.epfl.chacun.Area;
-import ch.epfl.chacun.PlayerColor;
-import ch.epfl.chacun.Zone;
 
 import org.junit.jupiter.api.Test;
 
 import java.util.*;
 
-public class AreaTest {
+import static org.junit.jupiter.api.Assertions.*;
 
+class AreaTest {
     @Test
-    public void testAreaCreation() {
-        Set<Zone> zones = new HashSet<>();
-        zones.add(new Zone.River(1002, 1, new Zone.Lake(1, 1, Zone.SpecialPower.SHAMAN)));
-        zones.add(new Zone.Forest(1000, Zone.Forest.Kind.WITH_MENHIR));
-        List<PlayerColor> occupants = new ArrayList<>();
-        occupants.add(PlayerColor.RED);
-        occupants.add(PlayerColor.BLUE);
-        Area<Zone> area = new Area<>(zones, occupants, 2);
-        assertEquals(zones, area.zones());
-        assertEquals(occupants, area.occupants());
-        assertEquals(2, area.openConnections());
-    }
+    void areaIsImmutable() {
+        var immutableZones = Set.of(new Zone.Meadow(0, List.of(), null));
+        var zones = new HashSet<Zone>(immutableZones);
 
-    @Test//(expected = IllegalArgumentException.class)
-    public void testNegativeOpenConnections() {
-        Set<Zone> zones = new HashSet<>();
-        zones.add(new Zone.River(1002, 1, new Zone.Lake(1, 1, Zone.SpecialPower.SHAMAN)));
-        List<PlayerColor> occupants = new ArrayList<>();
-        assertThrows(IllegalArgumentException.class, () -> new Area<>(zones, occupants, -1));
-    }
+        var immutableOccupants = List.of(PlayerColor.RED);
+        var occupants = new ArrayList<>(immutableOccupants);
 
-    @Test
-    public void testSortedOccupants() {
-        Set<Zone> zones = new HashSet<>();
-        zones.add(new Zone.River(1002, 1, new Zone.Lake(1, 1, Zone.SpecialPower.SHAMAN)));
-        List<PlayerColor> occupants = new ArrayList<>();
-        occupants.add(PlayerColor.RED);
-        occupants.add(PlayerColor.BLUE);
-        Area<Zone> area = new Area<>(zones, occupants, 2);
-        List<PlayerColor> expectedOccupants = new ArrayList<>(List.of(PlayerColor.RED, PlayerColor.BLUE));
-        assertEquals(expectedOccupants, area.occupants());
+        var area = new Area<>(zones, occupants, 0);
+        zones.clear();
+        assertEquals(immutableZones, area.zones());
+
+        occupants.clear();
+        assertEquals(immutableOccupants, area.occupants());
+
+        try {
+            area.zones().clear();
+        } catch (UnsupportedOperationException e) {
+            // Expected
+        }
+        assertEquals(immutableZones, area.zones());
+
+        try {
+            area.occupants().clear();
+        } catch (UnsupportedOperationException e) {
+            // Expected
+        }
+        assertEquals(immutableOccupants, area.occupants());
     }
 
     @Test
-    public void testImmutableFields() {
-        Set<Zone> zones = new HashSet<>();
-        zones.add(new Zone.River(1002, 1, new Zone.Lake(1, 1, Zone.SpecialPower.SHAMAN)));
-        List<PlayerColor> occupants = new ArrayList<>();
-        occupants.add(PlayerColor.RED);
-        Area<Zone> area = new Area<>(zones, occupants, 2);
-        assertThrows(UnsupportedOperationException.class, () -> area.zones().add(new Zone.River(1002, 1, new Zone.Lake(1, 1, Zone.SpecialPower.SHAMAN))));
-        assertThrows(UnsupportedOperationException.class, () -> area.occupants().add(PlayerColor.BLUE));
+    void areaConstructorSortsOccupants() {
+        var sortedOccupants = List.of(
+                PlayerColor.RED,
+                PlayerColor.RED,
+                PlayerColor.BLUE,
+                PlayerColor.YELLOW,
+                PlayerColor.YELLOW,
+                PlayerColor.YELLOW,
+                PlayerColor.YELLOW,
+                PlayerColor.PURPLE);
+        var rng = new Random(2024);
+        for (int i = 0; i < 10; i += 1) {
+            var shuffledOccupants = new ArrayList<>(sortedOccupants);
+            Collections.shuffle(shuffledOccupants, rng);
+            var area = new Area<>(Set.of(), shuffledOccupants, 0);
+            assertEquals(sortedOccupants, area.occupants());
+        }
     }
 
     @Test
-    public void testEqualsAndHashCode() {
-        Set<Zone> zones1 = new HashSet<>();
-        zones1.add(new Zone.River(1002, 1, new Zone.Lake(1, 1, Zone.SpecialPower.SHAMAN)));
-        Set<Zone> zones2 = new HashSet<>();
-        zones2.add(new Zone.River(1002, 1, new Zone.Lake(1, 1, Zone.SpecialPower.SHAMAN)));
-        List<PlayerColor> occupants1 = new ArrayList<>();
-        occupants1.add(PlayerColor.RED);
-        List<PlayerColor> occupants2 = new ArrayList<>();
-        occupants2.add(PlayerColor.RED);
-        Area<Zone> area1 = new Area<>(zones1, occupants1, 2);
-        Area<Zone> area2 = new Area<>(zones2, occupants2, 2);
-        assertEquals(area1, area2);
-        assertEquals(area1.hashCode(), area2.hashCode());
+    void areaConstructorThrowsOnNegativeOpenConnections() {
+        assertThrows(IllegalArgumentException.class, () -> {
+            new Area<>(Set.of(), List.of(), -1);
+        });
     }
 
     @Test
-    public void testHasMenhirNoMenhir() {
-        Set<Zone.Forest> zones = new HashSet<>();
-        zones.add(new Zone.Forest(1001, Zone.Forest.Kind.WITH_MENHIR));
-        zones.add(new Zone.Forest(1000, Zone.Forest.Kind.PLAIN));
-        Area<Zone.Forest> area = new Area<>(zones, Collections.emptyList(), 2);
-        assertTrue(Area.hasMenhir(area));
+    void areaHasMenhirWorks() {
+        var nonMenhirForests = List.of(
+                new Zone.Forest(0, Zone.Forest.Kind.PLAIN),
+                new Zone.Forest(1, Zone.Forest.Kind.PLAIN),
+                new Zone.Forest(2, Zone.Forest.Kind.PLAIN),
+                new Zone.Forest(3, Zone.Forest.Kind.PLAIN),
+                new Zone.Forest(4, Zone.Forest.Kind.PLAIN),
+                new Zone.Forest(5, Zone.Forest.Kind.WITH_MUSHROOMS),
+                new Zone.Forest(6, Zone.Forest.Kind.WITH_MUSHROOMS),
+                new Zone.Forest(7, Zone.Forest.Kind.WITH_MUSHROOMS),
+                new Zone.Forest(8, Zone.Forest.Kind.WITH_MUSHROOMS));
+        var menhirForests = List.of(
+                new Zone.Forest(9, Zone.Forest.Kind.WITH_MENHIR),
+                new Zone.Forest(10, Zone.Forest.Kind.WITH_MENHIR));
+
+        for (int i = 0; i < nonMenhirForests.size(); i += 1) {
+            var forests = Set.copyOf(nonMenhirForests.subList(0, i));
+            var area = new Area<>(forests, List.of(), 0);
+            assertFalse(Area.hasMenhir(area));
+        }
+
+        for (int i = 0; i < nonMenhirForests.size(); i += 1) {
+            var forests = new HashSet<>(nonMenhirForests.subList(0, i));
+            for (int j = 1; j < menhirForests.size(); j += 1) {
+                forests.addAll(menhirForests.subList(0, j));
+                var area = new Area<>(forests, List.of(), 0);
+                assertTrue(Area.hasMenhir(area));
+            }
+        }
     }
 
     @Test
-    public void testHasMenhirWithMenhir() {
-        Set<Zone.Forest> zones = new HashSet<>();
-        zones.add(new Zone.Forest(100, Zone.Forest.Kind.PLAIN));
-        zones.add(new Zone.Forest(101, Zone.Forest.Kind.WITH_MENHIR));
-        Area<Zone.Forest> area = new Area<>(zones, Collections.emptyList(), 2);
-        assertTrue(Area.hasMenhir(area));
+    void areaMushroomGroupCountWorks() {
+        var nonMushroomForests = List.of(
+                new Zone.Forest(0, Zone.Forest.Kind.PLAIN),
+                new Zone.Forest(1, Zone.Forest.Kind.PLAIN),
+                new Zone.Forest(2, Zone.Forest.Kind.PLAIN),
+                new Zone.Forest(3, Zone.Forest.Kind.PLAIN),
+                new Zone.Forest(4, Zone.Forest.Kind.PLAIN),
+                new Zone.Forest(9, Zone.Forest.Kind.WITH_MENHIR),
+                new Zone.Forest(10, Zone.Forest.Kind.WITH_MENHIR));
+        var mushroomForests = List.of(
+                new Zone.Forest(5, Zone.Forest.Kind.WITH_MUSHROOMS),
+                new Zone.Forest(6, Zone.Forest.Kind.WITH_MUSHROOMS),
+                new Zone.Forest(7, Zone.Forest.Kind.WITH_MUSHROOMS),
+                new Zone.Forest(8, Zone.Forest.Kind.WITH_MUSHROOMS));
+
+        for (int i = 0; i < nonMushroomForests.size(); i += 1) {
+            var forests = Set.copyOf(nonMushroomForests.subList(0, i));
+            var area = new Area<>(forests, List.of(), 0);
+            assertEquals(0, Area.mushroomGroupCount(area));
+        }
+
+        for (int i = 0; i < nonMushroomForests.size(); i += 1) {
+            var forests = new HashSet<>(nonMushroomForests.subList(0, i));
+            for (int j = 0; j < mushroomForests.size(); j += 1) {
+                forests.addAll(mushroomForests.subList(0, j));
+                var area = new Area<>(forests, List.of(), 0);
+                assertEquals(j, Area.mushroomGroupCount(area));
+            }
+        }
+
     }
 
     @Test
-    public void testHasMenhirEmptyForest() {
-        Set<Zone.Forest> zones = new HashSet<>();
-        Area<Zone.Forest> area = new Area<>(zones, Collections.emptyList(), 2);
-        assertFalse(Area.hasMenhir(area));
-    }
+    void areaAnimalsWorks() {
+        var rng = new Random(2024);
+        for (int i = 0; i < 50; i += 1) {
+            var animals = new ArrayList<Animal>();
+            for (int j = 0; j < i; j += 1) {
+                var animalKind = Animal.Kind.values()[rng.nextInt(Animal.Kind.values().length)];
+                animals.add(new Animal(j, animalKind));
+            }
+            var expectedAnimals = Set.copyOf(animals);
 
+            var cancelledAnimals = new HashSet<Animal>();
+            for (int j = 0; j < rng.nextInt(20); j += 1) {
+                var animalKind = Animal.Kind.values()[rng.nextInt(Animal.Kind.values().length)];
+                cancelledAnimals.add(new Animal(100 + j, animalKind));
+            }
+            var immutableCancelledAnimals = Set.copyOf(cancelledAnimals);
+            animals.addAll(cancelledAnimals);
 
-    @Test
-    public void testMushroomGroupCountNoMushrooms() {
-        Set<Zone.Forest> zones = new HashSet<>();
-        zones.add(new Zone.Forest(1, Zone.Forest.Kind.PLAIN));
-        zones.add(new Zone.Forest(2, Zone.Forest.Kind.PLAIN));
-        Area<Zone.Forest> area = new Area<>(zones, Collections.emptyList(), 2);
-        assertEquals(0, Area.mushroomGroupCount(area));
-    }
+            var meadows = new HashSet<Zone.Meadow>();
+            for (int j = 0; j < rng.nextInt(animals.size()); j += 1) {
+                var animalCount = rng.nextInt(animals.size());
+                var subAnimals = animals.subList(0, animalCount);
+                meadows.add(new Zone.Meadow(j, List.copyOf(subAnimals), null));
+                subAnimals.clear();
+            }
+            meadows.add(new Zone.Meadow(i, List.copyOf(animals), null));
+            var area = new Area<>(meadows, List.of(), 0);
 
-    @Test
-    public void testMushroomGroupCountOneMushroomGroup() {
-        Set<Zone.Forest> zones = new HashSet<>();
-        zones.add(new Zone.Forest(5, Zone.Forest.Kind.PLAIN));
-        zones.add(new Zone.Forest(12, Zone.Forest.Kind.WITH_MUSHROOMS));
-        Area<Zone.Forest> area = new Area<>(zones, Collections.emptyList(), 2);
-        assertEquals(1, Area.mushroomGroupCount(area));
-    }
-
-    @Test
-    public void testMushroomGroupCountMultipleMushroomGroups() {
-        Set<Zone.Forest> zones = new HashSet<>();
-        zones.add(new Zone.Forest(4, Zone.Forest.Kind.WITH_MUSHROOMS));
-        zones.add(new Zone.Forest(3, Zone.Forest.Kind.WITH_MUSHROOMS));
-        Area<Zone.Forest> area = new Area<>(zones, Collections.emptyList(), 2);
-        assertEquals(2, Area.mushroomGroupCount(area));
-    }
-
-    @Test
-    public void testMushroomGroupCountEmptyForest() {
-        Set<Zone.Forest> zones = new HashSet<>();
-        Area<Zone.Forest> area = new Area<>(zones, Collections.emptyList(), 2);
-        assertEquals(0, Area.mushroomGroupCount(area));
-    }
-
-    public void testAnimalsNoAnimals() {
-        Set<Zone.Meadow> zones = new HashSet<>();
-        zones.add(new Zone.Meadow(1, Collections.emptyList(), Zone.SpecialPower.HUNTING_TRAP));
-        zones.add(new Zone.Meadow(3, Collections.emptyList(), Zone.SpecialPower.SHAMAN));
-        Area<Zone.Meadow> area = new Area<>(zones, Collections.emptyList(), 2);
-        Set<Animal> cancelledAnimals = new HashSet<>();
-        cancelledAnimals.add(new Animal(1, Animal.Kind.MAMMOTH));
-        assertEquals(0, Area.animals(area, cancelledAnimals).size());
+            assertEquals(expectedAnimals, Area.animals(area, immutableCancelledAnimals));
+        }
     }
 
     @Test
-    public void testAnimalsOneAnimalNotCancelled() {
-        Set<Zone.Meadow> zones = new HashSet<>();
-        List<Animal> animals = new ArrayList<>();
-        animals.add(new Animal(3, Animal.Kind.AUROCHS));
-        zones.add(new Zone.Meadow(42, animals, Zone.SpecialPower.PIT_TRAP));
-        Area<Zone.Meadow> area = new Area<>(zones, Collections.emptyList(), 2);
-        Set<Animal> cancelledAnimals = new HashSet<>();
-        cancelledAnimals.add(new Animal(7, Animal.Kind.MAMMOTH));
-        assertEquals(1, Area.animals(area, cancelledAnimals).size());
+    void areaRiverFishCountWorksWithoutLake() {
+        var rivers = Set.of(
+                new Zone.River(0, 0, null),
+                new Zone.River(1, 1, null),
+                new Zone.River(2, 2, null),
+                new Zone.River(3, 3, null),
+                new Zone.River(4, 2, null),
+                new Zone.River(5, 1, null),
+                new Zone.River(6, 0, null));
+        var area = new Area<>(rivers, List.of(), 0);
+        assertEquals(9, Area.riverFishCount(area));
     }
 
     @Test
-    public void testAnimalsMultipleAnimalsNotCancelled() {
-        Set<Zone.Meadow> zones = new HashSet<>();
-        List<Animal> animals = new ArrayList<>();
-        animals.add(new Animal(3, Animal.Kind.MAMMOTH));
-        animals.add(new Animal(4, Animal.Kind.AUROCHS));
-        zones.add(new Zone.Meadow(23, animals, Zone.SpecialPower.RAFT));
-        Area<Zone.Meadow> area = new Area<>(zones, Collections.emptyList(), 2);
-        Set<Animal> cancelledAnimals = new HashSet<>();
-        cancelledAnimals.add(new Animal(1, Animal.Kind.DEER));
-        assertEquals(2, Area.animals(area, cancelledAnimals).size());
+    void areaRiverFishCountWorksWithTwoDifferentLakes() {
+        var rivers = Set.of(
+                new Zone.River(0, 0, new Zone.Lake(8, 1, null)),
+                new Zone.River(1, 1, null),
+                new Zone.River(2, 2, null),
+                new Zone.River(3, 3, null),
+                new Zone.River(4, 2, null),
+                new Zone.River(5, 1, null),
+                new Zone.River(6, 0, new Zone.Lake(9, 2, null)));
+        var area = new Area<>(rivers, List.of(), 0);
+        assertEquals(12, Area.riverFishCount(area));
     }
 
     @Test
-    public void testAnimalsAllAnimalsCancelled() {
-        Set<Zone.Meadow> zones = new HashSet<>();
-        List<Animal> animals = new ArrayList<>();
-        animals.add(new Animal(6, Animal.Kind.DEER));
-        animals.add(new Animal(3, Animal.Kind.TIGER));
-        zones.add(new Zone.Meadow(45, animals, Zone.SpecialPower.WILD_FIRE));
-        Area<Zone.Meadow> area = new Area<>(zones, Collections.emptyList(), 2);
-        Set<Animal> cancelledAnimals = new HashSet<>(animals);
-        assertEquals(0, Area.animals(area, cancelledAnimals).size());
+    void areaRiverFishCountWorksWithOneSharedLake() {
+        var lake = new Zone.Lake(8, 1, null);
+        var rivers = Set.of(
+                new Zone.River(0, 0, lake),
+                new Zone.River(1, 1, null),
+                new Zone.River(2, 2, null),
+                new Zone.River(3, 3, null),
+                new Zone.River(4, 2, null),
+                new Zone.River(5, 1, null),
+                new Zone.River(6, 0, lake));
+        var area = new Area<>(rivers, List.of(), 0);
+        assertEquals(10, Area.riverFishCount(area));
     }
 
     @Test
-    public void testAnimalsEmptyMeadow() {
-        Set<Zone.Meadow> zones = new HashSet<>();
-        Area<Zone.Meadow> area = new Area<>(zones, Collections.emptyList(), 2);
-        Set<Animal> cancelledAnimals = new HashSet<>();
-        cancelledAnimals.add(new Animal(90, Animal.Kind.TIGER));
-        assertEquals(0, Area.animals(area, cancelledAnimals).size());
+    void areaRiverSystemFishCountWorks() {
+        var lake1 = new Zone.Lake(8, 2, null);
+        var lake2 = new Zone.Lake(9, 3, null);
+        var waterZones = Set.<Zone.Water>of(
+                lake1,
+                new Zone.River(0, 0, lake1),
+                new Zone.River(1, 1, lake1),
+                new Zone.River(2, 2, lake1),
+                new Zone.River(3, 3, lake1),
+                new Zone.River(4, 2, lake2),
+                new Zone.River(5, 1, lake2),
+                new Zone.River(6, 0, null),
+                lake2);
+        var area = new Area<>(waterZones, List.of(), 0);
+        assertEquals(14, Area.riverSystemFishCount(area));
     }
 
     @Test
-    public void testRiverFishCountNoLakes() {
-        Set<Zone.River> zones = new HashSet<>();
-        zones.add(new Zone.River(0, 0, new Zone.Lake(997, 0, Zone.SpecialPower.LOGBOAT)));
-        zones.add(new Zone.River(2, 2, new Zone.Lake(996, 0, Zone.SpecialPower.LOGBOAT)));
-        Area<Zone.River> area = new Area<>(zones, Collections.emptyList(), 2);
-        assertEquals(2, Area.riverFishCount(area));
+    void areaLakeCountWorks() {
+        var lake1 = new Zone.Lake(8, 2, null);
+        var lake2 = new Zone.Lake(9, 3, null);
+        var lake3 = new Zone.Lake(18, 2, null);
+        var waterZones = Set.<Zone.Water>of(
+                lake1,
+                new Zone.River(0, 0, lake1),
+                new Zone.River(1, 1, lake1),
+                new Zone.River(2, 2, lake1),
+                new Zone.River(3, 3, lake3),
+                lake3,
+                new Zone.River(4, 2, lake2),
+                new Zone.River(5, 1, lake2),
+                new Zone.River(6, 0, null),
+                lake2);
+        var area = new Area<>(waterZones, List.of(), 0);
+        assertEquals(3, Area.lakeCount(area));
     }
 
     @Test
-    public void testRiverFishCountWithLakes() {
-        Set<Zone.River> zones = new HashSet<>();
-        zones.add(new Zone.River(0, 0, new Zone.Lake(998, 0, Zone.SpecialPower.LOGBOAT)));
-        Zone.Lake lake1 = new Zone.Lake(1000, 2, Zone.SpecialPower.LOGBOAT);
-        zones.add(new Zone.River(1283, 0, lake1));
-        zones.add(new Zone.River(267, 3, new Zone.Lake(999, 0, Zone.SpecialPower.LOGBOAT)));
-        Zone.Lake lake2 = new Zone.Lake(5, 5, Zone.SpecialPower.LOGBOAT);
-        zones.add(new Zone.River(134, 0, lake2));
-        Area<Zone.River> area = new Area<>(zones, Collections.emptyList(), 2);
-        assertEquals(10, Area.riverFishCount(area)); // 0 + 3 + 2 + 5
+    void areaIsClosedWorks() {
+        assertTrue(new Area<>(Set.of(), List.of(), 0).isClosed());
+        for (int i = 1; i < 10; i += 1) assertFalse(new Area<>(Set.of(), List.of(), i).isClosed());
     }
 
     @Test
-    public void testRiverFishCountSomeLakes() {
-        Set<Zone.River> zones = new HashSet<>();
-        zones.add(new Zone.River(1, 0, new Zone.Lake(1000, 0, Zone.SpecialPower.LOGBOAT)));
-        Zone.Lake lake1 = new Zone.Lake(2, 3, Zone.SpecialPower.RAFT);
-        zones.add(new Zone.River(3, 0, lake1));
-        zones.add(new Zone.River(4, 2, new Zone.Lake(1001, 0, Zone.SpecialPower.LOGBOAT)));
-        zones.add(new Zone.River(5, 5, new Zone.Lake(1002, 0, Zone.SpecialPower.LOGBOAT)));
-        Area<Zone.River> area = new Area<>(zones, Collections.emptyList(), 2);
-        assertEquals(10, Area.riverFishCount(area)); // 0 + 3 + 2 + 5
+    void areaIsOccupiedWorks() {
+        assertFalse(new Area<>(Set.of(), List.of(), 0).isOccupied());
+        for (int i = 1; i < PlayerColor.ALL.size(); i += 1)
+            assertTrue(new Area<>(Set.of(), PlayerColor.ALL.subList(0, i), 0).isOccupied());
     }
 
     @Test
-    public void testRiverFishCountEmptyRiver() {
-        Set<Zone.River> zones = new HashSet<>();
-        Area<Zone.River> area = new Area<>(zones, Collections.emptyList(), 2);
-        assertEquals(0, Area.riverFishCount(area));
-    }
-
-
-    // Les autres tests précédents
-
-    @Test
-    public void testRiverSystemFishCountNoLakes() {
-        Set<Zone.Water> zones = new HashSet<>();
-        zones.add(new Zone.River(1, 2, null));
-        zones.add(new Zone.River(2, 3, null));
-        Area<Zone.Water> area = new Area<>(zones, Collections.emptyList(), 2);
-        assertEquals(5, Area.riverSystemFishCount(area));
+    void areaMajorityOccupantsReturnsEmptySetWhenOccupantsIsEmpty() {
+        var area = new Area<>(Set.of(), List.of(), 0);
+        assertEquals(Set.of(), area.majorityOccupants());
     }
 
     @Test
-    public void testRiverSystemFishCountWithLakes() {
-        Set<Zone.Water> zones = new HashSet<>();
-        zones.add(new Zone.River(1, 2, null));
-        Zone.Lake lake1 = new Zone.Lake(2, 3, null);
-        zones.add(new Zone.River(3, 4, lake1));
-        zones.add(new Zone.River(4, 5, null));
-        Zone.Lake lake2 = new Zone.Lake(5, 6, null);
-        zones.add(new Zone.River(6, 7, lake2));
-        Area<Zone.Water> area = new Area<>(zones, Collections.emptyList(), 2);
-        assertEquals(27, Area.riverSystemFishCount(area)); // 2 + (3 + 4) + 5 + (6 + 7)
+    void areaMajorityOccupantsWorksWithSingleOccupant() {
+        var area = new Area<>(Set.of(), List.of(PlayerColor.RED), 0);
+        assertEquals(Set.of(PlayerColor.RED), area.majorityOccupants());
     }
 
     @Test
-    public void testRiverSystemFishCountSomeLakes() {
-        Set<Zone.Water> zones = new HashSet<>();
-        zones.add(new Zone.River(1, 2, null));
-        Zone.Lake lake1 = new Zone.Lake(2, 3, null);
-        zones.add(new Zone.River(3, 4, lake1));
-        zones.add(new Zone.River(4, 5, null));
-        zones.add(new Zone.River(5, 6, null));
-        Area<Zone.Water> area = new Area<>(zones, Collections.emptyList(), 2);
-        assertEquals(20, Area.riverSystemFishCount(area)); // 2 + (3 + 4) + 5 + 6
+    void areaMajorityOccupantWorksWithThreeEqualOccupants() {
+        var occupants = List.of(
+                PlayerColor.RED,
+                PlayerColor.RED,
+                PlayerColor.RED,
+                PlayerColor.BLUE,
+                PlayerColor.BLUE,
+                PlayerColor.BLUE,
+                PlayerColor.GREEN,
+                PlayerColor.GREEN,
+                PlayerColor.GREEN);
+        var area = new Area<>(Set.of(), occupants, 0);
+        assertEquals(
+                Set.of(PlayerColor.RED, PlayerColor.BLUE, PlayerColor.GREEN),
+                area.majorityOccupants());
     }
 
     @Test
-    public void testRiverSystemFishCountEmptyRiverSystem() {
-        Set<Zone.Water> zones = new HashSet<>();
-        Area<Zone.Water> area = new Area<>(zones, Collections.emptyList(), 2);
-        assertEquals(0, Area.riverSystemFishCount(area));
+    void areaMajorityOccupantsWorksInGeneralCase() {
+        var occupants = List.of(
+                PlayerColor.RED,
+                PlayerColor.RED,
+                PlayerColor.BLUE,
+                PlayerColor.GREEN,
+                PlayerColor.GREEN,
+                PlayerColor.GREEN,
+                PlayerColor.YELLOW,
+                PlayerColor.YELLOW,
+                PlayerColor.YELLOW);
+        var area = new Area<>(Set.of(), occupants, 0);
+        assertEquals(
+                Set.of(PlayerColor.GREEN, PlayerColor.YELLOW),
+                area.majorityOccupants());
     }
 
     @Test
-    public void testLakeCountNoLakes() {
-        Set<Zone.Water> zones = new HashSet<>();
-        zones.add(new Zone.River(1, 2, null));
-        zones.add(new Zone.River(2, 3, null));
-        Area<Zone.Water> area = new Area<>(zones, Collections.emptyList(), 2);
-        assertEquals(0, Area.lakeCount(area));
+    void areaConnectToWorksWhenConnectingAreaWithItself() {
+        var zones = List.of(
+                new Zone.Forest(0, Zone.Forest.Kind.PLAIN),
+                new Zone.Forest(1, Zone.Forest.Kind.PLAIN),
+                new Zone.Forest(2, Zone.Forest.Kind.PLAIN),
+                new Zone.Forest(3, Zone.Forest.Kind.PLAIN),
+                new Zone.Forest(4, Zone.Forest.Kind.PLAIN));
+        var occupants = List.of(
+                PlayerColor.RED,
+                PlayerColor.BLUE,
+                PlayerColor.RED,
+                PlayerColor.BLUE,
+                PlayerColor.GREEN);
+        for (int i = 2; i < zones.size(); i += 1) {
+            var areaZones = Set.copyOf(zones.subList(0, i));
+            for (int j = 0; j < occupants.size(); j += 1) {
+                var areaOccupants = (List<PlayerColor>) new ArrayList<>(occupants.subList(0, j + 1));
+                Collections.sort(areaOccupants);
+                areaOccupants = Collections.unmodifiableList(areaOccupants);
+
+                for (int openConnections = 2; openConnections < 5; openConnections += 1) {
+                    var area = new Area<>(areaZones, areaOccupants, openConnections);
+                    var area1 = area.connectTo(area);
+                    assertEquals(areaZones, area1.zones());
+                    assertEquals(areaOccupants, area1.occupants());
+                    assertEquals(openConnections - 2, area1.openConnections());
+                }
+            }
+        }
     }
 
     @Test
-    public void testLakeCountWithLakes() {
-        Set<Zone.Water> zones = new HashSet<>();
-        zones.add(new Zone.River(1, 2, null));
-        Zone.Lake lake1 = new Zone.Lake(2, 3, null);
-        zones.add(new Zone.River(3, 4, lake1));
-        zones.add(new Zone.River(4, 5, null));
-        Zone.Lake lake2 = new Zone.Lake(5, 6, null);
-        zones.add(new Zone.River(6, 7, lake2));
-        Area<Zone.Water> area = new Area<>(zones, Collections.emptyList(), 2);
-        assertEquals(2, Area.lakeCount(area));
+    void areaConnectToWorksWhenConnectingTwoDifferentAreas() {
+        var zones = List.of(
+                new Zone.Forest(0, Zone.Forest.Kind.PLAIN),
+                new Zone.Forest(1, Zone.Forest.Kind.PLAIN),
+                new Zone.Forest(2, Zone.Forest.Kind.PLAIN),
+                new Zone.Forest(3, Zone.Forest.Kind.PLAIN),
+                new Zone.Forest(4, Zone.Forest.Kind.PLAIN),
+                new Zone.Forest(5, Zone.Forest.Kind.PLAIN),
+                new Zone.Forest(6, Zone.Forest.Kind.PLAIN),
+                new Zone.Forest(7, Zone.Forest.Kind.PLAIN));
+        var occupants = List.of(
+                PlayerColor.RED,
+                PlayerColor.BLUE,
+                PlayerColor.RED,
+                PlayerColor.BLUE,
+                PlayerColor.GREEN);
+
+        var expectedZones = Set.copyOf(zones);
+        var expectedOccupants = (List<PlayerColor>) new ArrayList<>(occupants);
+        Collections.sort(expectedOccupants);
+        expectedOccupants = Collections.unmodifiableList(expectedOccupants);
+
+        for (int i = 1; i < zones.size() - 1; i += 1) {
+            var areaZones1 = Set.copyOf(zones.subList(0, i));
+            var areaZones2 = Set.copyOf(zones.subList(i, zones.size()));
+            for (int j = 0; j < occupants.size(); j += 1) {
+                var areaOccupants1 = occupants.subList(0, j);
+                var areaOccupants2 = occupants.subList(j, occupants.size());
+
+                for (int openConnections = 1; openConnections < 5; openConnections += 1) {
+                    var area1 = new Area<>(areaZones1, areaOccupants1, openConnections);
+                    var area2 = new Area<>(areaZones2, areaOccupants2, openConnections);
+                    var area12 = area1.connectTo(area2);
+
+                    assertEquals(expectedZones, area12.zones());
+                    assertEquals(expectedOccupants, area12.occupants());
+                    assertEquals(2 * openConnections - 2, area12.openConnections());
+                }
+            }
+        }
     }
 
     @Test
-    public void testLakeCountSomeLakes() {
-        Set<Zone.Water> zones = new HashSet<>();
-        zones.add(new Zone.River(1, 2, null));
-        Zone.Lake lake1 = new Zone.Lake(2, 3, null);
-        zones.add(new Zone.River(3, 4, lake1));
-        zones.add(new Zone.River(4, 5, null));
-        zones.add(new Zone.River(5, 6, null));
-        Area<Zone.Water> area = new Area<>(zones, Collections.emptyList(), 2);
-        assertEquals(1, Area.lakeCount(area));
+    void areaWithInitialOccupantThrowsIfAreaAlreadyOccupied() {
+        var area = new Area<>(
+                Set.of(new Zone.Forest(0, Zone.Forest.Kind.PLAIN)),
+                List.of(PlayerColor.RED),
+                1);
+        assertThrows(IllegalArgumentException.class, () -> {
+            area.withInitialOccupant(PlayerColor.RED);
+        });
     }
 
     @Test
-    public void testLakeCountEmptyRiverSystem() {
-        Set<Zone.Water> zones = new HashSet<>();
-        Area<Zone.Water> area = new Area<>(zones, Collections.emptyList(), 2);
-        assertEquals(0, Area.lakeCount(area));
-    }
-
-    /**public void testMajorityOccupantsEmpty() {
-        Area<Zone.Forest> area = new Area<>(Collections.emptySet(), Collections.emptyList(), 2);
-        assertNull(area.majorityOccupants());
-    }**/
-
-    @Test
-    public void testMajorityOccupantsSingleOccupant() {
-        List<PlayerColor> occupants = Collections.singletonList(PlayerColor.RED);
-        Area<Zone.Forest> area = new Area<>(Collections.emptySet(), occupants, 2);
-        Set<PlayerColor> expected = new HashSet<>(Collections.singletonList(PlayerColor.RED));
-        assertEquals(expected, area.majorityOccupants());
+    void areaWithInitialOccupantWorksWithUnoccupiedArea() {
+        var unoccupiedArea = new Area<>(
+                Set.of(new Zone.Forest(0, Zone.Forest.Kind.PLAIN)),
+                List.of(),
+                1);
+        for (var occupant : PlayerColor.values()) {
+            var occupiedArea = unoccupiedArea.withInitialOccupant(occupant);
+            assertEquals(List.of(occupant), occupiedArea.occupants());
+        }
     }
 
     @Test
-    public void testMajorityOccupantsEqualOccupants() {
-        List<PlayerColor> occupants = Arrays.asList(PlayerColor.RED, PlayerColor.BLUE, PlayerColor.GREEN);
-        Area<Zone.Forest> area = new Area<>(Collections.emptySet(), occupants, 2);
-        Set<PlayerColor> expected = new HashSet<>(occupants);
-        assertEquals(expected, area.majorityOccupants());
+    void areaWithoutOccupantThrowsIfOccupantDoesNotExist() {
+        var possibleOccupants = List.of(PlayerColor.values());
+        for (var occupant : possibleOccupants) {
+            var unoccupiedArea = new Area<>(
+                    Set.of(new Zone.Forest(0, Zone.Forest.Kind.PLAIN)),
+                    List.of(),
+                    1);
+            assertThrows(IllegalArgumentException.class, () -> {
+                unoccupiedArea.withoutOccupant(occupant);
+            });
+
+            var occupiedArea = new Area<>(
+                    Set.of(new Zone.Forest(0, Zone.Forest.Kind.PLAIN)),
+                    List.of(occupant),
+                    1);
+            var wrongOccupant = possibleOccupants.get((occupant.ordinal() + 1) % possibleOccupants.size());
+            assertThrows(IllegalArgumentException.class, () -> {
+                occupiedArea.withoutOccupant(wrongOccupant);
+            });
+        }
     }
 
     @Test
-    public void testMajorityOccupantsMajorityOccupant() {
-        List<PlayerColor> occupants = Arrays.asList(PlayerColor.RED, PlayerColor.RED, PlayerColor.BLUE, PlayerColor.GREEN);
-        Area<Zone.Forest> area = new Area<>(Collections.emptySet(), occupants, 2);
-        Set<PlayerColor> expected = new HashSet<>(Collections.singletonList(PlayerColor.RED));
-        assertEquals(expected, area.majorityOccupants());
+    void areaWithoutOccupantWorks() {
+        var possibleOccupants = List.of(PlayerColor.values());
+        var area = new Area<>(
+                Set.of(
+                        new Zone.Forest(0, Zone.Forest.Kind.PLAIN),
+                        new Zone.Forest(1, Zone.Forest.Kind.PLAIN),
+                        new Zone.Forest(2, Zone.Forest.Kind.PLAIN)),
+                possibleOccupants,
+                5);
+        for (int i = 0; i < possibleOccupants.size(); i += 1) {
+            var occupantToRemove = possibleOccupants.get(i);
+            var area1 = area.withoutOccupant(occupantToRemove);
+
+            var expectedOccupants = new ArrayList<>(possibleOccupants);
+            expectedOccupants.remove(i);
+
+            assertEquals(area.zones(), area1.zones());
+            assertEquals(area.openConnections(), area1.openConnections());
+            assertEquals(expectedOccupants, area1.occupants());
+        }
     }
 
     @Test
-    public void testConnectToIdenticalAreas() {
-        Set<Zone.Forest> zones = new HashSet<>();
-        zones.add(new Zone.Forest(1, Zone.Forest.Kind.PLAIN));
-        zones.add(new Zone.Forest(2, Zone.Forest.Kind.WITH_MENHIR));
-        List<PlayerColor> occupants = Arrays.asList(PlayerColor.RED, PlayerColor.BLUE);
-        Area<Zone.Forest> area1 = new Area<>(zones, occupants, 4);
-        Area<Zone.Forest> area2 = new Area<>(zones, occupants, 4);
-        Area<Zone.Forest> connectedArea = area1.connectTo(area2);
-        assertEquals(2, connectedArea.openConnections());
+    void areaWithoutOccupantsWorks() {
+        var possibleOccupants = List.of(PlayerColor.values());
+        var area = new Area<>(
+                Set.of(
+                        new Zone.Forest(0, Zone.Forest.Kind.PLAIN),
+                        new Zone.Forest(1, Zone.Forest.Kind.PLAIN),
+                        new Zone.Forest(2, Zone.Forest.Kind.PLAIN)),
+                possibleOccupants,
+                5);
+        var area1 = area.withoutOccupants();
+
+        assertEquals(area.zones(), area1.zones());
+        assertEquals(area.openConnections(), area1.openConnections());
+        assertEquals(List.of(), area1.occupants());
     }
 
     @Test
-    public void testConnectToDifferentAreas() {
-        Set<Zone.Forest> zones1 = new HashSet<>();
-        zones1.add(new Zone.Forest(1, Zone.Forest.Kind.PLAIN));
-        List<PlayerColor> occupants1 = Collections.singletonList(PlayerColor.RED);
-        Area<Zone.Forest> area1 = new Area<>(zones1, occupants1, 2);
-
-        Set<Zone.Forest> zones2 = new HashSet<>();
-        zones2.add(new Zone.Forest(2, Zone.Forest.Kind.WITH_MENHIR));
-        List<PlayerColor> occupants2 = Collections.singletonList(PlayerColor.BLUE);
-        Area<Zone.Forest> area2 = new Area<>(zones2, occupants2, 3);
-
-        Area<Zone.Forest> connectedArea = area1.connectTo(area2);
-        assertEquals(3, connectedArea.openConnections());
-        assertEquals(2, connectedArea.zones().size());
-        assertTrue(connectedArea.occupants().containsAll(occupants1));
-        assertTrue(connectedArea.occupants().containsAll(occupants2));
+    void areaTileIdsWorks() {
+        var zones = Set.of(
+                new Zone.Forest(0, Zone.Forest.Kind.PLAIN),
+                new Zone.Forest(2, Zone.Forest.Kind.PLAIN),
+                new Zone.Forest(3, Zone.Forest.Kind.PLAIN),
+                new Zone.Forest(10, Zone.Forest.Kind.PLAIN),
+                new Zone.Forest(13, Zone.Forest.Kind.PLAIN),
+                new Zone.Forest(20, Zone.Forest.Kind.PLAIN),
+                new Zone.Forest(21, Zone.Forest.Kind.PLAIN),
+                new Zone.Forest(22, Zone.Forest.Kind.PLAIN),
+                new Zone.Forest(23, Zone.Forest.Kind.PLAIN),
+                new Zone.Forest(30, Zone.Forest.Kind.PLAIN));
+        var area = new Area<>(zones, List.of(), 0);
+        assertEquals(Set.of(0, 1, 2, 3), area.tileIds());
     }
 
     @Test
-    public void testConnectToEmptyArea() {
-        Set<Zone.Forest> zones = new HashSet<>();
-        zones.add(new Zone.Forest(1, Zone.Forest.Kind.PLAIN));
-        List<PlayerColor> occupants = Collections.singletonList(PlayerColor.RED);
-        Area<Zone.Forest> area1 = new Area<>(zones, occupants, 2);
-        Area<Zone.Forest> emptyArea = new Area<>(Collections.emptySet(), Collections.emptyList(), 1);
-        Area<Zone.Forest> connectedArea = area1.connectTo(emptyArea);
-        assertEquals(1, connectedArea.openConnections());
-        assertEquals(area1.zones(), connectedArea.zones());
-        assertEquals(area1.occupants(), connectedArea.occupants());
+    void areaZoneWithSpecialPowerWorksWithInexistantSpecialPower() {
+        var zones = Set.of(
+                new Zone.Forest(0, Zone.Forest.Kind.PLAIN),
+                new Zone.Forest(2, Zone.Forest.Kind.PLAIN),
+                new Zone.Forest(3, Zone.Forest.Kind.PLAIN),
+                new Zone.Forest(10, Zone.Forest.Kind.PLAIN),
+                new Zone.Forest(13, Zone.Forest.Kind.PLAIN),
+                new Zone.Forest(20, Zone.Forest.Kind.PLAIN),
+                new Zone.Forest(21, Zone.Forest.Kind.PLAIN),
+                new Zone.Forest(22, Zone.Forest.Kind.PLAIN),
+                new Zone.Forest(23, Zone.Forest.Kind.PLAIN),
+                new Zone.Forest(30, Zone.Forest.Kind.PLAIN));
+        var area = new Area<>(zones, List.of(), 0);
+        for (var specialPower : Zone.SpecialPower.values())
+            assertNull(area.zoneWithSpecialPower(specialPower));
     }
 
     @Test
-    public void testWithInitialOccupantAlreadyOccupied() {
-        Set<Zone.Forest> zones = Collections.singleton(new Zone.Forest(1, Zone.Forest.Kind.PLAIN));
-        List<PlayerColor> occupants = Collections.singletonList(PlayerColor.RED);
-        Area<Zone.Forest> area = new Area<>(zones, occupants, 2);
+    void areaZoneWithSpecialPowerFindsCorrectZone() {
+        var zones = List.of(
+                new Zone.Meadow(0, List.of(), null),
+                new Zone.Meadow(1, List.of(), Zone.SpecialPower.SHAMAN),
+                new Zone.Meadow(2, List.of(), null),
+                new Zone.Meadow(3, List.of(), Zone.SpecialPower.PIT_TRAP),
+                new Zone.Meadow(4, List.of(), null),
+                new Zone.Meadow(5, List.of(), Zone.SpecialPower.WILD_FIRE));
 
-        assertThrows(IllegalArgumentException.class, () -> area.withInitialOccupant(PlayerColor.BLUE));
+        var area = new Area<>(Set.copyOf(zones), List.of(), 0);
+        assertEquals(zones.get(1), area.zoneWithSpecialPower(Zone.SpecialPower.SHAMAN));
+        assertEquals(zones.get(3), area.zoneWithSpecialPower(Zone.SpecialPower.PIT_TRAP));
+        assertEquals(zones.get(5), area.zoneWithSpecialPower(Zone.SpecialPower.WILD_FIRE));
     }
-
-    @Test
-    public void testWithInitialOccupantNotOccupied() {
-        Set<Zone.Forest> zones = Collections.singleton(new Zone.Forest(1, Zone.Forest.Kind.PLAIN));
-        List<PlayerColor> occupants = Collections.emptyList();
-        Area<Zone.Forest> area = new Area<>(zones, occupants, 2);
-        Area<Zone.Forest> updatedArea = area.withInitialOccupant(PlayerColor.RED);
-        assertEquals(1, updatedArea.occupants().size());
-        assertTrue(updatedArea.occupants().contains(PlayerColor.RED));
-    }
-
-
-
-    @Test
-    public void testWithoutOccupantPresent() {
-        Set<Zone.Forest> zones = Collections.singleton(new Zone.Forest(1, Zone.Forest.Kind.PLAIN));
-        List<PlayerColor> occupants = new ArrayList<>(Arrays.asList(PlayerColor.RED, PlayerColor.BLUE));
-        Area<Zone.Forest> area = new Area<>(zones, occupants, 2);
-        Area<Zone.Forest> updatedArea = area.withoutOccupant(PlayerColor.RED);
-        assertEquals(1, updatedArea.occupants().size());
-        assertFalse(updatedArea.occupants().contains(PlayerColor.RED));
-    }
-
-    @Test
-    public void testWithoutOccupantAbsent() {
-        Set<Zone.Forest> zones = Collections.singleton(new Zone.Forest(1, Zone.Forest.Kind.PLAIN));
-        List<PlayerColor> occupants = Collections.singletonList(PlayerColor.RED);
-        Area<Zone.Forest> area = new Area<>(zones, occupants, 2);
-        assertThrows(IllegalArgumentException.class, ()-> area.withInitialOccupant(PlayerColor.BLUE));
-    }
-
-    @Test
-    public void testWithoutOccupantsWithOccupants() {
-        Set<Zone.Forest> zones = Collections.singleton(new Zone.Forest(1, Zone.Forest.Kind.PLAIN));
-        List<PlayerColor> occupants = new ArrayList<>(Arrays.asList(PlayerColor.RED, PlayerColor.BLUE));
-        Area<Zone.Forest> area = new Area<>(zones, occupants, 2);
-        Area<Zone.Forest> updatedArea = area.withoutOccupants();
-        assertTrue(updatedArea.occupants().isEmpty());
-    }
-
-    @Test
-    public void testWithoutOccupantsWithoutOccupants() {
-        Set<Zone.Forest> zones = Collections.singleton(new Zone.Forest(1, Zone.Forest.Kind.PLAIN));
-        List<PlayerColor> occupants = Collections.emptyList();
-        Area<Zone.Forest> area = new Area<>(zones, occupants, 2);
-        Area<Zone.Forest> updatedArea = area.withoutOccupants();
-        assertEquals(0, updatedArea.occupants().size());
-    }
-
-
-
 }

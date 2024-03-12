@@ -120,22 +120,37 @@ public record ZonePartitions(ZonePartition<Zone.Forest> forests, ZonePartition<Z
 
 
 
-        public void removePawn(PlayerColor player, Zone occupiedZone){
+            public void removePawn(PlayerColor player, Zone occupiedZone){
+                switch (occupiedZone){
+                    case Zone.Forest forest ->{
+                        forestsBuilder.removeOccupant(forest, player);
 
-        }
+                    }
+                    case Zone.Meadow meadow -> {
+                        meadowsBuilder.removeOccupant(meadow, player);
+
+                    }
+                    case Zone.River river -> {
+                        riversBuilder.removeOccupant(river, player);
+
+                    }
+                    default -> throw new IllegalArgumentException();
+                    
+                }
+            }
 
         public void clearGatherers(Area<Zone.Forest> forest){
+            forestsBuilder.removeAllOccupantsOf(forest);
 
         }
 
         public void clearFishers(Area<Zone.River> river){
+            riversBuilder.removeAllOccupantsOf(river);
 
         }
-        /*public ZonePartitions build(){
-
-        }*/
-
-
+        public ZonePartitions build(){
+            return new ZonePartitions(forestsBuilder.build(),meadowsBuilder.build(),riversBuilder.build(),waterSystemBuilder.build());
+        }
 
 
 
