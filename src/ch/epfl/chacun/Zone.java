@@ -11,6 +11,8 @@ import java.util.List;
  */
 public sealed interface Zone {
 
+
+
     // List of special powers
     enum SpecialPower {
         SHAMAN,

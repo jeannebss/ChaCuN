@@ -45,23 +45,26 @@ public record ZonePartitions(ZonePartition<Zone.Forest> forests, ZonePartition<Z
             }
 
             for(Zone zone : tile.zones()){
-                // faire un switch
-                if(zone instanceof Zone.Forest){
-                    forestsBuilder.addSingleton(((Zone.Forest)zone), sides[zone.localId()]);
-                }
-                if(zone instanceof Zone.Meadow){
-                    meadowsBuilder.addSingleton(((Zone.Meadow)zone), sides[zone.localId()]);
-                }
-                if(zone instanceof Zone.River){
-                    riversBuilder.addSingleton(((Zone.River)zone), sides[zone.localId()]);
-                }
-                if(zone instanceof Zone.Water){
-                    if(((Zone.River)zone).hasLake()){
-                        waterSystemBuilder.union(((Zone.River) zone), ((Zone.River) zone).lake());
+                switch(zone){
+                    case Zone.Forest forest ->{
+                        forestsBuilder.addSingleton(((Zone.Forest)zone), sides[zone.localId()]);
                     }
-                    else
-                        waterSystemBuilder.addSingleton(((Zone.Water)zone), sides[zone.localId()]);
+                    case Zone.Meadow meadow ->{
+                        meadowsBuilder.addSingleton(((Zone.Meadow)zone), sides[zone.localId()]);
+                    }
+                    case Zone.River river ->{
+                        riversBuilder.addSingleton(((Zone.River)zone), sides[zone.localId()]);
+                    }
+                    case Zone.Water water ->{
+                        if(((Zone.River)zone).hasLake()){
+                            waterSystemBuilder.union(((Zone.River) zone), ((Zone.River) zone).lake());
+                        }
+                        else
+                            waterSystemBuilder.addSingleton(((Zone.Water)zone), sides[zone.localId()]);
+                    }
                 }
+
+
 
             }
         }
