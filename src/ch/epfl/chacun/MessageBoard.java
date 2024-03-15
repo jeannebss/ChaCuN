@@ -52,7 +52,7 @@ public record MessageBoard(TextMaker textMaker, List<Message> messages) {
 
         List<Message> messageList = new ArrayList<>(messages);
         messageList.add(new Message(
-                textMaker().playerClosedForestWithMenhir(player),
+                textMaker.playerClosedForestWithMenhir(player),
                 0,
                 new HashSet<>(),
                 forest.tileIds())
@@ -76,26 +76,25 @@ public record MessageBoard(TextMaker textMaker, List<Message> messages) {
                     river.tileIds()));
             return new MessageBoard(textMaker, messageList);
         }
-        return new MessageBoard(textMaker,messages);
+        return new MessageBoard(textMaker,messages); // regarder si on ne peut pas mettre this a la place.
 
 
     }
 
     public MessageBoard withScoredHuntingTrap(PlayerColor scorer, Area<Zone.Meadow> adjacentMeadow){
-        if(!Area.animals(adjacentMeadow, null).isEmpty()){
 
-            Set<PlayerColor> scorers = new HashSet<>();
-            scorers.add(scorer);
-            Set<Animal> animals = Area.animals(adjacentMeadow, null);
+        Set<Animal> animals = Area.animals(adjacentMeadow, new HashSet<>());
+
+        if(!animals.isEmpty()){
+
             Map<Animal.Kind, Integer> animalRepartition = animalsKindRepartition(animals);
 
-            // voir si on ne peut pas faire une méthode pour le int
             int points = gainedPoints(animalRepartition);
             List<Message> messageList = new ArrayList<>(messages);
             messageList.add(new Message(
-                    textMaker.playersScoredPitTrap(scorers, points, animalRepartition),
+                    textMaker.playerScoredHuntingTrap(scorer, points, animalRepartition),
                     points,
-                    scorers,
+                    Set.of(scorer),
                     adjacentMeadow.tileIds()));
             return new MessageBoard(textMaker,messageList);
         }
@@ -104,27 +103,25 @@ public record MessageBoard(TextMaker textMaker, List<Message> messages) {
 
     public MessageBoard withScoredLogboat(PlayerColor scorer, Area<Zone.Water> riverSystem){
 
-
-            Set<PlayerColor> scorers = new HashSet<>();
-            scorers.add(scorer);
             int lakeCount = Area.lakeCount(riverSystem);
             int gainedPoints = Points.forLogboat(lakeCount);
             List<Message> messageList = new ArrayList<>(messages);
             messageList.add(new Message(
                     textMaker.playerScoredLogboat(scorer, gainedPoints, lakeCount),
                     gainedPoints,
-                    scorers,
+                    Set.of(scorer),
                     riverSystem.tileIds()));
             return new MessageBoard(textMaker, messageList);
     }
 
     public MessageBoard withScoredMeadow(Area<Zone.Meadow> meadow, Set<Animal> cancelledAnimals){
+
         Set<Animal> animals = Area.animals(meadow, cancelledAnimals);
         Map<Animal.Kind, Integer> animalRepartition = animalsKindRepartition(animals);
 
-        int points = gainedPoints(animalRepartition);// faire une fonction
+        int points = gainedPoints(animalRepartition);
 
-        if(meadow.isOccupied() && points>0) {
+        if(meadow.isOccupied() && points > 0) {
             List<Message> messageList = new ArrayList<>(messages);
             messageList.add(new Message(
                     textMaker.playersScoredMeadow(meadow.majorityOccupants(), points, animalRepartition),
@@ -139,7 +136,9 @@ public record MessageBoard(TextMaker textMaker, List<Message> messages) {
     }
 
     public MessageBoard withScoredRiverSystem(Area<Zone.Water> riverSystem){
+
         int gainedPoints = Points.forRiverSystem(Area.riverSystemFishCount(riverSystem));
+
         if (riverSystem.isOccupied() && gainedPoints>0){
             List<Message> messageList = new ArrayList<>(messages);
             messageList.add(new Message(
@@ -157,10 +156,12 @@ public record MessageBoard(TextMaker textMaker, List<Message> messages) {
     }
 
     public MessageBoard withScoredPitTrap(Area<Zone.Meadow> adjacentMeadow, Set<Animal> cancelledAnimals){
-        if(!Area.animals(adjacentMeadow, cancelledAnimals).isEmpty()){
+
+        Set<Animal> animals = Area.animals(adjacentMeadow, cancelledAnimals);
+        if(!animals.isEmpty()){
 
             Set<PlayerColor> scorers = adjacentMeadow.majorityOccupants();
-            Set<Animal> animals = Area.animals(adjacentMeadow, cancelledAnimals);
+
             Map<Animal.Kind, Integer> animalRepartition = animalsKindRepartition(animals);
 
 
@@ -179,11 +180,13 @@ public record MessageBoard(TextMaker textMaker, List<Message> messages) {
     }
 
     public MessageBoard withScoredRaft(Area<Zone.Water> riverSystem) {
+
         if (riverSystem.isOccupied()){
+
             int gainedPoints = Points.forRaft(Area.lakeCount(riverSystem));
             List<Message> messageList = new ArrayList<>(messages);
             messageList.add(new Message(
-                    textMaker().playersScoredRaft(
+                    textMaker.playersScoredRaft(
                             riverSystem.majorityOccupants(),
                             gainedPoints,
                             Area.lakeCount(riverSystem)),
@@ -201,8 +204,8 @@ public record MessageBoard(TextMaker textMaker, List<Message> messages) {
         List<Message> messageList = new ArrayList<>(messages);
         messageList.add(new Message(
                 textMaker.playersWon(winners,points),
-                points,
-                winners,
+                0,
+                new HashSet<>(),
                 new HashSet<>()
         ));
         return new MessageBoard(textMaker,messageList);
