@@ -15,7 +15,6 @@ public record MessageBoard(TextMaker textMaker, List<Message> messages) {
 
     public MessageBoard {
         messages = List.copyOf(messages);
-
     }
 
     public Map<PlayerColor, Integer> points(){
@@ -27,7 +26,6 @@ public record MessageBoard(TextMaker textMaker, List<Message> messages) {
                 else
                     pointRepartition.put(player, message.points);
             }
-
         }
         return pointRepartition;
 
@@ -38,7 +36,6 @@ public record MessageBoard(TextMaker textMaker, List<Message> messages) {
             Set<PlayerColor> scorers = forest.majorityOccupants();
             int mushroomGroupCount = Area.mushroomGroupCount(forest);
             int tileCount = forest.tileIds().size();
-            System.out.println(forest.tileIds());
             int gainedPoints = Points.forClosedForest(tileCount, mushroomGroupCount);
             List<Message> messageList = new ArrayList<>(messages);
             messageList.add(new Message(
@@ -53,14 +50,11 @@ public record MessageBoard(TextMaker textMaker, List<Message> messages) {
 
     public MessageBoard withClosedForestWithMenhir(PlayerColor player, Area<Zone.Forest> forest){
 
-
-        Set<PlayerColor> scorers = forest.majorityOccupants();
-        int gainedPoints = Points.forClosedForest(forest.tileIds().size(),Area.mushroomGroupCount(forest));
         List<Message> messageList = new ArrayList<>(messages);
         messageList.add(new Message(
                 textMaker().playerClosedForestWithMenhir(player),
-                gainedPoints,
-                scorers,
+                0,
+                new HashSet<>(),
                 forest.tileIds())
         );
         return new MessageBoard(textMaker,messageList);
@@ -96,13 +90,11 @@ public record MessageBoard(TextMaker textMaker, List<Message> messages) {
             Map<Animal.Kind, Integer> animalRepartition = animalsKindRepartition(animals);
 
             // voir si on ne peut pas faire une méthode pour le int
-            int gainedPoints = Points.forMeadow(animalRepartition.get(Animal.Kind.DEER),
-                                                    animalRepartition.get(Animal.Kind.MAMMOTH),
-                                                        animalRepartition.get(Animal.Kind.AUROCHS));
+            int points = gainedPoints(animalRepartition);
             List<Message> messageList = new ArrayList<>(messages);
             messageList.add(new Message(
-                    textMaker.playersScoredPitTrap(scorers, gainedPoints, animalRepartition),
-                    gainedPoints,
+                    textMaker.playersScoredPitTrap(scorers, points, animalRepartition),
+                    points,
                     scorers,
                     adjacentMeadow.tileIds()));
             return new MessageBoard(textMaker,messageList);
@@ -130,15 +122,13 @@ public record MessageBoard(TextMaker textMaker, List<Message> messages) {
         Set<Animal> animals = Area.animals(meadow, cancelledAnimals);
         Map<Animal.Kind, Integer> animalRepartition = animalsKindRepartition(animals);
 
-        int gainedPoints = Points.forMeadow(animalRepartition.get(Animal.Kind.DEER),
-                animalRepartition.get(Animal.Kind.MAMMOTH),
-                animalRepartition.get(Animal.Kind.AUROCHS));
+        int points = gainedPoints(animalRepartition);// faire une fonction
 
-        if(meadow.isOccupied() && gainedPoints>0) {
+        if(meadow.isOccupied() && points>0) {
             List<Message> messageList = new ArrayList<>(messages);
             messageList.add(new Message(
-                    textMaker.playersScoredMeadow(meadow.majorityOccupants(), gainedPoints, animalRepartition),
-                    gainedPoints,
+                    textMaker.playersScoredMeadow(meadow.majorityOccupants(), points, animalRepartition),
+                    points,
                     meadow.majorityOccupants(),
                     meadow.tileIds()));
             return new MessageBoard(textMaker, messageList);
@@ -174,14 +164,12 @@ public record MessageBoard(TextMaker textMaker, List<Message> messages) {
             Map<Animal.Kind, Integer> animalRepartition = animalsKindRepartition(animals);
 
 
-            int gainedPoints = Points.forMeadow(animalRepartition.get(Animal.Kind.DEER),
-                    animalRepartition.get(Animal.Kind.MAMMOTH),
-                    animalRepartition.get(Animal.Kind.AUROCHS));
+            int points = gainedPoints(animalRepartition);
 
             List<Message> messageList = new ArrayList<>(messages);
             messageList.add(new Message(
-                    textMaker.playersScoredPitTrap(scorers, gainedPoints, animalRepartition),
-                    gainedPoints,
+                    textMaker.playersScoredPitTrap(scorers, points, animalRepartition),
+                    points,
                     scorers,
                     adjacentMeadow.tileIds()));
             return new MessageBoard(textMaker,messageList);
@@ -223,13 +211,23 @@ public record MessageBoard(TextMaker textMaker, List<Message> messages) {
     private Map<Animal.Kind, Integer> animalsKindRepartition(Set<Animal> animals) {
         Map<Animal.Kind, Integer> animalRepartition = new HashMap<>();
         for(Animal.Kind kind : Animal.Kind.values()){
-            int count = 0;
-            for(Animal animal : animals){
-                if(animal.kind().equals(kind))
-                    count++;
+            if(kind.equals(Animal.Kind.TIGER));
+            else{
+                int count = 0;
+                for(Animal animal : animals){
+                    if(animal.kind().equals(kind))
+                        count++;
+                }
+                if(count > 0)
+                    animalRepartition.put(kind, count);
             }
-            animalRepartition.put(kind, count);
         }
         return animalRepartition;
+    }
+
+    private int gainedPoints(Map<Animal.Kind, Integer> animalRepartition){
+        return Points.forMeadow(animalRepartition.getOrDefault(Animal.Kind.MAMMOTH, 0),
+                animalRepartition.getOrDefault(Animal.Kind.AUROCHS, 0),
+                animalRepartition.getOrDefault(Animal.Kind.DEER, 0));
     }
 }

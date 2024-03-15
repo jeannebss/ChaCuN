@@ -33,6 +33,7 @@ public record ZonePartition<Z extends Zone>(Set<Area<Z>> areas) {
             Set<Z> zones = new HashSet<>();
             zones.add(zone);
             areaPartition.add(new Area<>(zones,new ArrayList<>(),openConnections));
+
         }
 
         public void addInitialOccupant(Z zone, PlayerColor color){
