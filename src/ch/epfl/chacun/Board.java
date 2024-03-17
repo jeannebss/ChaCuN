@@ -1,0 +1,95 @@
+package ch.epfl.chacun;
+
+import java.util.HashSet;
+import java.util.Set;
+
+public class Board {
+
+    private final PlacedTile[] placedTiles;
+    private final int[] tilesIndex;
+    private final ZonePartitions boardZones;
+    private final Set<Animal> canceledAnimals;
+    public static final int REACH = 12;
+
+    public static final Board EMPTY = new Board(new PlacedTile[625], new int[625] , new ZonePartitions(new ZonePartition<>(), new ZonePartition<>(), new ZonePartition<>(), new ZonePartition<>()), new HashSet<>());
+
+    private Board(PlacedTile[] placedTiles, int[] tilesIndex, ZonePartitions boardZones, Set<Animal> canceledAnimals){
+        this.placedTiles = placedTiles;
+        this.tilesIndex = tilesIndex;
+        this.boardZones = boardZones;
+        this.canceledAnimals = canceledAnimals;
+    }
+
+    public PlacedTile tileAt(Pos pos){
+        int indexe = (-12- pos.y())*12 + (-12- pos.x());
+        if(pos.y()>12 || pos.x()>12 || pos.y()<-12 || pos.x()<-12)
+            return null;
+        return placedTiles[indexe];
+
+    }
+
+    public PlacedTile tileWithId(int tileId){
+        for(PlacedTile tile : placedTiles){
+            if(tile.id() == tileId)
+                return tile;
+        }
+        throw new IllegalArgumentException();
+    }
+
+    public Set<Animal> cancelledAnimals(){
+        return Set.copyOf(canceledAnimals);
+    }
+
+    public Set<Occupant> occupants(){
+        Set<Occupant> occupants = new HashSet<>();
+        for(PlacedTile tile : placedTiles){
+            occupants.add(tile.occupant());
+        }
+        return occupants;
+    }
+
+    public Area<Zone.Forest> forestArea(Zone.Forest forest){
+        for(Area<Zone.Forest> aire : boardZones.forests().areas()){
+            if(aire.zones().contains(forest)){
+                return aire;
+            }
+        }
+        throw new IllegalArgumentException();
+    }
+
+    public Area<Zone.Meadow> meadowArea(Zone.Meadow meadow){
+        for(Area<Zone.Meadow> aire : boardZones.meadows().areas()){
+            if(aire.zones().contains(meadow)){
+                return aire;
+            }
+        }
+        throw new IllegalArgumentException();
+    }
+
+    public Area<Zone.River> riverArea(Zone.River riverZone){
+        for(Area<Zone.River> aire : boardZones.rivers().areas()){
+            if(aire.zones().contains(riverZone)){
+                return aire;
+            }
+        }
+        throw new IllegalArgumentException();
+    }
+
+    public Area<Zone.Water> riverSystemArea(Zone.Water water){
+        for(Area<Zone.Water> aire : boardZones.riverSystems().areas()){
+            if(aire.zones().contains(water)){
+                return aire;
+            }
+        }
+        throw new IllegalArgumentException();
+    }
+
+    public Set<Area<Zone.Meadow>> meadowAreas(){
+        return boardZones.meadows().areas();
+    }
+    public Set<Area<Zone.Water>> riverSystemAreas(){
+        return boardZones.riverSystems().areas();
+    }
+
+
+}
