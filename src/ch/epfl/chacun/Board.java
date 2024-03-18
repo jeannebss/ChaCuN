@@ -146,8 +146,33 @@ public class Board {
             }
         }
         return insertion;
-
     }
+
+    public PlacedTile lastPlacedTile(){
+        if(tilesIndex.length == 0){
+            return null;
+        }
+        return placedTiles[tilesIndex.length];
+    }
+
+    public Set<Area<Zone.Forest>> forestsClosedByLastTile(){
+        Set<Area<Zone.Forest>> closedForest = new HashSet<>();
+        if(tilesIndex.length == 0){
+            return null;
+        }
+        PlacedTile lastOne = lastPlacedTile();
+
+        for(Area<Zone.Forest> forestArea : boardZones.forests().areas()){
+            for(Zone.Forest forest : lastOne.forestZones()) {
+                if (forestArea.isClosed() && forestArea.zones().contains(forest))
+                    closedForest.add(forestArea);
+            }
+        }
+        return closedForest;
+    }
+
+
+
 
 
 
