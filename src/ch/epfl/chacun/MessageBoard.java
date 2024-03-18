@@ -84,12 +84,12 @@ public record MessageBoard(TextMaker textMaker, List<Message> messages) {
     public MessageBoard withScoredHuntingTrap(PlayerColor scorer, Area<Zone.Meadow> adjacentMeadow){
 
         Set<Animal> animals = Area.animals(adjacentMeadow, new HashSet<>());
+        Map<Animal.Kind, Integer> animalRepartition = animalsKindRepartition(animals);
 
-        if(!animals.isEmpty()){
+        int points = gainedPoints(animalRepartition);
 
-            Map<Animal.Kind, Integer> animalRepartition = animalsKindRepartition(animals);
+        if(adjacentMeadow.isOccupied() && points > 0){
 
-            int points = gainedPoints(animalRepartition);
             List<Message> messageList = new ArrayList<>(messages);
             messageList.add(new Message(
                     textMaker.playerScoredHuntingTrap(scorer, points, animalRepartition),
@@ -158,14 +158,12 @@ public record MessageBoard(TextMaker textMaker, List<Message> messages) {
     public MessageBoard withScoredPitTrap(Area<Zone.Meadow> adjacentMeadow, Set<Animal> cancelledAnimals){
 
         Set<Animal> animals = Area.animals(adjacentMeadow, cancelledAnimals);
-        if(!animals.isEmpty()){
+        Map<Animal.Kind, Integer> animalRepartition = animalsKindRepartition(animals);
+        int points = gainedPoints(animalRepartition);
+
+        if(adjacentMeadow.isOccupied() && points > 0){
 
             Set<PlayerColor> scorers = adjacentMeadow.majorityOccupants();
-
-            Map<Animal.Kind, Integer> animalRepartition = animalsKindRepartition(animals);
-
-
-            int points = gainedPoints(animalRepartition);
 
             List<Message> messageList = new ArrayList<>(messages);
             messageList.add(new Message(
@@ -175,7 +173,7 @@ public record MessageBoard(TextMaker textMaker, List<Message> messages) {
                     adjacentMeadow.tileIds()));
             return new MessageBoard(textMaker,messageList);
         }
-        return new MessageBoard(textMaker,messages);
+        return this;
 
     }
 
@@ -214,16 +212,14 @@ public record MessageBoard(TextMaker textMaker, List<Message> messages) {
     private Map<Animal.Kind, Integer> animalsKindRepartition(Set<Animal> animals) {
         Map<Animal.Kind, Integer> animalRepartition = new HashMap<>();
         for(Animal.Kind kind : Animal.Kind.values()){
-            if(kind.equals(Animal.Kind.TIGER));
-            else{
-                int count = 0;
-                for(Animal animal : animals){
-                    if(animal.kind().equals(kind))
-                        count++;
-                }
-                if(count > 0)
-                    animalRepartition.put(kind, count);
+            int count = 0;
+            for(Animal animal : animals){
+                if(animal.kind().equals(kind))
+                    count++;
             }
+            if(count > 0)
+                animalRepartition.put(kind, count);
+
         }
         return animalRepartition;
     }
