@@ -123,6 +123,29 @@ public class Board {
     }
 
     public Set<Pos> insertionPositions(){
+        Set<Pos> insertion = new HashSet<>();
+        for(PlacedTile tile : placedTiles){
+            if(!(tile.equals(null))){
+                Pos tilePos = tile.pos();
+                Pos leftPos = new Pos(tilePos.x()-1, tilePos.y());
+                Pos upPos = new Pos(tilePos.x(), tilePos.y()-1);
+                Pos rightPos = new Pos(tilePos.x()+1, tilePos.y());
+                Pos downPos = new Pos(tilePos.x(), tilePos.y()+1);
+                if(tileAt(leftPos).equals(null)){
+                    insertion.add(leftPos);
+                }
+                if(tileAt(rightPos).equals(null)){
+                    insertion.add(rightPos);
+                }
+                if(tileAt(upPos).equals(null)){
+                    insertion.add(upPos);
+                }
+                if(tileAt(downPos).equals(null)){
+                    insertion.add(downPos);
+                }
+            }
+        }
+        return insertion;
 
     }
 
