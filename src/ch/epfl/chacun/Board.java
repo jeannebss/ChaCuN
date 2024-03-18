@@ -171,6 +171,22 @@ public class Board {
         return closedForest;
     }
 
+    public Set<Area<Zone.River>> riversClosedByLastTile(){
+        Set<Area<Zone.River>> closedRiver = new HashSet<>();
+        if(tilesIndex.length == 0){
+            return null;
+        }
+        PlacedTile lastOne = lastPlacedTile();
+
+        for(Area<Zone.River> riverArea : boardZones.rivers().areas()){
+            for(Zone.Forest river : lastOne.forestZones()) {
+                if (riverArea.isClosed() && riverArea.zones().contains(river))
+                    closedRiver.add(riverArea);
+            }
+        }
+        return closedRiver;
+    }
+
 
 
 
