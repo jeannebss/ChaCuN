@@ -1,9 +1,6 @@
 package ch.epfl.chacun;
 
-import java.util.ArrayList;
-import java.util.HashSet;
-import java.util.List;
-import java.util.Set;
+import java.util.*;
 
 public class Board {
 
@@ -94,7 +91,7 @@ public class Board {
         return boardZones.riverSystems().areas();
     }
 
-    /*public Area<Zone.Meadow> adjacentMeadow(Pos pos, Zone.Meadow meadowZone){
+    public Area<Zone.Meadow> adjacentMeadow(Pos pos, Zone.Meadow meadowZone){
         Set<Zone.Meadow> zones = new HashSet<>();
         List<PlayerColor> occupants = new ArrayList<>();
         int classement = (-12- pos.y())*12 + (-12- pos.x());
@@ -103,12 +100,31 @@ public class Board {
             adjacents[i] = classement -26+26*(i%3) + i%3;
         }
 
+        Area<Zone.Meadow> areaOfTrap = meadowArea(meadowZone);
+
+        for(int place : adjacents){
+            if(place >=0 && place < 625)
+                for(Zone.Meadow zone : placedTiles[place].meadowZones())
+                    if(meadowArea(zone).equals(areaOfTrap)){
+                        zones.add(zone);
+                    }
+        }
+        return new Area<>(zones, areaOfTrap.occupants(), 0);
+    }
+
+    public int occupantCount(PlayerColor player, Occupant.Kind occupantKind){
+        for(PlacedTile tile : placedTiles){
+            tile.occupant().kind().equals(occupantKind);
+
+        }
 
 
 
+    }
 
+    public Set<Pos> insertionPositions(){
 
-    }*/
+    }
 
 
 
