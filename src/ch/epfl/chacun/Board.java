@@ -187,6 +187,14 @@ public class Board {
         return closedRiver;
     }
 
+    public boolean canAddTile(PlacedTile tile){
+        if(insertionPositions().contains(tile.pos())){
+
+        }
+
+
+    }
+
 
 
 
