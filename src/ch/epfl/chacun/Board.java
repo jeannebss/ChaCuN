@@ -172,20 +172,42 @@ public class Board {
     }
 
     public boolean canAddTile(PlacedTile tile){
-        boolean canFitIn = true;
+        boolean canFitIn;
         if(insertionPositions().contains(tile.pos())) {
             for (Direction direction : Direction.values()) {
                 canFitIn = (tile.side(direction).zones().equals(tileAt(tile.pos().neighbor(direction)).side(direction.opposite()).zones())
                         || tileAt(tile.pos().neighbor(direction)).equals(null));
+                if(!canFitIn)
+                    return false;
             }
         }
-        return canFitIn;
+        return true;
     }
 
 
     public boolean couldPlaceTile(Tile tile){
+        boolean couldPlaceIt;
+        for(Pos insertion : insertionPositions()) {
+            for(Rotation rotation : Rotation.values()){
+                couldPlaceIt = canAddTile(new PlacedTile(tile, null, rotation, insertion));
+                if(!couldPlaceIt)
+                    return false;
+            }
+        }
+        return true;
+    }
+
+    public Board withNewTile(PlacedTile tile){
 
 
+
+        if(tilesIndex.length != 0 && !canAddTile(tile))
+            throw new IllegalArgumentException();
+        ZonePartition<Zone.Forest> newForest = boardZones;
+
+        ZonePartitions newPartitions = new ZonePartitions(boardZones.forests(), boardZones)
+
+        return new Board(placedTiles.clone(), tilesIndex.clone(), , Set.copyOf(canceledAnimals));
 
     }
 
