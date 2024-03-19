@@ -211,6 +211,25 @@ public class Board {
 
     public Board withOccupant(Occupant occupant) {
 
+        ZonePartitions.Builder builder = new ZonePartitions.Builder(boardZones);
+        Zone zone = null;
+        PlacedTile tileWithZone = null;
+        int tileID = Zone.tileId(occupant.zoneId());
+        for (int index : tilesIndex) {
+            if (placedTiles[index].id() == tileID)
+                tileWithZone = placedTiles[index];
+        }
+
+        if (tileWithZone.occupant().equals(null)) {
+            throw new IllegalArgumentException();
+        }
+
+        PlayerColor placer = tileWithZone.placer();
+        builder.addInitialOccupant(placer, occupant.kind(), zone);
+
+        return new Board(placedTiles, tilesIndex, builder.build(), canceledAnimals);
+
+
     }
 
     public Board withoutOccupant(Occupant occupant) {
