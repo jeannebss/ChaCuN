@@ -196,7 +196,7 @@ public class Board {
 
         int index = (12- tile.pos().y())*25 + (12- tile.pos().x());
         ZonePartitions.Builder builder = new ZonePartitions.Builder(boardZones);
-        builder.;
+        builder.addTile(tile.tile());
 
 
         PlacedTile[] newPlacedTile = placedTiles.clone();
@@ -205,8 +205,11 @@ public class Board {
         newTileIndex[tilesIndex.length] = index;
         Set<Animal> newCanceledAnimals = Set.copyOf(cancelledAnimals());
 
-        return new Board(newPlacedTile, newTileIndex, , newCanceledAnimals);
+        return new Board(newPlacedTile, newTileIndex, builder.build(), newCanceledAnimals);
 
+    }
+
+    public Board withOccupant(Occupant occupant){
 
     }
 
