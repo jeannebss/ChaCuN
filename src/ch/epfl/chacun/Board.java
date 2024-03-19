@@ -106,27 +106,18 @@ public class Board {
 
     public Set<Pos> insertionPositions(){
         Set<Pos> insertion = new HashSet<>();
-        for(PlacedTile tile : placedTiles){
-            if(tile != null){
+        for(PlacedTile tile : placedTiles) {
+            if (tile != null) {
                 Pos tilePos = tile.pos();
-                Pos leftPos = new Pos(tilePos.neighbor());
-                Pos upPos = new Pos(tilePos.x(), tilePos.y()-1);
-                Pos rightPos = new Pos(tilePos.x()+1, tilePos.y());
-                Pos downPos = new Pos(tilePos.x(), tilePos.y()+1);
-                if(tileAt(leftPos).equals(null)){
-                    insertion.add(leftPos);
-                }
-                if(tileAt(rightPos).equals(null)){
-                    insertion.add(rightPos);
-                }
-                if(tileAt(upPos).equals(null)){
-                    insertion.add(upPos);
-                }
-                if(tileAt(downPos).equals(null)){
-                    insertion.add(downPos);
+                for (Direction direction : Direction.values()) {
+                    if (tilePos.neighbor(direction) == null) {
+                        Pos nextTile = new Pos(tilePos.neighbor(direction).x(), tilePos.neighbor(direction).y());
+                        insertion.add(nextTile);
+                    }
                 }
             }
         }
+
         return insertion;
     }
 
@@ -196,7 +187,7 @@ public class Board {
     }
 
     public Board withNewTile(PlacedTile tile){
-
+        // utiliser le builder de zone partitions
 
 
         if(tilesIndex.length != 0 && !canAddTile(tile))
