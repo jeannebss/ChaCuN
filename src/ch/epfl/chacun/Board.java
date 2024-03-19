@@ -190,13 +190,23 @@ public class Board {
         // utiliser le builder de zone partitions
 
 
+
         if(tilesIndex.length != 0 && !canAddTile(tile))
             throw new IllegalArgumentException();
-        ZonePartition<Zone.Forest> newForest = boardZones;
 
-        ZonePartitions newPartitions = new ZonePartitions(boardZones.forests(), boardZones)
+        int index = (12- tile.pos().y())*25 + (12- tile.pos().x());
+        ZonePartitions.Builder builder = new ZonePartitions.Builder(boardZones);
+        builder.;
 
-        return new Board(placedTiles.clone(), tilesIndex.clone(), , Set.copyOf(canceledAnimals));
+
+        PlacedTile[] newPlacedTile = placedTiles.clone();
+        newPlacedTile[index] = tile;
+        int[] newTileIndex = tilesIndex.clone();
+        newTileIndex[tilesIndex.length] = index;
+        Set<Animal> newCanceledAnimals = Set.copyOf(cancelledAnimals());
+
+        return new Board(newPlacedTile, newTileIndex, , newCanceledAnimals);
+
 
     }
 
