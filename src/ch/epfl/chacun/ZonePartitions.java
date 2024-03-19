@@ -18,10 +18,10 @@ public record ZonePartitions(ZonePartition<Zone.Forest> forests, ZonePartition<Z
 
 
     public static final class Builder{
-        private ZonePartition.Builder<Zone.Forest> forestsBuilder;
-        private ZonePartition.Builder<Zone.Meadow> meadowsBuilder;
-        private ZonePartition.Builder<Zone.River> riversBuilder;
-        private ZonePartition.Builder<Zone.Water> waterSystemBuilder;
+        private final ZonePartition.Builder<Zone.Forest> forestsBuilder;
+        private final ZonePartition.Builder<Zone.Meadow> meadowsBuilder;
+        private final ZonePartition.Builder<Zone.River> riversBuilder;
+        private final ZonePartition.Builder<Zone.Water> waterSystemBuilder;
 
         public Builder(ZonePartitions initial){
             forestsBuilder = new ZonePartition.Builder<>(initial.forests());

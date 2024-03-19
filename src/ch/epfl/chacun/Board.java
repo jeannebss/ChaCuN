@@ -152,7 +152,7 @@ public class Board {
         PlacedTile lastOne = lastPlacedTile();
 
         for(Area<Zone.River> riverArea : boardZones.rivers().areas()){
-            for(Zone.Forest river : lastOne.forestZones()) {
+            for(Zone.River river : lastOne.riverZones()) {
                 if (riverArea.isClosed() && riverArea.zones().contains(river))
                     closedRiver.add(riverArea);
             }
@@ -164,8 +164,8 @@ public class Board {
         boolean canFitIn;
         if(insertionPositions().contains(tile.pos())) {
             for (Direction direction : Direction.values()) {
-                canFitIn = (tile.side(direction).zones().equals(tileAt(tile.pos().neighbor(direction)).side(direction.opposite()).zones())
-                        || tileAt(tile.pos().neighbor(direction)).equals(null));
+                canFitIn = (tileAt(tile.pos().neighbor(direction)).equals(null)
+                        || tile.side(direction).zones().equals(tileAt(tile.pos().neighbor(direction)).side(direction.opposite()).zones()));
                 if(!canFitIn)
                     return false;
             }
@@ -213,9 +213,49 @@ public class Board {
 
     }
 
+    public Board withoutOccupant(Occupant occupant){
 
+        PlacedTile[] newPlacedTile = placedTiles.clone();
+        for(int index : tilesIndex){
+            if(newPlacedTile[index].occupant() == occupant)
+                newPlacedTile[index].withNoOccupant();
+        }
+        return new Board(newPlacedTile, tilesIndex, boardZones, canceledAnimals);
+    }
 
+    public Board withoutGatherersOrFishersIn(Set<Area<Zone.Forest>> forests, Set<Area<Zone.River>> rivers){
+        ZonePartitions newBoardZone = new ZonePartitions.Builder(boardZones).build();
+        for (Area<Zone.Forest> forest : newBoardZone.forests().areas()){
+            if (forests.contains(forest))
+                forest.withoutOccupants();
 
+        }
+        for (Area<Zone.River> river : newBoardZone.rivers().areas()){
+            if (rivers.contains(river))
+                river.withoutOccupants();
+        }
+        return new Board(placedTiles, tilesIndex, newBoardZone, canceledAnimals);
+    }
 
+    public Board withMoreCancelledAnimals(Set<Animal> newlyCancelledAnimals){
+        Set<Animal> newSetOfCanceledAnimals = new HashSet<>(Set.copyOf(canceledAnimals));
+        newSetOfCanceledAnimals.addAll(newlyCancelledAnimals);
 
-}
+        return new Board(placedTiles,tilesIndex,boardZones,newSetOfCanceledAnimals);
+    }
+
+    @Override
+    public boolean equals(Object that){
+        if (this.getClass() != that.getClass())
+            return false;
+        Board board = (Board) that;
+        return Arrays.equals(this.placedTiles, board.placedTiles)
+                && Arrays.equals(this.tilesIndex, board.tilesIndex)
+                && this.boardZones.equals(board.boardZones)
+                && this.canceledAnimals.equals(board.canceledAnimals);
+    }
+
+    @Override
+    public int hashCode(){
+        return Objects.hash(Arrays.hashCode(placedTiles), Arrays.hashCode(tilesIndex), boardZones, canceledAnimals);
+    }
