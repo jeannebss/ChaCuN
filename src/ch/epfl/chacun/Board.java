@@ -172,12 +172,21 @@ public class Board {
     }
 
     public boolean canAddTile(PlacedTile tile){
-        if(insertionPositions().contains(tile.pos())){
-
-
-
-
+        boolean canFitIn = true;
+        if(insertionPositions().contains(tile.pos())) {
+            for (Direction direction : Direction.values()) {
+                canFitIn = (tile.side(direction).zones().equals(tileAt(tile.pos().neighbor(direction)).side(direction.opposite()).zones())
+                        || tileAt(tile.pos().neighbor(direction)).equals(null));
+            }
         }
+        return canFitIn;
+    }
+
+
+    public boolean couldPlaceTile(Tile tile){
+
+
+
     }
 
 
