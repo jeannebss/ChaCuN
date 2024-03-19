@@ -20,10 +20,10 @@ public class Board {
     }
 
     public PlacedTile tileAt(Pos pos){
-        int indexe = (-12- pos.y())*12 + (-12- pos.x());
+        int index = (12- pos.y())*25 + (12- pos.x());
         if(pos.y()>12 || pos.x()>12 || pos.y()<-12 || pos.x()<-12)
             return null;
-        return placedTiles[indexe];
+        return placedTiles[index];
 
     }
 
@@ -74,21 +74,19 @@ public class Board {
 
     public Area<Zone.Meadow> adjacentMeadow(Pos pos, Zone.Meadow meadowZone){
         Set<Zone.Meadow> zones = new HashSet<>();
-        List<PlayerColor> occupants = new ArrayList<>();
-        int classement = (-12- pos.y())*12 + (-12- pos.x());
-        int[] adjacents = new int[9];
-        for(int i = 0; i <adjacents.length; i++){
-            adjacents[i] = classement -26+26*(i%3) + i%3;
-        }
-
         Area<Zone.Meadow> areaOfTrap = meadowArea(meadowZone);
 
-        for(int place : adjacents){
-            if(place >=0 && place < 625)
-                for(Zone.Meadow zone : placedTiles[place].meadowZones())
-                    if(meadowArea(zone).equals(areaOfTrap)){
-                        zones.add(zone);
-                    }
+        for (int i=-1;i<2; ++i){
+            for (int j=-1;j<2;++j) {
+                Pos adjacentPos = pos.translated(i, j);
+
+                if (tileAt(adjacentPos) != null) {
+                    for (Zone.Meadow zone : tileAt(adjacentPos).meadowZones())
+                        if (meadowArea(zone).equals(areaOfTrap)) {
+                            zones.add(zone);
+                        }
+                }
+            }
         }
         return new Area<>(zones, areaOfTrap.occupants(), 0);
     }
@@ -109,9 +107,9 @@ public class Board {
     public Set<Pos> insertionPositions(){
         Set<Pos> insertion = new HashSet<>();
         for(PlacedTile tile : placedTiles){
-            if(!(tile.equals(null))){
+            if(tile != null){
                 Pos tilePos = tile.pos();
-                Pos leftPos = new Pos(tilePos.x()-1, tilePos.y());
+                Pos leftPos = new Pos(tilePos.neighbor());
                 Pos upPos = new Pos(tilePos.x(), tilePos.y()-1);
                 Pos rightPos = new Pos(tilePos.x()+1, tilePos.y());
                 Pos downPos = new Pos(tilePos.x(), tilePos.y()+1);
