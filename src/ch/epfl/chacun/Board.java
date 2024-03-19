@@ -41,47 +41,28 @@ public class Board {
 
     public Set<Occupant> occupants(){
         Set<Occupant> occupants = new HashSet<>();
-        for(PlacedTile tile : placedTiles){
-            if(!(tile.occupant() == null))
-                occupants.add(tile.occupant());
+        for(int index : tilesIndex){
+            if(!(placedTiles[index].occupant() == null))
+                occupants.add(placedTiles[index].occupant());
         }
         return occupants;
     }
 
     public Area<Zone.Forest> forestArea(Zone.Forest forest){
-        for(Area<Zone.Forest> aire : boardZones.forests().areas()){
-            if(aire.zones().contains(forest)){
-                return aire;
-            }
-        }
-        throw new IllegalArgumentException();
+        return boardZones.forests().areaContaining(forest);
+
     }
 
     public Area<Zone.Meadow> meadowArea(Zone.Meadow meadow){
-        for(Area<Zone.Meadow> aire : boardZones.meadows().areas()){
-            if(aire.zones().contains(meadow)){
-                return aire;
-            }
-        }
-        throw new IllegalArgumentException();
+        return boardZones.meadows().areaContaining(meadow);
     }
 
     public Area<Zone.River> riverArea(Zone.River riverZone){
-        for(Area<Zone.River> aire : boardZones.rivers().areas()){
-            if(aire.zones().contains(riverZone)){
-                return aire;
-            }
-        }
-        throw new IllegalArgumentException();
+        return boardZones.rivers().areaContaining(riverZone);
     }
 
     public Area<Zone.Water> riverSystemArea(Zone.Water water){
-        for(Area<Zone.Water> aire : boardZones.riverSystems().areas()){
-            if(aire.zones().contains(water)){
-                return aire;
-            }
-        }
-        throw new IllegalArgumentException();
+        return boardZones.riverSystems().areaContaining(water);
     }
 
     public Set<Area<Zone.Meadow>> meadowAreas(){
@@ -113,13 +94,16 @@ public class Board {
     }
 
     public int occupantCount(PlayerColor player, Occupant.Kind occupantKind){
-        for(PlacedTile tile : placedTiles){
-            tile.occupant().kind().equals(occupantKind);
+        int count = 0;
+        for(int index : tilesIndex){
+            if(placedTiles[index].occupant().kind().equals(occupantKind)
+                    && placedTiles[index].placer().equals(player)){
+                count++;
+            }
+
 
         }
-
-
-
+        return count;
     }
 
     public Set<Pos> insertionPositions(){
@@ -190,9 +174,10 @@ public class Board {
     public boolean canAddTile(PlacedTile tile){
         if(insertionPositions().contains(tile.pos())){
 
+
+
+
         }
-
-
     }
 
 
