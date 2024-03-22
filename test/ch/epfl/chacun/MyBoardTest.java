@@ -698,4 +698,38 @@ public class MyBoardTest {
     void adjacentMeadowWorksForBookExample() {
 
     }
+
+    @Test
+    void withoutGatherersOrFishersInTest(){
+
+    }
+
+    @Test
+    void forestAreaIfForestNotOnTheBoard(){
+        Board b = startingBoard;
+        b = b.withNewTile(new PlacedTile(Tiles.TILES.get(76), null, Rotation.NONE, new Pos(1, 0)));
+        b = b.withNewTile(new PlacedTile(Tiles.TILES.get(79), null, Rotation.RIGHT, new Pos(0, 1)));
+        b = b.withNewTile(new PlacedTile(Tiles.TILES.get(77), null, Rotation.LEFT, new Pos(1, 1)));
+        Zone.Forest newForestStartingZone = new Zone.Forest(564, Zone.Forest.Kind.WITH_MUSHROOMS);
+        assertThrows(IllegalArgumentException.class, () -> startingBoard.forestArea(newForestStartingZone));
+
+    }
+
+    @Test
+    void forestAreaIfForestOnTheBoard(){
+        Board b = startingBoard;
+
+        Zone.Forest newForestStartingZone = new Zone.Forest(564, Zone.Forest.Kind.WITH_MUSHROOMS);
+        Set zones = new HashSet<>();
+        zones.add(new Zone.Forest(561, Zone.Forest.Kind.WITH_MENHIR));
+
+        //assertEquals(new Area(zones, null, 2));
+
+    }
+
+
+
+
+
+
 }

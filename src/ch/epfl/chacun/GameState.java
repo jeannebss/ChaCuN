@@ -65,6 +65,7 @@ public record GameState(List<PlayerColor> players, TileDecks tileDecks, Tile til
         else if (!tile.potentialOccupants().isEmpty()
                 && board.occupantCount(players.getFirst(), Occupant.Kind.PAWN)< 5
                 && board.occupantCount(players.getFirst(), Occupant.Kind.HUT)<3){
+            //refaire conditions
             return new GameState(players, newTileDecks,null,newBoard,Action.OCCUPY_TILE,messageBoard);
         }
         return new GameState(players, newTileDecks,null,newBoard,Action.END_GAME,messageBoard);

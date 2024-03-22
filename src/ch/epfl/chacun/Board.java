@@ -42,7 +42,7 @@ public class Board {
     public Set<Occupant> occupants() {
         Set<Occupant> occupants = new HashSet<>();
         for (int index : tilesIndex) {
-            if (!(placedTiles[index].occupant() == null))
+            if (placedTiles[index].occupant() != null)
                 occupants.add(placedTiles[index].occupant());
         }
         return occupants;
@@ -95,11 +95,11 @@ public class Board {
     public int occupantCount(PlayerColor player, Occupant.Kind occupantKind) {
         int count = 0;
         for (int index : tilesIndex) {
-            if (placedTiles[index].occupant().kind().equals(occupantKind)
+            Occupant occupant = placedTiles[index].occupant();
+            if (occupant != null && occupant.kind().equals(occupantKind)
                     && placedTiles[index].placer().equals(player)) {
                 count++;
             }
-
 
         }
         return count;
@@ -107,16 +107,14 @@ public class Board {
 
     public Set<Pos> insertionPositions() {
         Set<Pos> insertion = new HashSet<>();
-        for (PlacedTile tile : placedTiles) {
-            if (tile != null) {
-                Pos tilePos = tile.pos();
-                for (Direction direction : Direction.values()) {
-                    if (tilePos.neighbor(direction) == null) {
-                        Pos nextTile = new Pos(tilePos.neighbor(direction).x(), tilePos.neighbor(direction).y());
-                        insertion.add(nextTile);
-                    }
-                }
+        for(int index : tilesIndex){
+            for(Direction direction : Direction.ALL){
+                insertion.add(placedTiles[index].pos().neighbor(direction));
             }
+        }
+
+        for(int index : tilesIndex){
+            insertion.remove(placedTiles[index].pos());
         }
 
         return insertion;
@@ -126,14 +124,12 @@ public class Board {
         if (tilesIndex.length == 0) {
             return null;
         }
-        return placedTiles[tilesIndex.length];
+        return placedTiles[tilesIndex[tilesIndex.length-1]];
     }
 
     public Set<Area<Zone.Forest>> forestsClosedByLastTile() {
         Set<Area<Zone.Forest>> closedForest = new HashSet<>();
-        if (tilesIndex.length == 0) {
-            return null;
-        }
+
         PlacedTile lastOne = lastPlacedTile();
 
         for (Area<Zone.Forest> forestArea : boardZones.forests().areas()) {
@@ -147,9 +143,6 @@ public class Board {
 
     public Set<Area<Zone.River>> riversClosedByLastTile() {
         Set<Area<Zone.River>> closedRiver = new HashSet<>();
-        if (tilesIndex.length == 0) {
-            return null;
-        }
         PlacedTile lastOne = lastPlacedTile();
 
         for (Area<Zone.River> riverArea : boardZones.rivers().areas()) {
@@ -162,46 +155,55 @@ public class Board {
     }
 
     public boolean canAddTile(PlacedTile tile) {
-        boolean canFitIn;
+        boolean canFitIn = false;
         if (insertionPositions().contains(tile.pos())) {
-            for (Direction direction : Direction.values()) {
-                canFitIn = (tileAt(tile.pos().neighbor(direction)) == null
-                        || tile.side(direction).zones().equals(tileAt(tile.pos().neighbor(direction)).side(direction.opposite()).zones()));
-                if (!canFitIn)
-                    return false;
+            for (Direction direction : Direction.ALL) {
+                if(tileAt(tile.pos().neighbor(direction)) != null){
+                    canFitIn = tile.side(direction).isSameKindAs(tileAt(tile.pos().neighbor(direction)).side(direction.opposite()));
+
+                    if(!canFitIn)
+                        return false;
+                }
+                else
+                    canFitIn = true;
             }
         }
-        return true;
+        return canFitIn;
     }
 
 
     public boolean couldPlaceTile(Tile tile) {
-        boolean couldPlaceIt;
+        boolean couldPlaceIt = false;
         for (Pos insertion : insertionPositions()) {
             for (Rotation rotation : Rotation.values()) {
                 couldPlaceIt = canAddTile(new PlacedTile(tile, null, rotation, insertion));
-                if (!couldPlaceIt)
-                    return false;
+                if(couldPlaceIt)
+                    return true;
             }
         }
-        return true;
+        return couldPlaceIt;
     }
+
 
     public Board withNewTile(PlacedTile tile) {
         // utiliser le builder de zone partitions
 
 
-        if (tilesIndex.length != 0 && !canAddTile(tile))
+        if(tileAt(tile.pos()) != null && !canAddTile(tile))
             throw new IllegalArgumentException();
+
 
         int index = (REACH - tile.pos().y()) * 25 + (REACH - tile.pos().x());
         ZonePartitions.Builder builder = new ZonePartitions.Builder(boardZones);
         builder.addTile(tile.tile());
 
+        for(Direction direction : Direction.ALL) {
+            if (tileAt(tile.pos().neighbor(direction)) != null)
+                builder.connectSides(tile.side(direction), tileAt(tile.pos().neighbor(direction)).side(direction.opposite()));
+        }
 
-        /*PlacedTile[] newPlacedTile = new PlacedTile[625];
-        for(int id : tilesIndex)
-            newPlacedTile[tilesIndex[id]] = placedTiles[id];*/
+        ZonePartitions newPartition = builder.build();
+
         PlacedTile[] newPlacedTile = placedTiles.clone();
         newPlacedTile[index] = tile;
         int[] newTileIndex = new int[tilesIndex.length+1];
@@ -210,29 +212,26 @@ public class Board {
         newTileIndex[tilesIndex.length] = index;
         Set<Animal> newCanceledAnimals = Set.copyOf(cancelledAnimals());
 
-        return new Board(newPlacedTile, newTileIndex, builder.build(), newCanceledAnimals);
+        return new Board(newPlacedTile, newTileIndex, newPartition, newCanceledAnimals);
 
     }
 
     public Board withOccupant(Occupant occupant) {
 
+        PlacedTile tileOccupied = tileWithId(Zone.tileId(occupant.zoneId()));
+        int index = (REACH - tileOccupied.pos().y()) * 25 + (REACH - tileOccupied.pos().x());
+        Preconditions.checkArgument(tileOccupied.occupant() == null);
+        PlacedTile[] newPlacedTiles= placedTiles.clone();
+
+        tileOccupied.withOccupant(occupant);
+        newPlacedTiles[index] = tileOccupied;
+
         ZonePartitions.Builder builder = new ZonePartitions.Builder(boardZones);
-        Zone zone = null;
-        PlacedTile tileWithZone = null;
-        int tileID = Zone.tileId(occupant.zoneId());
-        for (int index : tilesIndex) {
-            if (placedTiles[index].id() == tileID)
-                tileWithZone = placedTiles[index];
-        }
+        builder.addInitialOccupant(tileOccupied.placer(),
+                occupant.kind(), tileOccupied.zoneWithId(occupant.zoneId()));
 
-        if (tileWithZone.occupant().equals(null)) {
-            throw new IllegalArgumentException();
-        }
 
-        PlayerColor placer = tileWithZone.placer();
-        builder.addInitialOccupant(placer, occupant.kind(), zone);
-
-        return new Board(placedTiles, tilesIndex, builder.build(), canceledAnimals);
+        return new Board(newPlacedTiles, tilesIndex, builder.build(), canceledAnimals);
 
 
 
@@ -241,25 +240,45 @@ public class Board {
     public Board withoutOccupant(Occupant occupant) {
 
         PlacedTile[] newPlacedTile = placedTiles.clone();
+
         for (int index : tilesIndex) {
             if (newPlacedTile[index].occupant() == occupant)
                 newPlacedTile[index].withNoOccupant();
         }
-        return new Board(newPlacedTile, tilesIndex, boardZones, canceledAnimals);
+
+        ZonePartitions.Builder newBoardZone = new ZonePartitions.Builder(boardZones);
+        newBoardZone.removePawn(placedTiles[Zone.tileId(occupant.zoneId())].placer(), placedTiles[Zone.tileId(occupant.zoneId())].zoneWithId(occupant.zoneId()));
+
+        return new Board(newPlacedTile, tilesIndex, newBoardZone.build(), canceledAnimals);
     }
 
     public Board withoutGatherersOrFishersIn(Set<Area<Zone.Forest>> forests, Set<Area<Zone.River>> rivers) {
-        ZonePartitions newBoardZone = new ZonePartitions.Builder(boardZones).build();
-        for (Area<Zone.Forest> forest : newBoardZone.forests().areas()) {
-            if (forests.contains(forest))
-                forest.withoutOccupants();
+        ZonePartitions.Builder newBoardZone = new ZonePartitions.Builder(boardZones);
 
+        PlacedTile[] placedTilesModified = placedTiles.clone();
+
+        int[] tilesIndexModified = tilesIndex.clone();
+
+        for (Area<Zone.Forest> forest : forests) {
+            newBoardZone.clearGatherers(forest);
+            for (Zone.Forest zone : forest.zones()) {
+                for (int index : tilesIndexModified){
+                    if (placedTilesModified[index].tile().id() == zone.tileId())
+                        placedTilesModified[index].withNoOccupant();
+                }
+            }
         }
-        for (Area<Zone.River> river : newBoardZone.rivers().areas()) {
-            if (rivers.contains(river))
-                river.withoutOccupants();
+        for (Area<Zone.River> river : rivers) {
+            newBoardZone.clearFishers(river);
+            for (Zone.River zone : river.zones()) {
+                for (int index : tilesIndexModified){
+                    if (placedTilesModified[index].tile().id() == zone.tileId())
+                        placedTilesModified[index].withNoOccupant();
+                }
+            }
         }
-        return new Board(placedTiles, tilesIndex, newBoardZone, canceledAnimals);
+
+        return new Board(placedTilesModified, tilesIndex, newBoardZone.build(), canceledAnimals);
     }
 
     public Board withMoreCancelledAnimals(Set<Animal> newlyCancelledAnimals) {
