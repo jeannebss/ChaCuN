@@ -10,7 +10,7 @@ public class Board {
     private final Set<Animal> canceledAnimals;
     public static final int REACH = 12;
 
-    public static final Board EMPTY = new Board(new PlacedTile[625], new int[625], new ZonePartitions(new ZonePartition<>(), new ZonePartition<>(), new ZonePartition<>(), new ZonePartition<>()), new HashSet<>());
+    public static final Board EMPTY = new Board(new PlacedTile[625], new int[0], new ZonePartitions(new ZonePartition<>(), new ZonePartition<>(), new ZonePartition<>(), new ZonePartition<>()), new HashSet<>());
 
     private Board(PlacedTile[] placedTiles, int[] tilesIndex, ZonePartitions boardZones, Set<Animal> canceledAnimals) {
         this.placedTiles = placedTiles;
@@ -20,17 +20,17 @@ public class Board {
     }
 
     public PlacedTile tileAt(Pos pos) {
-        int index = (12 - pos.y()) * 25 + (12 - pos.x());
-        if (pos.y() > 12 || pos.x() > 12 || pos.y() < -12 || pos.x() < -12)
+        int index = (REACH - pos.y()) * 25 + (REACH - pos.x());
+        if (pos.y() > REACH || pos.x() > REACH || pos.y() < -REACH || pos.x() < -REACH)
             return null;
         return placedTiles[index];
 
     }
 
     public PlacedTile tileWithId(int tileId) {
-        for (PlacedTile tile : placedTiles) {
-            if (tile.id() == tileId)
-                return tile;
+        for (int index : tilesIndex) {
+            if (placedTiles[index].id() == tileId)
+                return placedTiles[index];
         }
         throw new IllegalArgumentException();
     }
@@ -165,7 +165,7 @@ public class Board {
         boolean canFitIn;
         if (insertionPositions().contains(tile.pos())) {
             for (Direction direction : Direction.values()) {
-                canFitIn = (tileAt(tile.pos().neighbor(direction)).equals(null)
+                canFitIn = (tileAt(tile.pos().neighbor(direction)) == null
                         || tile.side(direction).zones().equals(tileAt(tile.pos().neighbor(direction)).side(direction.opposite()).zones()));
                 if (!canFitIn)
                     return false;
@@ -194,14 +194,19 @@ public class Board {
         if (tilesIndex.length != 0 && !canAddTile(tile))
             throw new IllegalArgumentException();
 
-        int index = (12 - tile.pos().y()) * 25 + (12 - tile.pos().x());
+        int index = (REACH - tile.pos().y()) * 25 + (REACH - tile.pos().x());
         ZonePartitions.Builder builder = new ZonePartitions.Builder(boardZones);
         builder.addTile(tile.tile());
 
 
+        /*PlacedTile[] newPlacedTile = new PlacedTile[625];
+        for(int id : tilesIndex)
+            newPlacedTile[tilesIndex[id]] = placedTiles[id];*/
         PlacedTile[] newPlacedTile = placedTiles.clone();
         newPlacedTile[index] = tile;
-        int[] newTileIndex = tilesIndex.clone();
+        int[] newTileIndex = new int[tilesIndex.length+1];
+        for(int i = 0; i < tilesIndex.length; i++)
+            newTileIndex[i] = tilesIndex[i];
         newTileIndex[tilesIndex.length] = index;
         Set<Animal> newCanceledAnimals = Set.copyOf(cancelledAnimals());
 
@@ -228,6 +233,7 @@ public class Board {
         builder.addInitialOccupant(placer, occupant.kind(), zone);
 
         return new Board(placedTiles, tilesIndex, builder.build(), canceledAnimals);
+
 
 
     }
