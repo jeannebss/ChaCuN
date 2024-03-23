@@ -47,6 +47,7 @@ public record ZonePartition<Z extends Zone>(Set<Area<Z>> areas) {
             areaPartition.add(newArea);
         }
 
+
         public void removeOccupant(Z zone, PlayerColor color){
             Area<Z> area = searchForArea(zone);
             Preconditions.checkArgument(area.occupants().contains(color));

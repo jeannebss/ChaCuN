@@ -216,28 +216,39 @@ public class Board {
 
     }
 
+
     public Board withOccupant(Occupant occupant) {
 
-        PlacedTile tileOccupied = tileWithId(Zone.tileId(occupant.zoneId()));
-        int index = (REACH - tileOccupied.pos().y()) * 25 + (REACH - tileOccupied.pos().x());
-        Preconditions.checkArgument(tileOccupied.occupant() == null);
-        PlacedTile[] newPlacedTiles= placedTiles.clone();
-
-        tileOccupied.withOccupant(occupant);
-        newPlacedTiles[index] = tileOccupied;
+        PlacedTile occupiedTile = tileWithId(Zone.tileId(occupant.zoneId()));
+        int index = (REACH - occupiedTile.pos().y()) * 25 + (REACH - occupiedTile.pos().x());
+        Preconditions.checkArgument(occupiedTile.occupant() == null);
 
         ZonePartitions.Builder builder = new ZonePartitions.Builder(boardZones);
-        builder.addInitialOccupant(tileOccupied.placer(),
-                occupant.kind(), tileOccupied.zoneWithId(occupant.zoneId()));
+        builder.addInitialOccupant(occupiedTile.placer(),
+                occupant.kind(), occupiedTile.zoneWithId(occupant.zoneId()));
+        ZonePartitions finalPartition = builder.build();
+
+        PlacedTile[] newPlacedTiles= placedTiles.clone();
+
+        PlacedTile newOccupiedTile = occupiedTile.withOccupant(occupant);
+        newPlacedTiles[index] = newOccupiedTile;
 
 
-        return new Board(newPlacedTiles, tilesIndex, builder.build(), canceledAnimals);
+        return new Board(newPlacedTiles, tilesIndex, finalPartition, canceledAnimals);
 
 
 
     }
-
     public Board withoutOccupant(Occupant occupant) {
+        PlacedTile tileOfOccupant = tileWithId(Zone.tileId(occupant.zoneId()));
+        PlacedTile[] placedTileTableModified = Arrays.copyOf(placedTiles, placedTiles.length);
+        placedTileTableModified[(tileOfOccupant.pos().x() + REACH) * 25 + (tileOfOccupant.pos().y()) + REACH] = new PlacedTile(tileOfOccupant.tile(), tileOfOccupant.placer(), tileOfOccupant.rotation(), tileOfOccupant.pos());
+        ZonePartitions.Builder instanceOfZonePartitionsModified = new ZonePartitions.Builder(boardZones);
+        instanceOfZonePartitionsModified.removePawn(tileOfOccupant.placer(),tileOfOccupant.zoneWithId(occupant.zoneId()) );
+        return new Board(placedTileTableModified, tilesIndex, instanceOfZonePartitionsModified.build(), canceledAnimals);
+    }
+
+    /*public Board withoutOccupant(Occupant occupant) {
 
         PlacedTile[] newPlacedTile = placedTiles.clone();
 
@@ -301,6 +312,6 @@ public class Board {
 
     @Override
     public int hashCode() {
-        return Objects.hash(Arrays.hashCode(placedTiles), Arrays.hashCode(tilesIndex), boardZones, canceledAnimals);
+            return Objects.hash(Arrays.hashCode(placedTiles), Arrays.hashCode(tilesIndex), boardZones, canceledAnimals);
+        }
     }
-}
