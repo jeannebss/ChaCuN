@@ -1,5 +1,6 @@
 package ch.epfl.chacun;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
 
@@ -41,17 +42,19 @@ public record GameState(List<PlayerColor> players, TileDecks tileDecks, Tile til
 
     public GameState withStartingTilePlaced(){
         Preconditions.checkArgument(nextAction==Action.START_GAME);
-        PlacedTile placedTile = new PlacedTile(tileDecks.topTile(Tile.Kind.START),players.getFirst(),Rotation.NONE,Pos.ORIGIN);
+        PlacedTile placedTile = new PlacedTile(tileDecks.topTile(Tile.Kind.START),currentPlayer(),Rotation.NONE,Pos.ORIGIN);
         Board newBoard = board.withNewTile(placedTile);
 
-        Tile tileTaken = tileDecks.topTile(Tile.Kind.NORMAL);
-
         TileDecks newTileDecks = tileDecks.withTopTileDrawn(Tile.Kind.START);
+
+        Tile tileTaken = newTileDecks.topTile(Tile.Kind.NORMAL);
+
 
         return new GameState(players,newTileDecks,tileTaken,newBoard,Action.PLACE_TILE,messageBoard);
 
     }
 
+    //TODO faire les comptes des points selon la tuile posée
     public GameState withPlacedTile(PlacedTile tile){
         Preconditions.checkArgument(nextAction==Action.PLACE_TILE || tile.occupant()!=null);
 
@@ -59,25 +62,81 @@ public record GameState(List<PlayerColor> players, TileDecks tileDecks, Tile til
 
         TileDecks newTileDecks = tileDecks.withTopTileDrawn(Tile.Kind.NORMAL);
 
-        if (tile.specialPowerZone().specialPower().equals(Zone.SpecialPower.SHAMAN) && board.occupantCount(players.getFirst(), Occupant.Kind.PAWN)>=1){
+
+        if (tile.specialPowerZone()!=null && tile.specialPowerZone().specialPower().equals(Zone.SpecialPower.SHAMAN) && board.occupantCount(players.getFirst(), Occupant.Kind.PAWN)>=1){
             return new GameState(players, newTileDecks,null,newBoard,Action.RETAKE_PAWN,messageBoard);
         }
-        else if (!tile.potentialOccupants().isEmpty()
-                && board.occupantCount(players.getFirst(), Occupant.Kind.PAWN)< 5
-                && board.occupantCount(players.getFirst(), Occupant.Kind.HUT)<3){
-            //refaire conditions
-            return new GameState(players, newTileDecks,null,newBoard,Action.OCCUPY_TILE,messageBoard);
+        else if (tile.specialPowerZone()!=null && tile.specialPowerZone().specialPower().equals(Zone.SpecialPower.LOGBOAT)){
+            MessageBoard newMessageBoard = messageBoard.withScoredLogboat(currentPlayer(),newBoard.riverSystemArea((Zone.Water) newBoard.lastPlacedTile().specialPowerZone()));
+            return new GameState(players, newTileDecks,null,newBoard,Action.RETAKE_PAWN,newMessageBoard);
         }
+        else if (tile.specialPowerZone()!=null && tile.specialPowerZone().specialPower().equals(Zone.SpecialPower.HUNTING_TRAP)){
+            MessageBoard newMessageBoard = messageBoard.withScoredHuntingTrap(currentPlayer(),newBoard.adjacentMeadow(newBoard.lastPlacedTile().pos(), (Zone.Meadow) newBoard.lastPlacedTile().specialPowerZone()));
+            //TODO enlever les points pour les smélodons.
+            newBoard.withMoreCancelledAnimals(Area.animals(newBoard.adjacentMeadow(newBoard.lastPlacedTile().pos(), (Zone.Meadow) newBoard.lastPlacedTile().specialPowerZone()), newBoard.cancelledAnimals()));
+            return new GameState(players, newTileDecks,null,newBoard,Action.RETAKE_PAWN,newMessageBoard);
+        }
+        else if (!lastTilePotentialOccupants().isEmpty()) {
+            for (Occupant occupant : lastTilePotentialOccupants()) {
+                if (occupant.kind() == Occupant.Kind.PAWN && freeOccupantsCount(currentPlayer(), Occupant.Kind.PAWN) >= 1
+                        || occupant.kind() == Occupant.Kind.HUT && freeOccupantsCount(currentPlayer(), Occupant.Kind.HUT) >= 1) {
+                    return new GameState(players, newTileDecks, null, newBoard, Action.OCCUPY_TILE, messageBoard);
+                }
+            }
+        }
+        else if (newBoard.lastPlacedTile().kind()==Tile.Kind.NORMAL){
+            for (Area<Zone.Forest> area : newBoard.forestsClosedByLastTile()){
+                for (Zone.Forest forest : area.zones()){
+                    if (forest.kind()==Zone.Forest.Kind.WITH_MENHIR && newTileDecks.deckSize(Tile.Kind.MENHIR)!=0 && newBoard.couldPlaceTile(newTileDecks.topTile(Tile.Kind.MENHIR))){
+                        MessageBoard newMessageBoard = messageBoard.withClosedForestWithMenhir(currentPlayer(),area);
+                        Tile tileToPlace = newTileDecks.topTile(Tile.Kind.MENHIR);
+                        return new GameState(players, newTileDecks, tileToPlace, newBoard, Action.PLACE_TILE, newMessageBoard);
+                    }
+                }
+            }
+        }
+        else if (newBoard.couldPlaceTile(newTileDecks.topTile(Tile.Kind.NORMAL))){
+            Tile tileToPlace = newTileDecks.topTile(Tile.Kind.NORMAL);
+            return new GameState(changePlayer(), newTileDecks, tileToPlace, newBoard, Action.PLACE_TILE, messageBoard);
+        }
+
         return new GameState(players, newTileDecks,null,newBoard,Action.END_GAME,messageBoard);
     }
 
     public GameState withOccupantRemoved(Occupant occupant){
-        //a faire
-        return null;
+        Preconditions.checkArgument(nextAction==Action.RETAKE_PAWN || occupant==null || occupant.kind()==Occupant.Kind.PAWN);
+        if (occupant != null) {
+            Board newBoard = board.withoutOccupant(occupant);
+            return new GameState(players, tileDecks, null, newBoard, Action.OCCUPY_TILE, messageBoard);
+        }
+        return new GameState(players, tileDecks, null, board, Action.OCCUPY_TILE, messageBoard);
     }
 
     public GameState withNewOccupant(Occupant occupant){
-        //a faire
-        return null;
+        Preconditions.checkArgument(nextAction==Action.OCCUPY_TILE);
+        Board newBoard = board;
+        if (occupant!=null) {
+            newBoard = board.withOccupant(occupant);
+        }
+        Tile tileToPlace = tileDecks.topTile(Tile.Kind.NORMAL);
+        if (newBoard.lastPlacedTile().kind()==Tile.Kind.NORMAL){
+            for (Area<Zone.Forest> area : newBoard.forestsClosedByLastTile()){
+                for (Zone.Forest forest : area.zones()){
+                    if (forest.kind()==Zone.Forest.Kind.WITH_MENHIR && tileDecks.deckSize(Tile.Kind.MENHIR)!=0 && newBoard.couldPlaceTile(tileDecks.topTile(Tile.Kind.MENHIR))){
+                        tileToPlace = tileDecks.topTile(Tile.Kind.MENHIR);}
+                }
+            }
+        }
+        if (newBoard.couldPlaceTile(tileToPlace)) {
+            return new GameState(changePlayer(), tileDecks, tileToPlace, newBoard, Action.PLACE_TILE, messageBoard);
+        } else {
+            return new GameState(changePlayer(), tileDecks, null, newBoard, Action.END_GAME, messageBoard);
+        }
+    }
+
+    private List<PlayerColor> changePlayer(){
+        List<PlayerColor> newPlayers = new ArrayList<>(players);
+        newPlayers.add(newPlayers.remove(0));
+        return newPlayers;
     }
 }

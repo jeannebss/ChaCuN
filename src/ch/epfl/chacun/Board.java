@@ -252,16 +252,19 @@ public class Board {
 
         PlacedTile[] newPlacedTile = placedTiles.clone();
 
-        for (int index : tilesIndex) {
+        int[] tilesIndexModified = tilesIndex.clone();
+
+
+        for (int index : tilesIndexModified) {
             if (newPlacedTile[index].occupant() == occupant)
-                newPlacedTile[index].withNoOccupant();
+                newPlacedTile[index]= newPlacedTile[index].withNoOccupant();
         }
 
         ZonePartitions.Builder newBoardZone = new ZonePartitions.Builder(boardZones);
         newBoardZone.removePawn(placedTiles[Zone.tileId(occupant.zoneId())].placer(), placedTiles[Zone.tileId(occupant.zoneId())].zoneWithId(occupant.zoneId()));
 
-        return new Board(newPlacedTile, tilesIndex, newBoardZone.build(), canceledAnimals);
-    }
+        return new Board(newPlacedTile, tilesIndexModified, newBoardZone.build(), canceledAnimals);
+    }*/
 
     public Board withoutGatherersOrFishersIn(Set<Area<Zone.Forest>> forests, Set<Area<Zone.River>> rivers) {
         ZonePartitions.Builder newBoardZone = new ZonePartitions.Builder(boardZones);
@@ -274,23 +277,28 @@ public class Board {
             newBoardZone.clearGatherers(forest);
             for (Zone.Forest zone : forest.zones()) {
                 for (int index : tilesIndexModified){
-                    if (placedTilesModified[index].tile().id() == zone.tileId())
-                        placedTilesModified[index].withNoOccupant();
+                    if (placedTilesModified[index].idOfZoneOccupiedBy(Occupant.Kind.PAWN) == zone.id()) {
+                        placedTilesModified[index]= placedTilesModified[index].withNoOccupant();
+                    }
                 }
+
             }
         }
         for (Area<Zone.River> river : rivers) {
             newBoardZone.clearFishers(river);
             for (Zone.River zone : river.zones()) {
                 for (int index : tilesIndexModified){
-                    if (placedTilesModified[index].tile().id() == zone.tileId())
-                        placedTilesModified[index].withNoOccupant();
+                    if (placedTilesModified[index].idOfZoneOccupiedBy(Occupant.Kind.PAWN) == zone.id()) {
+                        placedTilesModified[index]= placedTilesModified[index].withNoOccupant();
+                    }
                 }
             }
         }
 
-        return new Board(placedTilesModified, tilesIndex, newBoardZone.build(), canceledAnimals);
+        return new Board(placedTilesModified, tilesIndexModified, newBoardZone.build(), canceledAnimals);
     }
+
+
 
     public Board withMoreCancelledAnimals(Set<Animal> newlyCancelledAnimals) {
         Set<Animal> newSetOfCanceledAnimals = new HashSet<>(Set.copyOf(canceledAnimals));
