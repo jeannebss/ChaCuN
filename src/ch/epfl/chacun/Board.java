@@ -320,6 +320,7 @@ public class Board {
 
     @Override
     public int hashCode() {
-            return Objects.hash(Arrays.hashCode(placedTiles), Arrays.hashCode(tilesIndex), boardZones, canceledAnimals);
-        }
+        return Objects.hash(Arrays.hashCode(placedTiles), Arrays.hashCode(tilesIndex), boardZones, canceledAnimals);
     }
+}
+
