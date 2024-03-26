@@ -3,6 +3,7 @@ package ch.epfl.chacun;
 import java.util.*;
 
 public class Board {
+    //faut creer une méthode qui calcule l'indexe à partir de la postition
 
     private final PlacedTile[] placedTiles;
     private final int[] tilesIndex;
@@ -109,7 +110,11 @@ public class Board {
         Set<Pos> insertion = new HashSet<>();
         for(int index : tilesIndex){
             for(Direction direction : Direction.ALL){
-                insertion.add(placedTiles[index].pos().neighbor(direction));
+                if(placedTiles[index].pos().neighbor(direction).x()>=-12
+                        && placedTiles[index].pos().neighbor(direction).x()<=12
+                        && placedTiles[index].pos().neighbor(direction).y()>=-12
+                        && placedTiles[index].pos().neighbor(direction).y()<=12)
+                    insertion.add(placedTiles[index].pos().neighbor(direction));
             }
         }
 
@@ -240,12 +245,18 @@ public class Board {
 
     }
     public Board withoutOccupant(Occupant occupant) {
+
         PlacedTile tileOfOccupant = tileWithId(Zone.tileId(occupant.zoneId()));
-        PlacedTile[] placedTileTableModified = Arrays.copyOf(placedTiles, placedTiles.length);
-        placedTileTableModified[(tileOfOccupant.pos().x() + REACH) * 25 + (tileOfOccupant.pos().y()) + REACH] = new PlacedTile(tileOfOccupant.tile(), tileOfOccupant.placer(), tileOfOccupant.rotation(), tileOfOccupant.pos());
-        ZonePartitions.Builder instanceOfZonePartitionsModified = new ZonePartitions.Builder(boardZones);
-        instanceOfZonePartitionsModified.removePawn(tileOfOccupant.placer(),tileOfOccupant.zoneWithId(occupant.zoneId()) );
-        return new Board(placedTileTableModified, tilesIndex, instanceOfZonePartitionsModified.build(), canceledAnimals);
+        PlacedTile[] newPlacedTile = placedTiles.clone();
+        PlacedTile unOccupiedTile = tileOfOccupant.withNoOccupant();
+        int index = (REACH - tileOfOccupant.pos().y()) * 25 + (REACH - tileOfOccupant.pos().x());
+        newPlacedTile[index] = unOccupiedTile;
+
+        ZonePartitions.Builder builder = new ZonePartitions.Builder(boardZones);
+        builder.removePawn(tileOfOccupant.placer(), tileOfOccupant.zoneWithId(occupant.zoneId()));
+
+        return new Board(newPlacedTile, tilesIndex, builder.build(), canceledAnimals);
+
     }
 
     /*public Board withoutOccupant(Occupant occupant) {
