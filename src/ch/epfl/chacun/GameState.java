@@ -68,13 +68,14 @@ public record GameState(List<PlayerColor> players, TileDecks tileDecks, Tile til
         }
         else if (tile.specialPowerZone()!=null && tile.specialPowerZone().specialPower().equals(Zone.SpecialPower.LOGBOAT)){
             MessageBoard newMessageBoard = messageBoard.withScoredLogboat(currentPlayer(),newBoard.riverSystemArea((Zone.Water) newBoard.lastPlacedTile().specialPowerZone()));
-            return new GameState(players, newTileDecks,null,newBoard,Action.RETAKE_PAWN,newMessageBoard);
+            return new GameState(players, newTileDecks,null,newBoard,Action.OCCUPY_TILE,newMessageBoard);
         }
         else if (tile.specialPowerZone()!=null && tile.specialPowerZone().specialPower().equals(Zone.SpecialPower.HUNTING_TRAP)){
+            Area<Zone.Meadow> areaWithoutSmilodon = newBoard.adjacentMeadow(newBoard.lastPlacedTile().pos(), (Zone.Meadow) newBoard.lastPlacedTile().specialPowerZone());
             MessageBoard newMessageBoard = messageBoard.withScoredHuntingTrap(currentPlayer(),newBoard.adjacentMeadow(newBoard.lastPlacedTile().pos(), (Zone.Meadow) newBoard.lastPlacedTile().specialPowerZone()));
             //TODO enlever les points pour les smélodons.
             newBoard.withMoreCancelledAnimals(Area.animals(newBoard.adjacentMeadow(newBoard.lastPlacedTile().pos(), (Zone.Meadow) newBoard.lastPlacedTile().specialPowerZone()), newBoard.cancelledAnimals()));
-            return new GameState(players, newTileDecks,null,newBoard,Action.RETAKE_PAWN,newMessageBoard);
+            return new GameState(players, newTileDecks,null,newBoard,Action.OCCUPY_TILE,newMessageBoard);
         }
         else if (!lastTilePotentialOccupants().isEmpty()) {
             for (Occupant occupant : lastTilePotentialOccupants()) {
