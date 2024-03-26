@@ -33,7 +33,7 @@ public record GameState(List<PlayerColor> players, TileDecks tileDecks, Tile til
     }
 
     public int freeOccupantsCount(PlayerColor player, Occupant.Kind kind){
-        return Occupant.occupantsCount(kind)- board().occupantCount(player,kind);
+        return Occupant.occupantsCount(kind) - board().occupantCount(player,kind);
     }
 
     public Set<Occupant> lastTilePotentialOccupants(){
@@ -42,7 +42,7 @@ public record GameState(List<PlayerColor> players, TileDecks tileDecks, Tile til
     }
 
     public GameState withStartingTilePlaced(){
-        Preconditions.checkArgument(nextAction==Action.START_GAME);
+        Preconditions.checkArgument(nextAction == Action.START_GAME);
         PlacedTile placedTile = new PlacedTile(tileDecks.topTile(Tile.Kind.START),currentPlayer(),Rotation.NONE,Pos.ORIGIN);
         Board newBoard = board.withNewTile(placedTile);
 
