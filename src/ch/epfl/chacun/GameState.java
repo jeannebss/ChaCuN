@@ -1,6 +1,7 @@
 package ch.epfl.chacun;
 
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 
@@ -54,7 +55,6 @@ public record GameState(List<PlayerColor> players, TileDecks tileDecks, Tile til
 
     }
 
-    //TODO faire les comptes des points selon la tuile posée
     public GameState withPlacedTile(PlacedTile tile){
         Preconditions.checkArgument(nextAction==Action.PLACE_TILE || tile.occupant()!=null);
 
@@ -62,8 +62,15 @@ public record GameState(List<PlayerColor> players, TileDecks tileDecks, Tile til
 
         TileDecks newTileDecks = tileDecks.withTopTileDrawn(Tile.Kind.NORMAL);
 
+        Tile tileToPlaceNow = null;
 
-        if (tile.specialPowerZone()!=null && tile.specialPowerZone().specialPower().equals(Zone.SpecialPower.SHAMAN) && board.occupantCount(players.getFirst(), Occupant.Kind.PAWN)>=1){
+        Action action = Action.END_GAME;
+
+        List<PlayerColor> newPlayers = players;
+
+
+        if (tile.specialPowerZone()!=null && tile.specialPowerZone().specialPower().equals(Zone.SpecialPower.SHAMAN) && board.occupantCount(currentPlayer(), Occupant.Kind.PAWN)>=1){
+            action = Action.RETAKE_PAWN;
             return new GameState(players, newTileDecks,null,newBoard,Action.RETAKE_PAWN,messageBoard);
         }
         else if (tile.specialPowerZone()!=null && tile.specialPowerZone().specialPower().equals(Zone.SpecialPower.LOGBOAT)){
@@ -71,19 +78,48 @@ public record GameState(List<PlayerColor> players, TileDecks tileDecks, Tile til
             return new GameState(players, newTileDecks,null,newBoard,Action.OCCUPY_TILE,newMessageBoard);
         }
         else if (tile.specialPowerZone()!=null && tile.specialPowerZone().specialPower().equals(Zone.SpecialPower.HUNTING_TRAP)){
-            Area<Zone.Meadow> areaWithoutSmilodon = newBoard.adjacentMeadow(newBoard.lastPlacedTile().pos(), (Zone.Meadow) newBoard.lastPlacedTile().specialPowerZone());
-            MessageBoard newMessageBoard = messageBoard.withScoredHuntingTrap(currentPlayer(),newBoard.adjacentMeadow(newBoard.lastPlacedTile().pos(), (Zone.Meadow) newBoard.lastPlacedTile().specialPowerZone()));
-            //TODO enlever les points pour les smélodons.
-            newBoard.withMoreCancelledAnimals(Area.animals(newBoard.adjacentMeadow(newBoard.lastPlacedTile().pos(), (Zone.Meadow) newBoard.lastPlacedTile().specialPowerZone()), newBoard.cancelledAnimals()));
-            return new GameState(players, newTileDecks,null,newBoard,Action.OCCUPY_TILE,newMessageBoard);
-        }
-        else if (!lastTilePotentialOccupants().isEmpty()) {
-            for (Occupant occupant : lastTilePotentialOccupants()) {
-                if (occupant.kind() == Occupant.Kind.PAWN && freeOccupantsCount(currentPlayer(), Occupant.Kind.PAWN) >= 1
-                        || occupant.kind() == Occupant.Kind.HUT && freeOccupantsCount(currentPlayer(), Occupant.Kind.HUT) >= 1) {
-                    return new GameState(players, newTileDecks, null, newBoard, Action.OCCUPY_TILE, messageBoard);
+            Area<Zone.Meadow> meadowArea = newBoard.adjacentMeadow(newBoard.lastPlacedTile().pos(), (Zone.Meadow) newBoard.lastPlacedTile().specialPowerZone());
+            Set<Animal> animals = Area.animals(meadowArea, newBoard.cancelledAnimals());
+            Set<Animal> animalsToCancel = new HashSet<>();
+
+            //TODO degeu a faire une hashMap ou methode privée.
+
+            int tigerCount = 0;
+            int deerCount = 0;
+            for (Animal animal : animals){
+                if (animal.kind()==Animal.Kind.TIGER){
+                    tigerCount+=1;
+                } else if (animal.kind()==Animal.Kind.DEER){
+                    deerCount+=1;
                 }
             }
+            if (tigerCount>=deerCount){
+                for (Animal animal : animals){
+                    if (animal.kind()==Animal.Kind.DEER){
+                        animalsToCancel.add(animal);
+                    }
+                }
+            } else {
+                for (Animal animal : animals){
+                    if (animal.kind()==Animal.Kind.DEER && deerCount>0){
+                        animalsToCancel.add(animal);
+                        deerCount-=1;
+                    }
+                }
+            }
+
+            //animalsToCancel sera ici passé en paramètres
+            MessageBoard newMessageBoard = messageBoard.withScoredHuntingTrap(currentPlayer(),meadowArea);
+
+            //on annule les animaux du pré adjacent une fois les points décomptés
+            newBoard.withMoreCancelledAnimals(animals);
+
+            //pas sure
+            return new GameState(players, newTileDecks,null,newBoard,Action.OCCUPY_TILE,newMessageBoard);
+        }
+        //va pas du tout
+        else if (!(canBeOccupied() && hasTheNecessaryOccupantInHand())){
+            return withTurnFinishedIfOccupationImpossible();
         }
         else if (newBoard.lastPlacedTile().kind()==Tile.Kind.NORMAL){
             for (Area<Zone.Forest> area : newBoard.forestsClosedByLastTile()){
@@ -100,7 +136,9 @@ public record GameState(List<PlayerColor> players, TileDecks tileDecks, Tile til
             Tile tileToPlace = newTileDecks.topTile(Tile.Kind.NORMAL);
             return new GameState(changePlayer(), newTileDecks, tileToPlace, newBoard, Action.PLACE_TILE, messageBoard);
         }
-
+        if (!(canBeOccupied() && hasTheNecessaryOccupantInHand())){
+            return withTurnFinishedIfOccupationImpossible();
+        }
         return new GameState(players, newTileDecks,null,newBoard,Action.END_GAME,messageBoard);
     }
 
@@ -108,6 +146,8 @@ public record GameState(List<PlayerColor> players, TileDecks tileDecks, Tile til
         Preconditions.checkArgument(nextAction==Action.RETAKE_PAWN || occupant==null || occupant.kind()==Occupant.Kind.PAWN);
         if (occupant != null) {
             Board newBoard = board.withoutOccupant(occupant);
+
+            withTurnFinishedIfOccupationImpossible();
             return new GameState(players, tileDecks, null, newBoard, Action.OCCUPY_TILE, messageBoard);
         }
         return new GameState(players, tileDecks, null, board, Action.OCCUPY_TILE, messageBoard);
@@ -139,5 +179,54 @@ public record GameState(List<PlayerColor> players, TileDecks tileDecks, Tile til
         List<PlayerColor> newPlayers = new ArrayList<>(players);
         newPlayers.add(newPlayers.remove(0));
         return newPlayers;
+    }
+
+    private GameState withTurnFinishedIfOccupationImpossible(){
+        //faire les test
+        //TODO voir si pour le point 3, il faut créer une méthode qui passe à l'action suivante ou juste saute le if de withPlacedTile
+
+        if (!(canBeOccupied() && hasTheNecessaryOccupantInHand())){
+            return withTurnFinished();
+        }
+        return this;
+    }
+
+    private boolean canBeOccupied(){
+        for (Zone.Forest forest : board.lastPlacedTile().forestZones()){
+            if (!board.forestArea(forest).isOccupied()){
+                return true;
+            }
+        }
+        for (Zone.Meadow meadow : board.lastPlacedTile().meadowZones()){
+            if (!board.meadowArea(meadow).isOccupied()){
+                return true;
+            }
+        }
+        for (Zone.River river : board.lastPlacedTile().riverZones()){
+            if (!board.riverArea(river).isOccupied() || !board.riverSystemArea(river.lake()).isOccupied()){
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private boolean hasTheNecessaryOccupantInHand() {
+        if (!lastTilePotentialOccupants().isEmpty()) {
+            for (Occupant occupant : lastTilePotentialOccupants()) {
+                if (occupant.kind() == Occupant.Kind.PAWN && freeOccupantsCount(currentPlayer(), Occupant.Kind.PAWN) >= 1
+                        || occupant.kind() == Occupant.Kind.HUT && freeOccupantsCount(currentPlayer(), Occupant.Kind.HUT) >= 1) {
+                    return true;
+                }
+            }
+        }
+        return false;
+    }
+
+        private GameState withTurnFinished(){
+
+    }
+
+    private int withFinalPointsCounted(){
+
     }
 }
