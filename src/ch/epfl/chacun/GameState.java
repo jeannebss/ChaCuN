@@ -1,6 +1,8 @@
 package ch.epfl.chacun;
 
 import java.util.*;
+import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
 public record GameState(List<PlayerColor> players, TileDecks tileDecks, Tile tileToPlace, Board board, Action nextAction, MessageBoard messageBoard) {
 
@@ -69,40 +71,19 @@ public record GameState(List<PlayerColor> players, TileDecks tileDecks, Tile til
                 newMessageBoard = messageBoard.withScoredLogboat(currentPlayer(), newBoard.riverSystemArea((Zone.Water) newBoard.lastPlacedTile().specialPowerZone()));
             }
             case Zone.Meadow meadow when meadow.specialPower() == Zone.SpecialPower.HUNTING_TRAP -> {
-                Area<Zone.Meadow> meadowArea = newBoard.adjacentMeadow(newBoard.lastPlacedTile().pos(), (Zone.Meadow) newBoard.lastPlacedTile().specialPowerZone());
-                Set<Animal> animals = Area.animals(meadowArea, newBoard.cancelledAnimals());
-                Set<Animal> animalsToCancel = new HashSet<>();
+                Area<Zone.Meadow> adjacentMeadow = newBoard.adjacentMeadow(newBoard.lastPlacedTile().pos(), (Zone.Meadow) newBoard.lastPlacedTile().specialPowerZone());
 
-                //TODO degeu a faire une hashMap ou methode privée.
+                Set<Animal> animals = Area.animals(adjacentMeadow, newBoard.cancelledAnimals());
+                Set<Animal> animalToCancel = cancelAnimals(animals);
 
-                int tigerCount = 0;
-                int deerCount = 0;
-                for (Animal animal : animals){
-                    if (animal.kind()==Animal.Kind.TIGER){
-                        tigerCount+=1;
-                    } else if (animal.kind()==Animal.Kind.DEER){
-                        deerCount+=1;
-                    }
-                }
-                if (tigerCount>=deerCount){
-                    for (Animal animal : animals){
-                        if (animal.kind()==Animal.Kind.DEER){
-                            animalsToCancel.add(animal);
-                        }
-                    }
-                } else {
-                    for (Animal animal : animals){
-                        if (animal.kind()==Animal.Kind.DEER && deerCount>0){
-                            animalsToCancel.add(animal);
-                            deerCount-=1;
-                        }
-                    }
-                }
+                //TODO voir pour utiliser des stream? cf #1057 sur ED
+                //animals.stream().skip(1)
 
                 //animalsToCancel sera ici passé en paramètres
-                newMessageBoard = messageBoard.withScoredHuntingTrap(currentPlayer(),meadowArea);
+                newMessageBoard = messageBoard.withScoredHuntingTrap(currentPlayer(),adjacentMeadow);
 
                 //on annule les animaux du pré adjacent une fois les points décomptés
+                // #1071 pas très logique comme reponse du prof
                 newBoard.withMoreCancelledAnimals(animals);
             }
             // Est ce plus beau de mettre ici OCCUPY_TILE ou d'instancier la variable directement et seulement la modifier avec le Shaman
@@ -202,22 +183,82 @@ public record GameState(List<PlayerColor> players, TileDecks tileDecks, Tile til
             newTileDecks.withTopTileDrawn(tileToPlace.kind());
             return new GameState(changePlayer(), newTileDecks, tileToPlace, newBoard, Action.PLACE_TILE, newMessageBoard);
         } else {
+            withFinalPointsCounted();
             return new GameState(players, newTileDecks, null, newBoard, Action.END_GAME, newMessageBoard);
         }
     }
 
     private boolean hasNotTheNecessaryOccupantInHand() {
         for (Occupant occupant : lastTilePotentialOccupants()) {
-            if (occupant.kind() == Occupant.Kind.PAWN && freeOccupantsCount(currentPlayer(), Occupant.Kind.PAWN) >= 1
-                    || occupant.kind() == Occupant.Kind.HUT && freeOccupantsCount(currentPlayer(), Occupant.Kind.HUT) >= 1) {
+            if (occupant.kind() == Occupant.Kind.PAWN && freeOccupantsCount(currentPlayer(), Occupant.Kind.PAWN) >0
+                    || occupant.kind() == Occupant.Kind.HUT && freeOccupantsCount(currentPlayer(), Occupant.Kind.HUT) >0) {
                 return false;
             }
         }
         return true;
     }
 
-    //TODO a faire
+    //a relire normalement bon
     private int withFinalPointsCounted(){
+        Board newBoard = board;
+        MessageBoard newMessageBoard = messageBoard;
+
+        for (Area<Zone.Meadow> area : board.meadowAreas()) {
+
+            Set<Animal> animals = Area.animals(area, newBoard.cancelledAnimals());
+            if (area.zoneWithSpecialPower(Zone.SpecialPower.WILD_FIRE)==null){
+                newBoard.withMoreCancelledAnimals(cancelAnimals(animals));
+            }
+            if (area.zoneWithSpecialPower(Zone.SpecialPower.PIT_TRAP)!=null){
+                int idOfTheTileWithSpecialPower = area.zoneWithSpecialPower(Zone.SpecialPower.PIT_TRAP).id();
+                Area<Zone.Meadow> adjacentMeadow = newBoard.adjacentMeadow(board.tileWithId(idOfTheTileWithSpecialPower).pos(), (Zone.Meadow) area.zoneWithSpecialPower(Zone.SpecialPower.PIT_TRAP));
+
+                Set<Animal> loin = animals;
+                loin.removeAll(Area.animals(adjacentMeadow, newBoard.cancelledAnimals()));
+                long tigerCount = animals.stream().filter(animal -> animal.kind() == Animal.Kind.TIGER).count();
+
+                //voir ed #1214 pour les stream
+                Stream canceledAnimals = Stream.concat(loin.stream(), animals.stream().filter(animal -> animal.kind() == Animal.Kind.DEER)).distinct().limit(tigerCount);
+                newBoard.withMoreCancelledAnimals((Set<Animal>) canceledAnimals.collect(Collectors.toSet()));
+
+                newMessageBoard.withScoredPitTrap(area,newBoard.cancelledAnimals());
+            }
+            newMessageBoard.withScoredMeadow(area,newBoard.cancelledAnimals());
+        }
+        for (Area<Zone.Water> area : board().riverSystemAreas()){
+            if (area.zoneWithSpecialPower(Zone.SpecialPower.RAFT)!=null) {
+                newMessageBoard.withScoredRaft(area);
+            }
+            newMessageBoard.withScoredRiverSystem(area);
+        }
+        Set<PlayerColor> winners = new HashSet<>();
+        int maxPoint = newMessageBoard.points().values().stream().max(Comparator.naturalOrder()).get();
+        //alternative
+        // int maxPoint2 = Collections.max(newMessageBoard.points().values());
+        for (PlayerColor player : newMessageBoard.points().keySet()){
+            if (newMessageBoard.points().get(player)==maxPoint){
+                winners.add(player);
+            }
+        }
+        newMessageBoard.withWinners(winners,maxPoint);
+
+
         return 0;
+    }
+    private Set<Animal> cancelAnimals(Set<Animal> animals){
+        Set<Animal> animalsToCancel = new HashSet<>();
+
+        long tigerCount = animals.stream().filter(animal -> animal.kind() == Animal.Kind.TIGER).count();
+        long deerCount = animals.stream().filter(animal -> animal.kind() == Animal.Kind.DEER).count();
+
+        if (tigerCount>=deerCount){
+            animalsToCancel.addAll(animals.stream().filter(animal -> animal.kind() == Animal.Kind.DEER)
+                    .collect(Collectors.toSet()));
+
+        } else {
+            animalsToCancel.addAll(animals.stream().filter(animal -> animal.kind() == Animal.Kind.DEER)
+                    .limit(tigerCount).collect(Collectors.toSet()));
+        }
+        return animalsToCancel;
     }
 }
