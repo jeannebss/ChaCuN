@@ -1,7 +1,5 @@
 package ch.epfl.chacun;
 
-import org.w3c.dom.ls.LSOutput;
-
 import java.util.*;
 
 public record GameState(List<PlayerColor> players, TileDecks tileDecks, Tile tileToPlace, Board board, Action nextAction, MessageBoard messageBoard) {
@@ -56,12 +54,6 @@ public record GameState(List<PlayerColor> players, TileDecks tileDecks, Tile til
         Preconditions.checkArgument(nextAction==Action.PLACE_TILE || tile.occupant()!=null);
 
         Board newBoard = board.withNewTile(tile);
-
-        /* Ligne inutile ici, à replacer. Il faut tirer des tuiles du tas (jusqu'à qu'une soit valide avec withTopTileDrawnUntil)
-         au moment de passer la main ou lorsqu'un joueur peut rejouer.
-         Ensuite vous devez utiliser withTopTile et withTopTileDrawn pour récupérer la tuile à placer et
-         l'enlever du tas final.*/
-        TileDecks newTileDecks = tileDecks.withTopTileDrawn(tile.kind());
 
         Action action = Action.OCCUPY_TILE;
 
@@ -119,10 +111,12 @@ public record GameState(List<PlayerColor> players, TileDecks tileDecks, Tile til
         }
 
 
-        if (lastTilePotentialOccupants().isEmpty() || !hasTheNecessaryOccupantInHand()){
+        /*if (lastTilePotentialOccupants().isEmpty() || hasNotTheNecessaryOccupantInHand()){
             return withTurnFinishedIfOccupationImpossible();
         }
-        return new GameState(players, newTileDecks,null,newBoard,action,newMessageBoard);
+        return new GameState(players, tileDecks,null,newBoard,action,newMessageBoard);*/
+        GameState gameState = new GameState(players, tileDecks,null,newBoard,action,newMessageBoard);
+        return gameState.withTurnFinishedIfOccupationImpossible();
     }
 
     public GameState withOccupantRemoved(Occupant occupant){
@@ -172,13 +166,13 @@ public record GameState(List<PlayerColor> players, TileDecks tileDecks, Tile til
     private GameState withTurnFinishedIfOccupationImpossible(){
         //faire les test
         //TODO voir si pour le point 3, il faut créer une méthode qui passe à l'action suivante ou juste saute le if de withPlacedTile
-        if (lastTilePotentialOccupants().isEmpty() || !hasTheNecessaryOccupantInHand()){
+        if (lastTilePotentialOccupants().isEmpty() || hasNotTheNecessaryOccupantInHand()){
             return withTurnFinished();
         } else {
-                return this;
+            return this;
         }
-
     }
+
     //TODO a faire
     private GameState withTurnFinished(){
         // A implémenter ici : lorsque les aires sont fermées, les player recoivent leurs occupants à nouveau.
@@ -186,19 +180,57 @@ public record GameState(List<PlayerColor> players, TileDecks tileDecks, Tile til
         //Il faut effectivement retirer les occupants des aires fermées à chaque tour !
         //Ici il faut passer la main : utiliser changePlayers() et reprendre une tuile du tas/la supprimer.
         // Toujours renvoyer les tas de tuiles modifiés
-        return null;
+        Board newBoard = board;
+        TileDecks newTileDecks = tileDecks;
+        MessageBoard newMessageBoard = messageBoard;
+
+        boolean secondTurn = false;
+        for (Area<Zone.Forest> area : newBoard.forestsClosedByLastTile()) {
+            newMessageBoard.withScoredForest(area);
+            for (Zone.Forest forest : area.zones()) {
+                if (forest.kind() == Zone.Forest.Kind.WITH_MENHIR
+                        && newTileDecks.deckSize(Tile.Kind.MENHIR) != 0
+                        && newBoard.couldPlaceTile(newTileDecks.topTile(Tile.Kind.MENHIR))) {
+                    newMessageBoard.withClosedForestWithMenhir(currentPlayer(), area);
+                    if (newBoard.lastPlacedTile().kind() == Tile.Kind.NORMAL) {
+                        secondTurn = true;
+                    }
+                }
+            }
+        }
+        for (Area<Zone.River> area : newBoard.riversClosedByLastTile()) {
+            newMessageBoard.withScoredRiver(area);
+        }
+        newBoard.withoutGatherersOrFishersIn(newBoard.forestsClosedByLastTile(), newBoard.riversClosedByLastTile());
+
+        if (secondTurn) {
+            newTileDecks = newTileDecks.withTopTileDrawnUntil(Tile.Kind.MENHIR, newBoard::couldPlaceTile);
+            Tile tileToPlace = newTileDecks.topTile(Tile.Kind.MENHIR);
+            if (tileToPlace != null) {
+                newTileDecks.withTopTileDrawn(tileToPlace.kind());
+                return new GameState(players, newTileDecks, tileToPlace, newBoard, Action.PLACE_TILE, newMessageBoard);
+            }
+        }
+        newTileDecks = newTileDecks.withTopTileDrawnUntil(Tile.Kind.NORMAL, newBoard::couldPlaceTile);
+        Tile tileToPlace = newTileDecks.topTile(Tile.Kind.NORMAL);
+        if (tileToPlace != null) {
+            newTileDecks.withTopTileDrawn(tileToPlace.kind());
+            return new GameState(changePlayer(), newTileDecks, tileToPlace, newBoard, Action.PLACE_TILE, newMessageBoard);
+        } else {
+            return new GameState(players, newTileDecks, null, newBoard, Action.END_GAME, newMessageBoard);
+        }
     }
 
-    private boolean hasTheNecessaryOccupantInHand() {
+    private boolean hasNotTheNecessaryOccupantInHand() {
         if (!lastTilePotentialOccupants().isEmpty()) {
             for (Occupant occupant : lastTilePotentialOccupants()) {
                 if (occupant.kind() == Occupant.Kind.PAWN && freeOccupantsCount(currentPlayer(), Occupant.Kind.PAWN) >= 1
                         || occupant.kind() == Occupant.Kind.HUT && freeOccupantsCount(currentPlayer(), Occupant.Kind.HUT) >= 1) {
-                    return true;
+                    return false;
                 }
             }
         }
-        return false;
+        return true;
     }
 
     //TODO a faire
