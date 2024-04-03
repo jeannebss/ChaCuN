@@ -132,7 +132,7 @@ public record GameState(List<PlayerColor> players, TileDecks tileDecks, Tile til
         if (occupant != null) {
             newBoard = board.withoutOccupant(occupant);
         }
-        if (lastTilePotentialOccupants().isEmpty() || !hasTheNecessaryOccupantInHand()){
+        if (board.tileWithId(Zone.tileId(occupant.zoneId())).occupant() != null && !lastTilePotentialOccupants().isEmpty()){
             return withTurnFinishedIfOccupationImpossible();
         }
         return new GameState(players, tileDecks, null, newBoard, Action.OCCUPY_TILE, messageBoard);
