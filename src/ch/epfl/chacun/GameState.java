@@ -122,14 +122,13 @@ public record GameState(List<PlayerColor> players, TileDecks tileDecks, Tile til
     public GameState withOccupantRemoved(Occupant occupant){
         Preconditions.checkArgument(nextAction==Action.RETAKE_PAWN || occupant==null || occupant.kind()==Occupant.Kind.PAWN);
 
-        Board newBoard = board;
-        if (occupant != null) {
+        Board newBoard = board;// est que ca en fait bien une copie?
+        if (occupant != null) { // ca teste si le pion est bien placé dans les méthodes sousja
             newBoard = board.withoutOccupant(occupant);
         }
-        if (board.tileWithId(Zone.tileId(occupant.zoneId())).occupant() != null && !lastTilePotentialOccupants().isEmpty()){
-            return withTurnFinishedIfOccupationImpossible();
-        }
-        return new GameState(players, tileDecks, null, newBoard, Action.OCCUPY_TILE, messageBoard);
+
+        GameState gameState = new GameState(players, tileDecks, null, newBoard, Action.OCCUPY_TILE, messageBoard);
+        return gameState.withTurnFinishedIfOccupationImpossible();
     }
 
     public GameState withNewOccupant(Occupant occupant){
