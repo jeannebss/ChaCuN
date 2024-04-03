@@ -133,27 +133,13 @@ public record GameState(List<PlayerColor> players, TileDecks tileDecks, Tile til
 
     public GameState withNewOccupant(Occupant occupant){
 
-        //TODO : il faut appeler withTurnFinished d'après ED
         Preconditions.checkArgument(nextAction==Action.OCCUPY_TILE);
-        Action action = Action.PLACE_TILE;
         Board newBoard = board;
         if (occupant!=null) {
             newBoard = board.withOccupant(occupant);
         }
-        Tile tileToPlace = tileDecks.topTile(Tile.Kind.NORMAL);
-        if (newBoard.lastPlacedTile().kind()==Tile.Kind.NORMAL){
-            for (Area<Zone.Forest> area : newBoard.forestsClosedByLastTile()){
-                for (Zone.Forest forest : area.zones()){
-                    if (forest.kind()==Zone.Forest.Kind.WITH_MENHIR && tileDecks.deckSize(Tile.Kind.MENHIR)!=0 && newBoard.couldPlaceTile(tileDecks.topTile(Tile.Kind.MENHIR))){
-                        tileToPlace = tileDecks.topTile(Tile.Kind.MENHIR);}
-                }
-            }
-        }
-        if (!(newBoard.couldPlaceTile(tileToPlace))) {
-            tileToPlace=null;
-            action = Action.END_GAME;
-        }
-        return new GameState(changePlayer(), tileDecks, tileToPlace, newBoard, action, messageBoard);
+        GameState gameState = new GameState(players, tileDecks, tileToPlace, newBoard, Action.PLACE_TILE, messageBoard);
+        return gameState.withTurnFinished();
     }
 
     private List<PlayerColor> changePlayer(){
@@ -164,7 +150,7 @@ public record GameState(List<PlayerColor> players, TileDecks tileDecks, Tile til
 
     private GameState withTurnFinishedIfOccupationImpossible(){
         //faire les test
-        //TODO voir si pour le point 3, il faut créer une méthode qui passe à l'action suivante ou juste saute le if de withPlacedTile
+        //voir si pour le point 3, il faut créer une méthode qui passe à l'action suivante ou juste saute le if de withPlacedTile
         if (lastTilePotentialOccupants().isEmpty() || hasNotTheNecessaryOccupantInHand()){
             return withTurnFinished();
         } else {
@@ -172,7 +158,7 @@ public record GameState(List<PlayerColor> players, TileDecks tileDecks, Tile til
         }
     }
 
-    //TODO a faire
+    //Normalement finie, à relire
     private GameState withTurnFinished(){
         // A implémenter ici : lorsque les aires sont fermées, les player recoivent leurs occupants à nouveau.
         // Si pré ou river system : redonnent pas pions, sinon utiliser withoutGatherersOrFishersIn pour rivieres et forets;
@@ -221,12 +207,10 @@ public record GameState(List<PlayerColor> players, TileDecks tileDecks, Tile til
     }
 
     private boolean hasNotTheNecessaryOccupantInHand() {
-        if (!lastTilePotentialOccupants().isEmpty()) {
-            for (Occupant occupant : lastTilePotentialOccupants()) {
-                if (occupant.kind() == Occupant.Kind.PAWN && freeOccupantsCount(currentPlayer(), Occupant.Kind.PAWN) >= 1
-                        || occupant.kind() == Occupant.Kind.HUT && freeOccupantsCount(currentPlayer(), Occupant.Kind.HUT) >= 1) {
-                    return false;
-                }
+        for (Occupant occupant : lastTilePotentialOccupants()) {
+            if (occupant.kind() == Occupant.Kind.PAWN && freeOccupantsCount(currentPlayer(), Occupant.Kind.PAWN) >= 1
+                    || occupant.kind() == Occupant.Kind.HUT && freeOccupantsCount(currentPlayer(), Occupant.Kind.HUT) >= 1) {
+                return false;
             }
         }
         return true;
