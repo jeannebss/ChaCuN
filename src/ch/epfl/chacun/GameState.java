@@ -1,9 +1,8 @@
 package ch.epfl.chacun;
 
-import java.util.ArrayList;
-import java.util.HashSet;
-import java.util.List;
-import java.util.Set;
+import org.w3c.dom.ls.LSOutput;
+
+import java.util.*;
 
 public record GameState(List<PlayerColor> players, TileDecks tileDecks, Tile tileToPlace, Board board, Action nextAction, MessageBoard messageBoard) {
 
@@ -64,16 +63,18 @@ public record GameState(List<PlayerColor> players, TileDecks tileDecks, Tile til
          l'enlever du tas final.*/
         TileDecks newTileDecks = tileDecks.withTopTileDrawn(tile.kind());
 
-        Action action;
+        Action action = Action.OCCUPY_TILE;
 
         MessageBoard newMessageBoard = messageBoard;
 
         switch (tile.specialPowerZone()){
-            case Zone.Meadow meadow when meadow.specialPower() == Zone.SpecialPower.SHAMAN ->
-                    action = Action.RETAKE_PAWN;
+            case Zone.Meadow meadow when meadow.specialPower() == Zone.SpecialPower.SHAMAN ->{
+                    if (board.occupantCount(currentPlayer(), Occupant.Kind.PAWN)>=1){
+                        action = Action.RETAKE_PAWN;
+                    }
+            }
             case Zone.Lake lake when lake.specialPower() == Zone.SpecialPower.LOGBOAT -> {
                 newMessageBoard = messageBoard.withScoredLogboat(currentPlayer(), newBoard.riverSystemArea((Zone.Water) newBoard.lastPlacedTile().specialPowerZone()));
-                action = Action.OCCUPY_TILE;
             }
             case Zone.Meadow meadow when meadow.specialPower() == Zone.SpecialPower.HUNTING_TRAP -> {
                 Area<Zone.Meadow> meadowArea = newBoard.adjacentMeadow(newBoard.lastPlacedTile().pos(), (Zone.Meadow) newBoard.lastPlacedTile().specialPowerZone());
@@ -111,11 +112,9 @@ public record GameState(List<PlayerColor> players, TileDecks tileDecks, Tile til
 
                 //on annule les animaux du pré adjacent une fois les points décomptés
                 newBoard.withMoreCancelledAnimals(animals);
-                action = Action.OCCUPY_TILE;
-
             }
             // Est ce plus beau de mettre ici OCCUPY_TILE ou d'instancier la variable directement et seulement la modifier avec le Shaman
-            case null, default -> action = Action.OCCUPY_TILE;
+            case null, default -> { }
 
         }
 
@@ -130,7 +129,7 @@ public record GameState(List<PlayerColor> players, TileDecks tileDecks, Tile til
         Preconditions.checkArgument(nextAction==Action.RETAKE_PAWN || occupant==null || occupant.kind()==Occupant.Kind.PAWN);
 
         Board newBoard = board;
-        if (occupant != null && board.occupantCount(currentPlayer(), Occupant.Kind.PAWN)>=1) {
+        if (occupant != null) {
             newBoard = board.withoutOccupant(occupant);
         }
         if (lastTilePotentialOccupants().isEmpty() || !hasTheNecessaryOccupantInHand()){
@@ -165,21 +164,29 @@ public record GameState(List<PlayerColor> players, TileDecks tileDecks, Tile til
     }
 
     private List<PlayerColor> changePlayer(){
-        List<PlayerColor> newPlayers = new ArrayList<>(players);
-        newPlayers.add(newPlayers.remove(0));
-        return newPlayers;
+        Collections.rotate(players,1);
+        return players;
     }
+
 
     private GameState withTurnFinishedIfOccupationImpossible(){
         //faire les test
         //TODO voir si pour le point 3, il faut créer une méthode qui passe à l'action suivante ou juste saute le if de withPlacedTile
-        if (lastTilePotentialOccupants().isEmpty()){
+        if (lastTilePotentialOccupants().isEmpty() || !hasTheNecessaryOccupantInHand()){
             return withTurnFinished();
         } else {
-            return this;
+                return this;
         }
 
-
+    }
+    //TODO a faire
+    private GameState withTurnFinished(){
+        // A implémenter ici : lorsque les aires sont fermées, les player recoivent leurs occupants à nouveau.
+        // Si pré ou river system : redonnent pas pions, sinon utiliser withoutGatherersOrFishersIn pour rivieres et forets;
+        //Il faut effectivement retirer les occupants des aires fermées à chaque tour !
+        //Ici il faut passer la main : utiliser changePlayers() et reprendre une tuile du tas/la supprimer.
+        // Toujours renvoyer les tas de tuiles modifiés
+        return null;
     }
 
     private boolean hasTheNecessaryOccupantInHand() {
@@ -194,13 +201,6 @@ public record GameState(List<PlayerColor> players, TileDecks tileDecks, Tile til
         return false;
     }
 
-    //TODO a faire
-        private GameState withTurnFinished(){
-        // A implémenter ici : lorsque les aires sont fermées, les player recoivent leurs occupants à nouveau.
-            // Si pré ou river system : redonnent pas pions, sinon utiliser withoutGatherersOrFishersIn pour rivieres et forets;
-           //Il faut effectivement retirer les occupants des aires fermées à chaque tour !
-            return null;
-    }
     //TODO a faire
     private int withFinalPointsCounted(){
         return 0;
