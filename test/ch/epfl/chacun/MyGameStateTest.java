@@ -1,7 +1,7 @@
 package ch.epfl.chacun;
 
 
-import ch.epfl.chacun.tile.Tiles;
+import ch.epfl.chacun.*;
 import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -12,7 +12,7 @@ import java.util.Set;
 
 public class MyGameStateTest {
 
-    public static final List<Tile> TILES = Tiles.TILES;
+    public static final List<Tile> TILES = ch.epfl.chacun.tile.Tiles.TILES;
     public static final TextMade TEXT_MADE = new TextMade();
 
     //Normal
@@ -429,7 +429,7 @@ public class MyGameStateTest {
     }
 
     @Test
-    void withPlacedTileWorksWithShaman(){
+    void withPlacedTileWorksWithShamanWithPawnToRemove(){
 
         var gameState = initialGameState8;
         var gameState1 = gameState.withStartingTilePlaced();
@@ -474,7 +474,10 @@ public class MyGameStateTest {
                 Rotation.RIGHT,
                 new Pos(0,1)));
 
-        var gameState9 = gameState8.withNewOccupant(null);
+        //TODO voir les autres, jai ajoute le occupant sinon cest faux
+        var gameState9 = gameState8.withNewOccupant(new Occupant(
+                Occupant.Kind.PAWN,
+                gameState8.board().lastPlacedTile().tile().s().zones().get(0).id()));
 
 
         //88
@@ -488,6 +491,69 @@ public class MyGameStateTest {
         //Expected
 
         assertEquals(GameState.Action.RETAKE_PAWN, gameState10.nextAction());
+    }
+
+    @Test
+    void withPlacedTileWorksWithShamanWithNoPawnToRemove(){
+
+        var gameState = initialGameState8;
+        var gameState1 = gameState.withStartingTilePlaced();
+
+        //49
+        var gameState2 = gameState1.withPlacedTile(new PlacedTile(
+                gameState1.tileToPlace(),
+                gameState1.currentPlayer(),
+                Rotation.NONE,
+                new Pos(-1, 0)));
+
+        var gameState3 = gameState2.withNewOccupant(new Occupant(
+                Occupant.Kind.PAWN,
+                gameState2.board().lastPlacedTile().tile().n().zones().get(0).id()));
+
+        //27
+        var gameState4 = gameState3.withPlacedTile(new PlacedTile(
+                gameState3.tileToPlace(),
+                gameState3.currentPlayer(),
+                Rotation.NONE,
+                new Pos(-2,0)));
+
+        var gameState5 = gameState4.withNewOccupant(new Occupant(
+                Occupant.Kind.PAWN,
+                gameState4.board().lastPlacedTile().tile().e().zones().get(2).id()));
+
+        //1
+        var gameState6 = gameState5.withPlacedTile(new PlacedTile(
+                gameState5.tileToPlace(),
+                gameState5.currentPlayer(),
+                Rotation.RIGHT,
+                new Pos(1,0)));
+
+        var gameState7 = gameState6.withNewOccupant(new Occupant(
+                Occupant.Kind.PAWN,
+                gameState6.board().lastPlacedTile().tile().n().zones().get(0).id()));
+
+        //0
+        var gameState8 = gameState7.withPlacedTile(new PlacedTile(
+                gameState7.tileToPlace(),
+                gameState7.currentPlayer(),
+                Rotation.RIGHT,
+                new Pos(0,1)));
+
+
+        var gameState9 = gameState8.withNewOccupant(null);
+
+
+        //88
+        var gameState10 = gameState9.withPlacedTile(new PlacedTile(
+                gameState9.tileToPlace(),
+                gameState9.currentPlayer(),
+                Rotation.NONE,
+                new Pos(-2,1)));
+
+
+        //Expected
+
+        assertEquals(GameState.Action.OCCUPY_TILE, gameState10.nextAction());
 
     }
 
@@ -669,7 +735,9 @@ public class MyGameStateTest {
                 Rotation.RIGHT,
                 new Pos(0,1)));
 
-        var gameState9 = gameState8.withNewOccupant(null);
+        var gameState9 = gameState8.withNewOccupant(new Occupant(
+                Occupant.Kind.PAWN,
+                gameState8.board().lastPlacedTile().tile().s().zones().get(0).id()));
 
 
         //88

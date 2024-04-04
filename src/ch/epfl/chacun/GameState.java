@@ -50,6 +50,7 @@ public record GameState(List<PlayerColor> players, TileDecks tileDecks, Tile til
 
         TileDecks newTileDecks = tileDecks.withTopTileDrawn(Tile.Kind.START);
         Tile tileTaken = newTileDecks.topTile(Tile.Kind.NORMAL);
+        newTileDecks = newTileDecks.withTopTileDrawn(Tile.Kind.NORMAL);
 
         return new GameState(players,newTileDecks,tileTaken,newBoard,Action.PLACE_TILE,messageBoard);
 
@@ -71,7 +72,7 @@ public record GameState(List<PlayerColor> players, TileDecks tileDecks, Tile til
                     }
             }
             case Zone.Lake lake when lake.specialPower() == Zone.SpecialPower.LOGBOAT -> {
-                newMessageBoard = messageBoard.withScoredLogboat(currentPlayer(), newBoard.riverSystemArea((Zone.Water) newBoard.lastPlacedTile().specialPowerZone()));
+                newMessageBoard = newMessageBoard.withScoredLogboat(currentPlayer(), newBoard.riverSystemArea((Zone.Water) newBoard.lastPlacedTile().specialPowerZone()));
             }
             case Zone.Meadow meadow when meadow.specialPower() == Zone.SpecialPower.HUNTING_TRAP -> {
                 Area<Zone.Meadow> adjacentMeadow = newBoard.adjacentMeadow(newBoard.lastPlacedTile().pos(), (Zone.Meadow) newBoard.lastPlacedTile().specialPowerZone());
@@ -79,15 +80,15 @@ public record GameState(List<PlayerColor> players, TileDecks tileDecks, Tile til
                 Set<Animal> animals = Area.animals(adjacentMeadow, newBoard.cancelledAnimals());
                 Set<Animal> animalToCancel = cancelAnimals(animals);
 
-                //TODO voir pour utiliser des stream? cf #1057 sur ED
+                //TODO voir pour utiliser des stream? cf #1057 sur ED : au final deja fait dans la methode pv je crois
                 //animals.stream().skip(1)
 
                 //animalsToCancel sera ici passé en paramètres
-                newMessageBoard = messageBoard.withScoredHuntingTrap(currentPlayer(),adjacentMeadow);
+                newMessageBoard = newMessageBoard.withScoredHuntingTrap(currentPlayer(),adjacentMeadow);
 
                 //on annule les animaux du pré adjacent une fois les points décomptés
                 // #1071 pas très logique comme reponse du prof
-                newBoard.withMoreCancelledAnimals(animals);
+                newBoard = newBoard.withMoreCancelledAnimals(animals);
             }
             // Est ce plus beau de mettre ici OCCUPY_TILE ou d'instancier la variable directement et seulement la modifier avec le Shaman
             case null, default -> { }
@@ -154,12 +155,13 @@ public record GameState(List<PlayerColor> players, TileDecks tileDecks, Tile til
         TileDecks newTileDecks = tileDecks;
         MessageBoard newMessageBoard = messageBoard;
 
+
         boolean secondTurn = false;
         for (Area<Zone.Forest> area : newBoard.forestsClosedByLastTile()) {
-            newMessageBoard.withScoredForest(area);
+            newMessageBoard=newMessageBoard.withScoredForest(area);
             for (Zone.Forest forest : area.zones()) {
                 if (forest.kind() == Zone.Forest.Kind.WITH_MENHIR) {
-                    newMessageBoard.withClosedForestWithMenhir(currentPlayer(), area);
+                    newMessageBoard = newMessageBoard.withClosedForestWithMenhir(currentPlayer(), area);
                     if (newBoard.lastPlacedTile().kind() == Tile.Kind.NORMAL) {
                         secondTurn = true;
                     }
@@ -167,27 +169,31 @@ public record GameState(List<PlayerColor> players, TileDecks tileDecks, Tile til
             }
         }
         for (Area<Zone.River> area : newBoard.riversClosedByLastTile()) {
-            newMessageBoard.withScoredRiver(area);
+            newMessageBoard = newMessageBoard.withScoredRiver(area);
         }
-        newBoard.withoutGatherersOrFishersIn(newBoard.forestsClosedByLastTile(), newBoard.riversClosedByLastTile());
+        newBoard = newBoard.withoutGatherersOrFishersIn(newBoard.forestsClosedByLastTile(), newBoard.riversClosedByLastTile());
 
         if (secondTurn) {
+            if (newTileDecks.menhirTiles().isEmpty()) {
+                return withFinalPointsCounted();
+            }
             newTileDecks = newTileDecks.withTopTileDrawnUntil(Tile.Kind.MENHIR, newBoard::couldPlaceTile);
             Tile tileToPlace = newTileDecks.topTile(Tile.Kind.MENHIR);
             if (tileToPlace != null) {
-                newTileDecks.withTopTileDrawn(tileToPlace.kind());
+                newTileDecks = newTileDecks.withTopTileDrawn(tileToPlace.kind());
                 return new GameState(players, newTileDecks, tileToPlace, newBoard, Action.PLACE_TILE, newMessageBoard);
             }
         }
-        newTileDecks = newTileDecks.withTopTileDrawnUntil(Tile.Kind.NORMAL, newBoard::couldPlaceTile);
-        Tile tileToPlace = newTileDecks.topTile(Tile.Kind.NORMAL);
-        if (tileToPlace != null) {
-            newTileDecks.withTopTileDrawn(tileToPlace.kind());
-            return new GameState(changePlayer(), newTileDecks, tileToPlace, newBoard, Action.PLACE_TILE, newMessageBoard);
-        } else {
-            return withFinalPointsCounted();
-            //return new GameState(players, newTileDecks, null, newBoard, Action.END_GAME, newMessageBoard);
+        if (!(newTileDecks.normalTiles().isEmpty())) {
+            newTileDecks = newTileDecks.withTopTileDrawnUntil(Tile.Kind.NORMAL, newBoard::couldPlaceTile);
+            Tile tileToPlace = newTileDecks.topTile(Tile.Kind.NORMAL);
+
+            if (tileToPlace != null) {
+                newTileDecks = newTileDecks.withTopTileDrawn(tileToPlace.kind());
+                return new GameState(changePlayer(), newTileDecks, tileToPlace, newBoard, Action.PLACE_TILE, newMessageBoard);
+            }
         }
+        return withFinalPointsCounted();
     }
 
     private boolean hasNotTheNecessaryOccupantInHand() {
@@ -210,7 +216,7 @@ public record GameState(List<PlayerColor> players, TileDecks tileDecks, Tile til
 
             Set<Animal> animals = Area.animals(area, newBoard.cancelledAnimals());
             if (area.zoneWithSpecialPower(Zone.SpecialPower.WILD_FIRE)==null){
-                newBoard.withMoreCancelledAnimals(cancelAnimals(animals));
+                newBoard = newBoard.withMoreCancelledAnimals(cancelAnimals(animals));
             }
             if (area.zoneWithSpecialPower(Zone.SpecialPower.PIT_TRAP)!=null){
                 int idOfTheTileWithSpecialPower = area.zoneWithSpecialPower(Zone.SpecialPower.PIT_TRAP).id();
@@ -228,17 +234,17 @@ public record GameState(List<PlayerColor> players, TileDecks tileDecks, Tile til
                         .filter(animal -> animal.kind() == Animal.Kind.DEER))
                         .distinct()
                         .limit(tigerCount);
-                newBoard.withMoreCancelledAnimals((Set<Animal>) canceledAnimals.collect(Collectors.toSet()));
+                newBoard = newBoard.withMoreCancelledAnimals((Set<Animal>) canceledAnimals.collect(Collectors.toSet()));
 
-                newMessageBoard.withScoredPitTrap(area,newBoard.cancelledAnimals());
+                newMessageBoard = newMessageBoard.withScoredPitTrap(area,newBoard.cancelledAnimals());
             }
-            newMessageBoard.withScoredMeadow(area,newBoard.cancelledAnimals());
+            newMessageBoard = newMessageBoard.withScoredMeadow(area,newBoard.cancelledAnimals());
         }
         for (Area<Zone.Water> area : board().riverSystemAreas()){
             if (area.zoneWithSpecialPower(Zone.SpecialPower.RAFT)!=null) {
-                newMessageBoard.withScoredRaft(area);
+                newMessageBoard = newMessageBoard.withScoredRaft(area);
             }
-            newMessageBoard.withScoredRiverSystem(area);
+            newMessageBoard = newMessageBoard.withScoredRiverSystem(area);
         }
         Set<PlayerColor> winners = new HashSet<>();
         int maxPoint = newMessageBoard.points().values().stream().max(Comparator.naturalOrder()).get();
@@ -249,7 +255,7 @@ public record GameState(List<PlayerColor> players, TileDecks tileDecks, Tile til
                 winners.add(player);
             }
         }
-        newMessageBoard.withWinners(winners,maxPoint);
+        newMessageBoard = newMessageBoard.withWinners(winners,maxPoint);
 
         return new GameState(players, newTileDecks, null, newBoard, Action.END_GAME, newMessageBoard);
     }

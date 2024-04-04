@@ -194,18 +194,18 @@ public class Board {
         // utiliser le builder de zone partitions
 
 
-        if(tileAt(tile.pos()) != null && !canAddTile(tile))
-            throw new IllegalArgumentException();
-
+        //if(tileAt(tile.pos()) != null && !canAddTile(tile)) throw new IllegalArgumentException();
+        Preconditions.checkArgument(this.equals(EMPTY)|| canAddTile(tile));
 
         int index = (REACH - tile.pos().y()) * 25 + (REACH - tile.pos().x());
         ZonePartitions.Builder builder = new ZonePartitions.Builder(boardZones);
         builder.addTile(tile.tile());
 
         for(Direction direction : Direction.ALL) {
-            if (tileAt(tile.pos().neighbor(direction)) != null)
-                //System.out.println(tile.side(direction));
+            if (tileAt(tile.pos().neighbor(direction)) != null) {
+                System.out.println(tile.side(direction));
                 builder.connectSides(tile.side(direction), tileAt(tile.pos().neighbor(direction)).side(direction.opposite()));
+            }
         }
 
         ZonePartitions newPartition = builder.build();
