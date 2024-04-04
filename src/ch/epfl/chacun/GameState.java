@@ -154,9 +154,7 @@ public record GameState(List<PlayerColor> players, TileDecks tileDecks, Tile til
         for (Area<Zone.Forest> area : newBoard.forestsClosedByLastTile()) {
             newMessageBoard.withScoredForest(area);
             for (Zone.Forest forest : area.zones()) {
-                if (forest.kind() == Zone.Forest.Kind.WITH_MENHIR
-                        && newTileDecks.deckSize(Tile.Kind.MENHIR) != 0
-                        && newBoard.couldPlaceTile(newTileDecks.topTile(Tile.Kind.MENHIR))) {
+                if (forest.kind() == Zone.Forest.Kind.WITH_MENHIR) {
                     newMessageBoard.withClosedForestWithMenhir(currentPlayer(), area);
                     if (newBoard.lastPlacedTile().kind() == Tile.Kind.NORMAL) {
                         secondTurn = true;
@@ -183,8 +181,8 @@ public record GameState(List<PlayerColor> players, TileDecks tileDecks, Tile til
             newTileDecks.withTopTileDrawn(tileToPlace.kind());
             return new GameState(changePlayer(), newTileDecks, tileToPlace, newBoard, Action.PLACE_TILE, newMessageBoard);
         } else {
-            withFinalPointsCounted();
-            return new GameState(players, newTileDecks, null, newBoard, Action.END_GAME, newMessageBoard);
+            return withFinalPointsCounted();
+            //return new GameState(players, newTileDecks, null, newBoard, Action.END_GAME, newMessageBoard);
         }
     }
 
@@ -199,9 +197,10 @@ public record GameState(List<PlayerColor> players, TileDecks tileDecks, Tile til
     }
 
     //a relire normalement bon
-    private int withFinalPointsCounted(){
+    private GameState withFinalPointsCounted(){
         Board newBoard = board;
         MessageBoard newMessageBoard = messageBoard;
+        TileDecks newTileDecks = new TileDecks(List.of(),List.of(),List.of());
 
         for (Area<Zone.Meadow> area : board.meadowAreas()) {
 
@@ -233,7 +232,7 @@ public record GameState(List<PlayerColor> players, TileDecks tileDecks, Tile til
         }
         Set<PlayerColor> winners = new HashSet<>();
         int maxPoint = newMessageBoard.points().values().stream().max(Comparator.naturalOrder()).get();
-        //alternative
+        // alternative
         // int maxPoint2 = Collections.max(newMessageBoard.points().values());
         for (PlayerColor player : newMessageBoard.points().keySet()){
             if (newMessageBoard.points().get(player)==maxPoint){
@@ -242,8 +241,7 @@ public record GameState(List<PlayerColor> players, TileDecks tileDecks, Tile til
         }
         newMessageBoard.withWinners(winners,maxPoint);
 
-
-        return 0;
+        return new GameState(players, newTileDecks, null, newBoard, Action.END_GAME, newMessageBoard);
     }
     private Set<Animal> cancelAnimals(Set<Animal> animals){
         Set<Animal> animalsToCancel = new HashSet<>();
