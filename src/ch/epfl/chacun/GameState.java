@@ -128,7 +128,7 @@ public record GameState(List<PlayerColor> players, TileDecks tileDecks, Tile til
 
     private List<PlayerColor> changePlayer(){
         List<PlayerColor> newPlayers = new ArrayList<>(List.copyOf(players));
-        Collections.rotate(newPlayers,1);
+        Collections.rotate(newPlayers, -1);
         return newPlayers;
     }
 
