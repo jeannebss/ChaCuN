@@ -259,11 +259,12 @@ public record GameState(List<PlayerColor> players, TileDecks tileDecks, Tile til
         System.out.println(newMessageBoard.points());
         int maxPoint2 = Collections.max(newMessageBoard.points().values());
         for (PlayerColor player : newMessageBoard.points().keySet()){
-            if (newMessageBoard.points().get(player)==maxPoint){
+            if (newMessageBoard.points().get(player)==maxPoint2){
                 winners.add(player);
             }
         }
-        newMessageBoard = newMessageBoard.withWinners(winners,maxPoint);
+        //newMessageBoard = newMessageBoard.withWinners(winners,maxPoint2);
+        newMessageBoard = newMessageBoard.withWinners(winners,maxPoint2);
 
         return new GameState(players, newTileDecks, null, newBoard, Action.END_GAME, newMessageBoard);
     }
