@@ -17,7 +17,10 @@ public record GameState(List<PlayerColor> players, TileDecks tileDecks, Tile til
     public GameState {
         Preconditions.checkArgument(players.size() >=2);
         Preconditions.checkArgument(tileToPlace==null || nextAction==Action.PLACE_TILE);
-        Preconditions.checkArgument(tileDecks!=null && board!=null && nextAction!=null && messageBoard!=null);
+        Objects.requireNonNull(tileDecks);
+        Objects.requireNonNull(board);
+        Objects.requireNonNull(nextAction);
+        Objects.requireNonNull(messageBoard);
         players = List.copyOf(players);
     }
 
@@ -124,8 +127,9 @@ public record GameState(List<PlayerColor> players, TileDecks tileDecks, Tile til
     }
 
     private List<PlayerColor> changePlayer(){
-        Collections.rotate(players,1);
-        return players;
+        List<PlayerColor> newPlayers = new ArrayList<>(List.copyOf(players));
+        Collections.rotate(newPlayers,1);
+        return newPlayers;
     }
 
 
@@ -210,14 +214,20 @@ public record GameState(List<PlayerColor> players, TileDecks tileDecks, Tile til
             }
             if (area.zoneWithSpecialPower(Zone.SpecialPower.PIT_TRAP)!=null){
                 int idOfTheTileWithSpecialPower = area.zoneWithSpecialPower(Zone.SpecialPower.PIT_TRAP).id();
-                Area<Zone.Meadow> adjacentMeadow = newBoard.adjacentMeadow(board.tileWithId(idOfTheTileWithSpecialPower).pos(), (Zone.Meadow) area.zoneWithSpecialPower(Zone.SpecialPower.PIT_TRAP));
+                Area<Zone.Meadow> adjacentMeadow = newBoard.adjacentMeadow
+                        (board.tileWithId(idOfTheTileWithSpecialPower).pos(),
+                                (Zone.Meadow) area.zoneWithSpecialPower(Zone.SpecialPower.PIT_TRAP));
 
                 Set<Animal> loin = animals;
                 loin.removeAll(Area.animals(adjacentMeadow, newBoard.cancelledAnimals()));
-                long tigerCount = animals.stream().filter(animal -> animal.kind() == Animal.Kind.TIGER).count();
+                long tigerCount = animals.stream().
+                        filter(animal -> animal.kind() == Animal.Kind.TIGER).count();
 
                 //voir ed #1214 pour les stream
-                Stream canceledAnimals = Stream.concat(loin.stream(), animals.stream().filter(animal -> animal.kind() == Animal.Kind.DEER)).distinct().limit(tigerCount);
+                Stream canceledAnimals = Stream.concat(loin.stream(), animals.stream()
+                        .filter(animal -> animal.kind() == Animal.Kind.DEER))
+                        .distinct()
+                        .limit(tigerCount);
                 newBoard.withMoreCancelledAnimals((Set<Animal>) canceledAnimals.collect(Collectors.toSet()));
 
                 newMessageBoard.withScoredPitTrap(area,newBoard.cancelledAnimals());
