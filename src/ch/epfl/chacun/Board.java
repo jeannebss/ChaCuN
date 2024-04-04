@@ -195,7 +195,8 @@ public class Board {
 
 
         //if(tileAt(tile.pos()) != null && !canAddTile(tile)) throw new IllegalArgumentException();
-        Preconditions.checkArgument(this.equals(EMPTY)|| canAddTile(tile));
+        //plus beau que this.equals(EMPTY)
+        Preconditions.checkArgument(tilesIndex.length==0 || canAddTile(tile));
 
         int index = (REACH - tile.pos().y()) * 25 + (REACH - tile.pos().x());
         ZonePartitions.Builder builder = new ZonePartitions.Builder(boardZones);

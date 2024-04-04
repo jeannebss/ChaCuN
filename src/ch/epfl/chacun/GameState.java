@@ -72,6 +72,7 @@ public record GameState(List<PlayerColor> players, TileDecks tileDecks, Tile til
                     }
             }
             case Zone.Lake lake when lake.specialPower() == Zone.SpecialPower.LOGBOAT -> {
+                //newMessageBoard = messageBoard.withScoredLogboat(currentPlayer(), newBoard.riverSystemArea((Zone.Water) newBoard.lastPlacedTile().specialPowerZone()));
                 newMessageBoard = newMessageBoard.withScoredLogboat(currentPlayer(), newBoard.riverSystemArea((Zone.Water) newBoard.lastPlacedTile().specialPowerZone()));
             }
             case Zone.Meadow meadow when meadow.specialPower() == Zone.SpecialPower.HUNTING_TRAP -> {
@@ -84,6 +85,8 @@ public record GameState(List<PlayerColor> players, TileDecks tileDecks, Tile til
                 //animals.stream().skip(1)
 
                 //animalsToCancel sera ici passé en paramètres
+                //messageBoard.withScoredHuntingTrap(currentPlayer(),adjacentMeadow);
+
                 newMessageBoard = newMessageBoard.withScoredHuntingTrap(currentPlayer(),adjacentMeadow);
 
                 //on annule les animaux du pré adjacent une fois les points décomptés
@@ -100,6 +103,7 @@ public record GameState(List<PlayerColor> players, TileDecks tileDecks, Tile til
             return withTurnFinishedIfOccupationImpossible();
         }
         return new GameState(players, tileDecks,null,newBoard,action,newMessageBoard);*/
+        System.out.println(newMessageBoard);
         GameState gameState = new GameState(players, tileDecks,null,newBoard,action,newMessageBoard);
         return gameState.withTurnFinishedIfOccupationImpossible();
     }
@@ -112,6 +116,8 @@ public record GameState(List<PlayerColor> players, TileDecks tileDecks, Tile til
             newBoard = board.withoutOccupant(occupant);
         }
 
+        System.out.println(messageBoard);
+
         GameState gameState = new GameState(players, tileDecks, null, newBoard, Action.OCCUPY_TILE, messageBoard);
         return gameState.withTurnFinishedIfOccupationImpossible();
     }
@@ -123,6 +129,8 @@ public record GameState(List<PlayerColor> players, TileDecks tileDecks, Tile til
         if (occupant!=null) {
             newBoard = board.withOccupant(occupant);
         }
+        System.out.println(messageBoard);
+
         GameState gameState = new GameState(players, tileDecks, tileToPlace, newBoard, Action.PLACE_TILE, messageBoard);
         return gameState.withTurnFinished();
     }
@@ -173,16 +181,13 @@ public record GameState(List<PlayerColor> players, TileDecks tileDecks, Tile til
         }
         newBoard = newBoard.withoutGatherersOrFishersIn(newBoard.forestsClosedByLastTile(), newBoard.riversClosedByLastTile());
 
-        if (secondTurn) {
-            if (newTileDecks.menhirTiles().isEmpty()) {
-                return withFinalPointsCounted();
-            }
-            newTileDecks = newTileDecks.withTopTileDrawnUntil(Tile.Kind.MENHIR, newBoard::couldPlaceTile);
-            Tile tileToPlace = newTileDecks.topTile(Tile.Kind.MENHIR);
-            if (tileToPlace != null) {
-                newTileDecks = newTileDecks.withTopTileDrawn(tileToPlace.kind());
-                return new GameState(players, newTileDecks, tileToPlace, newBoard, Action.PLACE_TILE, newMessageBoard);
-            }
+        if (secondTurn && !(newTileDecks.menhirTiles().isEmpty())) {
+                newTileDecks = newTileDecks.withTopTileDrawnUntil(Tile.Kind.MENHIR, newBoard::couldPlaceTile);
+                Tile tileToPlace = newTileDecks.topTile(Tile.Kind.MENHIR);
+                if (tileToPlace != null) {
+                    newTileDecks = newTileDecks.withTopTileDrawn(tileToPlace.kind());
+                    return new GameState(players, newTileDecks, tileToPlace, newBoard, Action.PLACE_TILE, newMessageBoard);
+                }
         }
         if (!(newTileDecks.normalTiles().isEmpty())) {
             newTileDecks = newTileDecks.withTopTileDrawnUntil(Tile.Kind.NORMAL, newBoard::couldPlaceTile);
@@ -210,6 +215,7 @@ public record GameState(List<PlayerColor> players, TileDecks tileDecks, Tile til
     private GameState withFinalPointsCounted(){
         Board newBoard = board;
         MessageBoard newMessageBoard = messageBoard;
+        System.out.println(messageBoard);
         TileDecks newTileDecks = new TileDecks(List.of(),List.of(),List.of());
 
         for (Area<Zone.Meadow> area : board.meadowAreas()) {
@@ -246,10 +252,12 @@ public record GameState(List<PlayerColor> players, TileDecks tileDecks, Tile til
             }
             newMessageBoard = newMessageBoard.withScoredRiverSystem(area);
         }
+        System.out.println(newMessageBoard);
         Set<PlayerColor> winners = new HashSet<>();
-        int maxPoint = newMessageBoard.points().values().stream().max(Comparator.naturalOrder()).get();
+        //int maxPoint = newMessageBoard.points().values().stream().max(Comparator.naturalOrder()).get();
         // alternative
-        // int maxPoint2 = Collections.max(newMessageBoard.points().values());
+        System.out.println(newMessageBoard.points());
+        int maxPoint2 = Collections.max(newMessageBoard.points().values());
         for (PlayerColor player : newMessageBoard.points().keySet()){
             if (newMessageBoard.points().get(player)==maxPoint){
                 winners.add(player);
