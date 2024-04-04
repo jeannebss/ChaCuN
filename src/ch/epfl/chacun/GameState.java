@@ -165,6 +165,7 @@ public record GameState(List<PlayerColor> players, TileDecks tileDecks, Tile til
 
 
         boolean secondTurn = false;
+        boolean riverIsClosed = false;
         for (Area<Zone.Forest> area : newBoard.forestsClosedByLastTile()) {
             newMessageBoard=newMessageBoard.withScoredForest(area);
             for (Zone.Forest forest : area.zones()) {
@@ -178,8 +179,14 @@ public record GameState(List<PlayerColor> players, TileDecks tileDecks, Tile til
         }
         for (Area<Zone.River> area : newBoard.riversClosedByLastTile()) {
             newMessageBoard = newMessageBoard.withScoredRiver(area);
+            riverIsClosed = true;
         }
         newBoard = newBoard.withoutGatherersOrFishersIn(newBoard.forestsClosedByLastTile(), newBoard.riversClosedByLastTile());
+//TODO c bizarre et je pense qu'il y a moyen de faire plus propre.
+        if(riverIsClosed && newTileDecks.normalTiles().isEmpty()) {
+            GameState closedRiverGameState = new GameState(players, newTileDecks, null, newBoard, Action.OCCUPY_TILE, newMessageBoard);
+            return closedRiverGameState.withFinalPointsCounted();
+        }
 
         if (secondTurn && !(newTileDecks.menhirTiles().isEmpty())) {
                 newTileDecks = newTileDecks.withTopTileDrawnUntil(Tile.Kind.MENHIR, newBoard::couldPlaceTile);
