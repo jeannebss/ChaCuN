@@ -61,6 +61,7 @@ public record GameState(List<PlayerColor> players, TileDecks tileDecks, Tile til
 
         Board newBoard = board.withNewTile(tile);
 
+
         Action action = Action.OCCUPY_TILE;
 
         MessageBoard newMessageBoard = messageBoard;
