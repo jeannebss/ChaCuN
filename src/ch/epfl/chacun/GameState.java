@@ -184,7 +184,7 @@ public record GameState(List<PlayerColor> players, TileDecks tileDecks, Tile til
         }
         newBoard = newBoard.withoutGatherersOrFishersIn(newBoard.forestsClosedByLastTile(), newBoard.riversClosedByLastTile());
 //TODO c bizarre et je pense qu'il y a moyen de faire plus propre.
-        if(riverIsClosed && newTileDecks.normalTiles().isEmpty()) {
+        /*if(riverIsClosed && newTileDecks.normalTiles().isEmpty()) {
             GameState closedRiverGameState = new GameState(players, newTileDecks, null, newBoard, Action.OCCUPY_TILE, newMessageBoard);
             return closedRiverGameState.withFinalPointsCounted();
         }

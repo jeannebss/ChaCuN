@@ -656,6 +656,7 @@ public class MyGameStateTest {
                 gameState3.currentPlayer(),
                 Rotation.NONE,
                 new Pos(-1,-1)));
+        System.out.println(gameState4.lastTilePotentialOccupants());
 
         assertEquals(GameState.Action.PLACE_TILE, gameState4.nextAction());
 
