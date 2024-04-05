@@ -232,6 +232,7 @@ public record GameState(List<PlayerColor> players, TileDecks tileDecks, Tile til
             if (area.zoneWithSpecialPower(Zone.SpecialPower.WILD_FIRE)==null){
                 newBoard = newBoard.withMoreCancelledAnimals(cancelAnimals(animals));
             }
+            newMessageBoard = newMessageBoard.withScoredMeadow(area,newBoard.cancelledAnimals());
             if (area.zoneWithSpecialPower(Zone.SpecialPower.PIT_TRAP)!=null){
                 int idOfTheTileWithSpecialPower = area.zoneWithSpecialPower(Zone.SpecialPower.PIT_TRAP).tileId();
                 Area<Zone.Meadow> adjacentMeadow = newBoard.adjacentMeadow
@@ -252,7 +253,7 @@ public record GameState(List<PlayerColor> players, TileDecks tileDecks, Tile til
 
                 newMessageBoard = newMessageBoard.withScoredPitTrap(adjacentMeadow,newBoard.cancelledAnimals());
             }
-            newMessageBoard = newMessageBoard.withScoredMeadow(area,newBoard.cancelledAnimals());
+            //newMessageBoard = newMessageBoard.withScoredMeadow(area,newBoard.cancelledAnimals());
         }
         for (Area<Zone.Water> area : board().riverSystemAreas()){
             if (area.zoneWithSpecialPower(Zone.SpecialPower.RAFT)!=null) {
