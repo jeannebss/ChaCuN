@@ -1,5 +1,4 @@
-package ch.epfl.chacun.test6;
-
+package ch.epfl.chacun;
 
 import ch.epfl.chacun.*;
 import org.junit.jupiter.api.Test;
@@ -955,6 +954,7 @@ public class MyGameStateTest {
         //cannot be occupied
 
         assertEquals(GameState.Action.END_GAME, gameState18.nextAction());
+        
         assertThrows(IllegalArgumentException.class, () -> gameState18.withNewOccupant(null));
 
 

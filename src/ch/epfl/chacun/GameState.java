@@ -16,7 +16,7 @@ public record GameState(List<PlayerColor> players, TileDecks tileDecks, Tile til
 
     public GameState {
         Preconditions.checkArgument(players.size() >=2);
-        Preconditions.checkArgument(tileToPlace==null || nextAction==Action.PLACE_TILE);
+        Preconditions.checkArgument(tileToPlace==null ^ nextAction==Action.PLACE_TILE);
         Objects.requireNonNull(tileDecks);
         Objects.requireNonNull(board);
         Objects.requireNonNull(nextAction);
@@ -40,7 +40,19 @@ public record GameState(List<PlayerColor> players, TileDecks tileDecks, Tile til
 
     public Set<Occupant> lastTilePotentialOccupants(){
         Preconditions.checkArgument(board != Board.EMPTY);
-        return board.lastPlacedTile().potentialOccupants();
+        Set<Occupant> potentialOccupants = new HashSet<>();
+        for (Occupant occupant : board.lastPlacedTile().potentialOccupants()) {
+            //System.out.println(board.lastPlacedTile().zoneWithId(occupant.zoneId()));
+            switch (board.lastPlacedTile().zoneWithId(occupant.zoneId())) {
+                case Zone.Meadow meadow when !board.meadowArea(meadow).isOccupied() -> potentialOccupants.add(occupant);
+                case Zone.Forest forest when !board.forestArea(forest).isOccupied() -> potentialOccupants.add(occupant);
+                case Zone.River river when !board.riverArea(river).isOccupied() && occupant.kind()==Occupant.Kind.PAWN -> potentialOccupants.add(occupant);
+                case Zone.Water water when !board.riverSystemArea(water).isOccupied() && occupant.kind()==Occupant.Kind.HUT -> potentialOccupants.add(occupant);
+
+                default -> {}
+            }
+        }
+        return potentialOccupants;
     }
 
     public GameState withStartingTilePlaced(){
@@ -57,7 +69,7 @@ public record GameState(List<PlayerColor> players, TileDecks tileDecks, Tile til
     }
 
     public GameState withPlacedTile(PlacedTile tile){
-        Preconditions.checkArgument(nextAction==Action.PLACE_TILE || tile.occupant()!=null);
+        Preconditions.checkArgument(nextAction==Action.PLACE_TILE && tile.occupant()==null);
 
         Board newBoard = board.withNewTile(tile);
 
@@ -132,7 +144,7 @@ public record GameState(List<PlayerColor> players, TileDecks tileDecks, Tile til
         }
         System.out.println(messageBoard);
 
-        GameState gameState = new GameState(players, tileDecks, tileToPlace, newBoard, Action.PLACE_TILE, messageBoard);
+        GameState gameState = new GameState(players, tileDecks, null, newBoard, Action.OCCUPY_TILE, messageBoard);
         return gameState.withTurnFinished();
     }
 
@@ -146,6 +158,7 @@ public record GameState(List<PlayerColor> players, TileDecks tileDecks, Tile til
     private GameState withTurnFinishedIfOccupationImpossible(){
         //faire les test
         //voir si pour le point 3, il faut créer une méthode qui passe à l'action suivante ou juste saute le if de withPlacedTile
+
         if (lastTilePotentialOccupants().isEmpty() || hasNotTheNecessaryOccupantInHand()){
             return withTurnFinished();
         } else {
@@ -183,7 +196,7 @@ public record GameState(List<PlayerColor> players, TileDecks tileDecks, Tile til
             riverIsClosed = true;
         }
         newBoard = newBoard.withoutGatherersOrFishersIn(newBoard.forestsClosedByLastTile(), newBoard.riversClosedByLastTile());
-//TODO c bizarre et je pense qu'il y a moyen de faire plus propre.
+    //TODO c bizarre et je pense qu'il y a moyen de faire plus propre.
         /*if(riverIsClosed && newTileDecks.normalTiles().isEmpty()) {
             GameState closedRiverGameState = new GameState(players, newTileDecks, null, newBoard, Action.OCCUPY_TILE, newMessageBoard);
             return closedRiverGameState.withFinalPointsCounted();
@@ -206,7 +219,8 @@ public record GameState(List<PlayerColor> players, TileDecks tileDecks, Tile til
                 return new GameState(changePlayer(), newTileDecks, tileToPlace, newBoard, Action.PLACE_TILE, newMessageBoard);
             }
         }
-        return withFinalPointsCounted();
+        GameState gameState = new GameState(players, newTileDecks, null, newBoard, Action.END_GAME, newMessageBoard);
+        return gameState.withFinalPointsCounted();
     }
 
     private boolean hasNotTheNecessaryOccupantInHand() {
@@ -223,7 +237,7 @@ public record GameState(List<PlayerColor> players, TileDecks tileDecks, Tile til
     private GameState withFinalPointsCounted(){
         Board newBoard = board;
         MessageBoard newMessageBoard = messageBoard;
-        System.out.println(messageBoard);
+        //System.out.println(messageBoard);
         TileDecks newTileDecks = new TileDecks(List.of(),List.of(),List.of());
 
         for (Area<Zone.Meadow> area : board.meadowAreas()) {
