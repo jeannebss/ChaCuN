@@ -233,7 +233,7 @@ public record GameState(List<PlayerColor> players, TileDecks tileDecks, Tile til
                 newBoard = newBoard.withMoreCancelledAnimals(cancelAnimals(animals));
             }
             if (area.zoneWithSpecialPower(Zone.SpecialPower.PIT_TRAP)!=null){
-                int idOfTheTileWithSpecialPower = area.zoneWithSpecialPower(Zone.SpecialPower.PIT_TRAP).id();
+                int idOfTheTileWithSpecialPower = area.zoneWithSpecialPower(Zone.SpecialPower.PIT_TRAP).tileId();
                 Area<Zone.Meadow> adjacentMeadow = newBoard.adjacentMeadow
                         (board.tileWithId(idOfTheTileWithSpecialPower).pos(),
                                 (Zone.Meadow) area.zoneWithSpecialPower(Zone.SpecialPower.PIT_TRAP));
@@ -250,7 +250,7 @@ public record GameState(List<PlayerColor> players, TileDecks tileDecks, Tile til
                         .limit(tigerCount);
                 newBoard = newBoard.withMoreCancelledAnimals((Set<Animal>) canceledAnimals.collect(Collectors.toSet()));
 
-                newMessageBoard = newMessageBoard.withScoredPitTrap(area,newBoard.cancelledAnimals());
+                newMessageBoard = newMessageBoard.withScoredPitTrap(adjacentMeadow,newBoard.cancelledAnimals());
             }
             newMessageBoard = newMessageBoard.withScoredMeadow(area,newBoard.cancelledAnimals());
         }
