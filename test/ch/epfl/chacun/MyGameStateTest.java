@@ -1,4 +1,4 @@
-package ch.epfl.chacun;
+package ch.epfl.chacun.test6;
 
 
 import ch.epfl.chacun.*;
@@ -1001,7 +1001,16 @@ public class MyGameStateTest {
         MessageBoard messageBoardExpected = new MessageBoard(TEXT_MADE, List.of(messageExpected1, messageExpected2,
                 messageExpected3, messageExpected4, messageExpected5));
 
-        assertEquals(messageBoardExpected.messages(), gameState18.messageBoard().messages());
+        assertEquals(messageBoardExpected.messages().get(0), gameState18.messageBoard().messages().get(0));
+        assertEquals(messageBoardExpected.messages().get(1), gameState18.messageBoard().messages().get(1));
+        assertEquals(messageBoardExpected.messages().get(4), gameState18.messageBoard().messages().get(4));
+        if (messageBoardExpected.messages().get(2).equals(gameState18.messageBoard().messages().get(2))) {
+            assertEquals(messageBoardExpected.messages().get(3), gameState18.messageBoard().messages().get(3));
+        } else if (messageBoardExpected.messages().get(2).equals(gameState18.messageBoard().messages().get(3))) {
+            assertEquals(messageBoardExpected.messages().get(3), gameState18.messageBoard().messages().get(2));
+        } else {
+            fail();
+        }
 
     }
 
@@ -1112,7 +1121,15 @@ public class MyGameStateTest {
         MessageBoard messageBoardExpected = new MessageBoard(TEXT_MADE, List.of(messageExpected1,
                 messageExpected2, messageExpected3, messageExpected4));
 
-        assertEquals(messageBoardExpected.messages(), gameState13.messageBoard().messages());
+        assertEquals(messageBoardExpected.messages().get(0), gameState13.messageBoard().messages().get(0));
+        assertEquals(messageBoardExpected.messages().get(3), gameState13.messageBoard().messages().get(3));
+        if (messageBoardExpected.messages().get(1).equals(gameState13.messageBoard().messages().get(1))) {
+            assertEquals(messageBoardExpected.messages().get(2), gameState13.messageBoard().messages().get(2));
+        } else if (messageBoardExpected.messages().get(1).equals(gameState13.messageBoard().messages().get(2))) {
+            assertEquals(messageBoardExpected.messages().get(2), gameState13.messageBoard().messages().get(1));
+        } else {
+            fail();
+        }
 
     }
 

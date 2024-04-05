@@ -187,7 +187,7 @@ public record GameState(List<PlayerColor> players, TileDecks tileDecks, Tile til
         /*if(riverIsClosed && newTileDecks.normalTiles().isEmpty()) {
             GameState closedRiverGameState = new GameState(players, newTileDecks, null, newBoard, Action.OCCUPY_TILE, newMessageBoard);
             return closedRiverGameState.withFinalPointsCounted();
-        }
+        }*/
 
         if (secondTurn && !(newTileDecks.menhirTiles().isEmpty())) {
                 newTileDecks = newTileDecks.withTopTileDrawnUntil(Tile.Kind.MENHIR, newBoard::couldPlaceTile);
