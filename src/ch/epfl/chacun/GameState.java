@@ -116,7 +116,7 @@ public record GameState(List<PlayerColor> players, TileDecks tileDecks, Tile til
             return withTurnFinishedIfOccupationImpossible();
         }
         return new GameState(players, tileDecks,null,newBoard,action,newMessageBoard);*/
-        System.out.println(newMessageBoard);
+        //System.out.println(newMessageBoard);
         GameState gameState = new GameState(players, tileDecks,null,newBoard,action,newMessageBoard);
         return gameState.withTurnFinishedIfOccupationImpossible();
     }
@@ -129,8 +129,6 @@ public record GameState(List<PlayerColor> players, TileDecks tileDecks, Tile til
             newBoard = board.withoutOccupant(occupant);
         }
 
-        System.out.println(messageBoard);
-
         GameState gameState = new GameState(players, tileDecks, null, newBoard, Action.OCCUPY_TILE, messageBoard);
         return gameState.withTurnFinishedIfOccupationImpossible();
     }
@@ -142,8 +140,6 @@ public record GameState(List<PlayerColor> players, TileDecks tileDecks, Tile til
         if (occupant!=null) {
             newBoard = board.withOccupant(occupant);
         }
-        System.out.println(messageBoard);
-
         GameState gameState = new GameState(players, tileDecks, null, newBoard, Action.OCCUPY_TILE, messageBoard);
         return gameState.withTurnFinished();
     }
@@ -179,7 +175,6 @@ public record GameState(List<PlayerColor> players, TileDecks tileDecks, Tile til
 
 
         boolean secondTurn = false;
-        boolean riverIsClosed = false;
         for (Area<Zone.Forest> area : newBoard.forestsClosedByLastTile()) {
             newMessageBoard=newMessageBoard.withScoredForest(area);
             for (Zone.Forest forest : area.zones()) {
@@ -193,16 +188,11 @@ public record GameState(List<PlayerColor> players, TileDecks tileDecks, Tile til
         }
         for (Area<Zone.River> area : newBoard.riversClosedByLastTile()) {
             newMessageBoard = newMessageBoard.withScoredRiver(area);
-            riverIsClosed = true;
         }
         newBoard = newBoard.withoutGatherersOrFishersIn(newBoard.forestsClosedByLastTile(), newBoard.riversClosedByLastTile());
-    //TODO c bizarre et je pense qu'il y a moyen de faire plus propre.
-        /*if(riverIsClosed && newTileDecks.normalTiles().isEmpty()) {
-            GameState closedRiverGameState = new GameState(players, newTileDecks, null, newBoard, Action.OCCUPY_TILE, newMessageBoard);
-            return closedRiverGameState.withFinalPointsCounted();
-        }*/
 
-        if (secondTurn && !(newTileDecks.menhirTiles().isEmpty())) {
+        if (secondTurn && newTileDecks.menhirTiles()!=null && !(newTileDecks.menhirTiles().isEmpty())) {
+            System.out.println("second turn");
                 newTileDecks = newTileDecks.withTopTileDrawnUntil(Tile.Kind.MENHIR, newBoard::couldPlaceTile);
                 Tile tileToPlace = newTileDecks.topTile(Tile.Kind.MENHIR);
                 if (tileToPlace != null) {
@@ -210,7 +200,7 @@ public record GameState(List<PlayerColor> players, TileDecks tileDecks, Tile til
                     return new GameState(players, newTileDecks, tileToPlace, newBoard, Action.PLACE_TILE, newMessageBoard);
                 }
         }
-        if (!(newTileDecks.normalTiles().isEmpty())) {
+        if (newTileDecks.normalTiles()!=null && !(newTileDecks.normalTiles().isEmpty())) {
             newTileDecks = newTileDecks.withTopTileDrawnUntil(Tile.Kind.NORMAL, newBoard::couldPlaceTile);
             Tile tileToPlace = newTileDecks.topTile(Tile.Kind.NORMAL);
 
@@ -275,7 +265,7 @@ public record GameState(List<PlayerColor> players, TileDecks tileDecks, Tile til
             }
             newMessageBoard = newMessageBoard.withScoredRiverSystem(area);
         }
-        System.out.println(newMessageBoard);
+        //System.out.println(newMessageBoard);
         Set<PlayerColor> winners = new HashSet<>();
         //int maxPoint = newMessageBoard.points().values().stream().max(Comparator.naturalOrder()).get();
         // alternative
