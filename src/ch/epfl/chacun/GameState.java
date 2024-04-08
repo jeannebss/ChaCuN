@@ -42,12 +42,16 @@ public record GameState(List<PlayerColor> players, TileDecks tileDecks, Tile til
         Preconditions.checkArgument(board != Board.EMPTY);
         Set<Occupant> potentialOccupants = new HashSet<>();
         for (Occupant occupant : board.lastPlacedTile().potentialOccupants()) {
+            if ((occupant.kind() == Occupant.Kind.PAWN && freeOccupantsCount(currentPlayer(), Occupant.Kind.PAWN) >0)
+                    || (occupant.kind() == Occupant.Kind.HUT && freeOccupantsCount(currentPlayer(), Occupant.Kind.HUT) >0)){
+                potentialOccupants.add(occupant);
+            }
             //System.out.println(board.lastPlacedTile().zoneWithId(occupant.zoneId()));
             switch (board.lastPlacedTile().zoneWithId(occupant.zoneId())) {
-                case Zone.Meadow meadow when !board.meadowArea(meadow).isOccupied() -> potentialOccupants.add(occupant);
-                case Zone.Forest forest when !board.forestArea(forest).isOccupied() -> potentialOccupants.add(occupant);
-                case Zone.River river when !board.riverArea(river).isOccupied() && occupant.kind()==Occupant.Kind.PAWN -> potentialOccupants.add(occupant);
-                case Zone.Water water when !board.riverSystemArea(water).isOccupied() && occupant.kind()==Occupant.Kind.HUT -> potentialOccupants.add(occupant);
+                case Zone.Meadow meadow when board.meadowArea(meadow).isOccupied()-> potentialOccupants.remove(occupant);
+                case Zone.Forest forest when board.forestArea(forest).isOccupied() -> potentialOccupants.remove(occupant);
+                case Zone.River river when board.riverArea(river).isOccupied() && occupant.kind()==Occupant.Kind.PAWN -> potentialOccupants.remove(occupant);
+                case Zone.Water water when board.riverSystemArea(water).isOccupied() && occupant.kind()==Occupant.Kind.HUT -> potentialOccupants.remove(occupant);
 
                 default -> {}
             }
@@ -93,7 +97,6 @@ public record GameState(List<PlayerColor> players, TileDecks tileDecks, Tile til
 
                 Set<Animal> animals = Area.animals(adjacentMeadow, newBoard.cancelledAnimals());
                 Set<Animal> animalToCancel = cancelAnimals(animals);
-
                 //TODO voir pour utiliser des stream? cf #1057 sur ED : au final deja fait dans la methode pv je crois
                 //animals.stream().skip(1)
 
@@ -155,7 +158,7 @@ public record GameState(List<PlayerColor> players, TileDecks tileDecks, Tile til
         //faire les test
         //voir si pour le point 3, il faut créer une méthode qui passe à l'action suivante ou juste saute le if de withPlacedTile
 
-        if (lastTilePotentialOccupants().isEmpty() || hasNotTheNecessaryOccupantInHand()){
+        if (lastTilePotentialOccupants().isEmpty()){
             return withTurnFinished();
         } else {
             return this;
@@ -192,7 +195,6 @@ public record GameState(List<PlayerColor> players, TileDecks tileDecks, Tile til
         newBoard = newBoard.withoutGatherersOrFishersIn(newBoard.forestsClosedByLastTile(), newBoard.riversClosedByLastTile());
 
         if (secondTurn && newTileDecks.menhirTiles()!=null && !(newTileDecks.menhirTiles().isEmpty())) {
-            System.out.println("second turn");
                 newTileDecks = newTileDecks.withTopTileDrawnUntil(Tile.Kind.MENHIR, newBoard::couldPlaceTile);
                 Tile tileToPlace = newTileDecks.topTile(Tile.Kind.MENHIR);
                 if (tileToPlace != null) {
@@ -213,16 +215,6 @@ public record GameState(List<PlayerColor> players, TileDecks tileDecks, Tile til
         return gameState.withFinalPointsCounted();
     }
 
-    private boolean hasNotTheNecessaryOccupantInHand() {
-        for (Occupant occupant : lastTilePotentialOccupants()) {
-            if (occupant.kind() == Occupant.Kind.PAWN && freeOccupantsCount(currentPlayer(), Occupant.Kind.PAWN) >0
-                    || occupant.kind() == Occupant.Kind.HUT && freeOccupantsCount(currentPlayer(), Occupant.Kind.HUT) >0) {
-                return false;
-            }
-        }
-        return true;
-    }
-
     //a relire normalement bon
     private GameState withFinalPointsCounted(){
         Board newBoard = board;
@@ -233,48 +225,52 @@ public record GameState(List<PlayerColor> players, TileDecks tileDecks, Tile til
         for (Area<Zone.Meadow> area : board.meadowAreas()) {
 
             Set<Animal> animals = Area.animals(area, newBoard.cancelledAnimals());
-            if (area.zoneWithSpecialPower(Zone.SpecialPower.WILD_FIRE)==null){
-                newBoard = newBoard.withMoreCancelledAnimals(cancelAnimals(animals));
-            }
-            newMessageBoard = newMessageBoard.withScoredMeadow(area,newBoard.cancelledAnimals());
             if (area.zoneWithSpecialPower(Zone.SpecialPower.PIT_TRAP)!=null){
                 int idOfTheTileWithSpecialPower = area.zoneWithSpecialPower(Zone.SpecialPower.PIT_TRAP).tileId();
                 Area<Zone.Meadow> adjacentMeadow = newBoard.adjacentMeadow
                         (board.tileWithId(idOfTheTileWithSpecialPower).pos(),
                                 (Zone.Meadow) area.zoneWithSpecialPower(Zone.SpecialPower.PIT_TRAP));
-
-                Set<Animal> loin = animals;
-                loin.removeAll(Area.animals(adjacentMeadow, newBoard.cancelledAnimals()));
                 long tigerCount = animals.stream().
                         filter(animal -> animal.kind() == Animal.Kind.TIGER).count();
+                Set<Animal> loin = new HashSet<>(animals);
+                for (Animal animal : Area.animals(adjacentMeadow, newBoard.cancelledAnimals())){
+                    if (animal.kind() != Animal.Kind.TIGER){
+                        loin.remove(animal);
+                    }
+                }
 
                 //voir ed #1214 pour les stream
-                Stream canceledAnimals = Stream.concat(loin.stream(), animals.stream()
-                        .filter(animal -> animal.kind() == Animal.Kind.DEER))
+                List<Animal> canceledAnimals = Stream.concat(loin.stream(), animals.stream())
+                        .filter(animal -> animal.kind() == Animal.Kind.DEER)
                         .distinct()
-                        .limit(tigerCount);
-                newBoard = newBoard.withMoreCancelledAnimals((Set<Animal>) canceledAnimals.collect(Collectors.toSet()));
+                        .limit(tigerCount)
+                        .toList();
+                newBoard = newBoard.withMoreCancelledAnimals(new HashSet<>(canceledAnimals));
 
                 newMessageBoard = newMessageBoard.withScoredPitTrap(adjacentMeadow,newBoard.cancelledAnimals());
+            } else if (area.zoneWithSpecialPower(Zone.SpecialPower.WILD_FIRE)==null){
+                newBoard = newBoard.withMoreCancelledAnimals(cancelAnimals(animals));
             }
-            //newMessageBoard = newMessageBoard.withScoredMeadow(area,newBoard.cancelledAnimals());
+            newMessageBoard = newMessageBoard.withScoredMeadow(area,newBoard.cancelledAnimals());
         }
+
         for (Area<Zone.Water> area : board().riverSystemAreas()){
             if (area.zoneWithSpecialPower(Zone.SpecialPower.RAFT)!=null) {
                 newMessageBoard = newMessageBoard.withScoredRaft(area);
             }
             newMessageBoard = newMessageBoard.withScoredRiverSystem(area);
         }
-        //System.out.println(newMessageBoard);
+        System.out.println(newMessageBoard);
         Set<PlayerColor> winners = new HashSet<>();
         //int maxPoint = newMessageBoard.points().values().stream().max(Comparator.naturalOrder()).get();
         // alternative
         //System.out.println(newMessageBoard.points());
-        int maxPoints = 0;
+        /**int maxPoints = 0;
         for(PlayerColor player : newMessageBoard.points().keySet()) // j'ai juste fais une boucle pour trouver le max
             if(newMessageBoard.points().get(player) > maxPoints)  // des points. et j'ai dit que 0 c'est défault.
                 maxPoints = newMessageBoard.points().get(player);
-        //int maxPoint2 = Collections.max(newMessageBoard.points().values());
+         **/
+        int maxPoints = Collections.max(newMessageBoard.points().values());
         for (PlayerColor player : newMessageBoard.points().keySet()){
             if (newMessageBoard.points().get(player)==maxPoints){
                 winners.add(player);

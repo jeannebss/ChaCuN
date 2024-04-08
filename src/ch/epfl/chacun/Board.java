@@ -204,7 +204,6 @@ public class Board {
 
         for(Direction direction : Direction.ALL) {
             if (tileAt(tile.pos().neighbor(direction)) != null) {
-                System.out.println(tile.side(direction));
                 builder.connectSides(tile.side(direction), tileAt(tile.pos().neighbor(direction)).side(direction.opposite()));
             }
         }

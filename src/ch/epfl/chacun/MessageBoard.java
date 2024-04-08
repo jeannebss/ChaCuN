@@ -88,7 +88,7 @@ public record MessageBoard(TextMaker textMaker, List<Message> messages) {
 
         int points = gainedPoints(animalRepartition);
 
-        if(adjacentMeadow.isOccupied() && points > 0){
+        if (points > 0){
 
             List<Message> messageList = new ArrayList<>(messages);
             messageList.add(new Message(
