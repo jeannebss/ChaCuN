@@ -260,7 +260,6 @@ public record GameState(List<PlayerColor> players, TileDecks tileDecks, Tile til
             }
             newMessageBoard = newMessageBoard.withScoredRiverSystem(area);
         }
-        System.out.println(newMessageBoard);
         Set<PlayerColor> winners = new HashSet<>();
         //int maxPoint = newMessageBoard.points().values().stream().max(Comparator.naturalOrder()).get();
         // alternative
