@@ -21,9 +21,7 @@ public record TileDecks(List<Tile> startTiles, List<Tile> normalTiles, List<Tile
     }
 
     public Tile topTile(Tile.Kind kind) {
-        if (deckSize(kind) == 0) {
-            return null;
-        }
+        if (deckSize(kind) == 0) return null;
 
         return switch (kind) {
             case START -> startTiles.getFirst();
@@ -40,16 +38,11 @@ public record TileDecks(List<Tile> startTiles, List<Tile> normalTiles, List<Tile
             case NORMAL -> new TileDecks(startTiles, normalTiles.subList(1, normalTiles.size()), menhirTiles);
             case MENHIR -> new TileDecks(startTiles,normalTiles, menhirTiles.subList(1, menhirTiles.size()));
         };
-
-
     }
 
     public TileDecks withTopTileDrawnUntil(Tile.Kind kind, Predicate<Tile> predicate){
 
-        if (!predicate.test(this.topTile(kind)) && deckSize(kind) != 0){
-            return this.withTopTileDrawn(kind).withTopTileDrawnUntil(kind, predicate);
-
-        }
-        return this;
+        return (!predicate.test(this.topTile(kind)) && deckSize(kind) != 0) ?
+                this.withTopTileDrawn(kind).withTopTileDrawnUntil(kind, predicate) : this;
     }
 }

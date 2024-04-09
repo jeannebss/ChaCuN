@@ -263,7 +263,6 @@ public record GameState(List<PlayerColor> players, TileDecks tileDecks, Tile til
         Set<PlayerColor> winners = new HashSet<>();
         //int maxPoint = newMessageBoard.points().values().stream().max(Comparator.naturalOrder()).get();
         // alternative
-        //System.out.println(newMessageBoard.points());
         /**int maxPoints = 0;
         for(PlayerColor player : newMessageBoard.points().keySet()) // j'ai juste fais une boucle pour trouver le max
             if(newMessageBoard.points().get(player) > maxPoints)  // des points. et j'ai dit que 0 c'est défault.

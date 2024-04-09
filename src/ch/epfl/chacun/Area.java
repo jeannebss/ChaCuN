@@ -1,6 +1,8 @@
 package ch.epfl.chacun;
 
 import java.util.*;
+import java.util.stream.Collectors;
+import java.util.stream.IntStream;
 
 /**
  * A record representing an area of a tile
@@ -17,7 +19,7 @@ public record Area<Z extends Zone>(Set<Z> zones, List<PlayerColor> occupants, in
     /**
      * Constructs an area with the given zones, occupants and open connections
      * Sorts the occupants by their ordinal value
-     * makes the zones and occupants unmodifiable
+     * makes the zones and occupants immutable
      *
      * @param zones the zones of the area
      * @param occupants the occupants of the area
@@ -28,9 +30,7 @@ public record Area<Z extends Zone>(Set<Z> zones, List<PlayerColor> occupants, in
         Preconditions.checkArgument(openConnections >= 0);
         zones = Set.copyOf(zones);
         List<PlayerColor> sortedOccupants = new ArrayList<>(occupants);
-        Collections.sort(sortedOccupants);
-        occupants = List.copyOf(sortedOccupants);
-
+        occupants = List.copyOf(sortedOccupants.stream().sorted().toList());
     }
 
     /**
@@ -40,12 +40,8 @@ public record Area<Z extends Zone>(Set<Z> zones, List<PlayerColor> occupants, in
      * @return true if the forest contains a menhir, false otherwise
      */
     public static boolean hasMenhir(Area<Zone.Forest> forest) {
-        for (Zone.Forest zone : forest.zones()) {
-            if (zone.kind() == Zone.Forest.Kind.WITH_MENHIR)
-                return true;
-
-        }
-        return false;
+        return forest.zones().stream()
+                .anyMatch(zone -> zone.kind() == Zone.Forest.Kind.WITH_MENHIR);
     }
 
     /**
@@ -55,13 +51,9 @@ public record Area<Z extends Zone>(Set<Z> zones, List<PlayerColor> occupants, in
      * @return the number of mushroom groups in the fores
      */
     public static int mushroomGroupCount(Area<Zone.Forest> forest) {
-        int count = 0;
-        for (Zone.Forest zone : forest.zones()) {
-            if (zone.kind() == Zone.Forest.Kind.WITH_MUSHROOMS) {
-                count += 1;
-            }
-        }
-        return count;
+        return (int) forest.zones().stream()
+                .filter(zone -> zone.kind() == Zone.Forest.Kind.WITH_MUSHROOMS)
+                .count();
     }
 
     /**
@@ -72,14 +64,10 @@ public record Area<Z extends Zone>(Set<Z> zones, List<PlayerColor> occupants, in
      * @return the set of animals in the meadow that are not in the cancelledAnimals set
      */
     public static Set<Animal> animals(Area<Zone.Meadow> meadow, Set<Animal> cancelledAnimals) {
-        Set<Animal> animals = new HashSet<>();
-        for (Zone.Meadow zone : meadow.zones()) {
-            for (Animal animal : zone.animals()) {
-                if (!cancelledAnimals.contains(animal))
-                    animals.add(animal);
-            }
-        }
-        return animals;
+        return meadow.zones().stream()
+                .flatMap(zone -> zone.animals().stream())
+                .filter(animal -> !cancelledAnimals.contains(animal))
+                .collect(Collectors.toSet());
     }
 
     /**
@@ -90,16 +78,15 @@ public record Area<Z extends Zone>(Set<Z> zones, List<PlayerColor> occupants, in
      */
     public static int riverFishCount(Area<Zone.River> river) {
         Set<Zone.Lake> lakes = new HashSet<>();
-        int count = 0;
-        for (Zone.River zone : river.zones()) {
-            if (zone.hasLake() && lakes.add(zone.lake())) { // est ce que le .add dans le if fait la fonction ou juste la boolean
-                count += zone.fishCount();
-                count += zone.lake().fishCount();
-            } else {
-                count += zone.fishCount();
-            }
-        }
-        return count;
+        return river.zones().stream()
+                .mapToInt(zone -> {
+                    int fishCount = zone.fishCount();
+                    if (zone.hasLake() && lakes.add(zone.lake())) {
+                        fishCount += zone.lake().fishCount();
+                    }
+                    return fishCount;
+                })
+                .sum();
     }
 
     /**
@@ -109,11 +96,9 @@ public record Area<Z extends Zone>(Set<Z> zones, List<PlayerColor> occupants, in
      * @return the number of fish in the river system
      */
     public static int riverSystemFishCount(Area<Zone.Water> riverSystem) {
-        int count = 0;
-        for (Zone.Water zone : riverSystem.zones) {
-            count += zone.fishCount();
-        }
-        return count;
+        return riverSystem.zones.stream()
+                .mapToInt(Zone.Water::fishCount)
+                .sum();
     }
 
 
@@ -124,14 +109,9 @@ public record Area<Z extends Zone>(Set<Z> zones, List<PlayerColor> occupants, in
      * @return the number of lakes in the river system
      */
     public static int lakeCount(Area<Zone.Water> riverSystem) {
-
-        int count = 0;
-        for (Zone.Water zone : riverSystem.zones()) {
-            if (zone instanceof Zone.Lake) {
-                count++;
-            }
-        }
-        return count;
+        return (int) riverSystem.zones().stream()
+                .filter(zone -> zone instanceof Zone.Lake)
+                .count();
     }
 
     /**
@@ -140,7 +120,7 @@ public record Area<Z extends Zone>(Set<Z> zones, List<PlayerColor> occupants, in
      * @return true if the area has no openConnections, false otherwise
      */
     public boolean isClosed() {
-        return openConnections== 0;
+        return openConnections == 0;
     }
 
     /**
@@ -159,27 +139,17 @@ public record Area<Z extends Zone>(Set<Z> zones, List<PlayerColor> occupants, in
      */
     public Set<PlayerColor> majorityOccupants() {
         int[] table = new int[PlayerColor.ALL.size()];
-        for (PlayerColor playerColor : occupants) {
-            table[playerColor.ordinal()]++;
-        }
+        for (PlayerColor playerColor : occupants) table[playerColor.ordinal()]++;
 
-        Set<PlayerColor> playerColor = new HashSet<>();
+        int max = Arrays.stream(table).max().orElse(0);
 
-        int max = Arrays.stream(table).max().getAsInt();
+         Set<PlayerColor> playerColors = IntStream.range(0, table.length)
+                .filter(i -> table[i] == max)
+                .mapToObj(PlayerColor.ALL::get)
+                .filter(occupants::contains)
+                .collect(Collectors.toSet());
 
-        if (max > 0) {
-            for (int i = 0; i < table.length; ++i) {
-                if (table[i] == max) {
-                    for (PlayerColor playerColor1 : occupants) {
-                        if (playerColor1.equals(PlayerColor.ALL.get(i))) {
-                            playerColor.add(playerColor1);
-                        }
-                    }
-                }
-            }
-            return playerColor;
-        } else
-            return new HashSet<>();
+        return playerColors.isEmpty() ? new HashSet<>() : playerColors;
     }
 
     /**
@@ -242,11 +212,9 @@ public record Area<Z extends Zone>(Set<Z> zones, List<PlayerColor> occupants, in
      * @return a set of the ids of the tiles forming the area
      */
     public Set<Integer> tileIds(){
-        Set<Integer> set = new HashSet<>();
-        for (Zone zone : zones){
-            set.add(Zone.tileId(zone.id()));
-        }
-        return set;
+        return zones.stream()
+                .map(zone -> Zone.tileId(zone.id()))
+                .collect(Collectors.toSet());
     }
 
     /**
@@ -256,11 +224,9 @@ public record Area<Z extends Zone>(Set<Z> zones, List<PlayerColor> occupants, in
      * @return the zone with the given special power, null if there is none
      */
     public Zone zoneWithSpecialPower(Zone.SpecialPower specialPower){
-        for (Zone zone : zones){
-            if (zone.specialPower() != null && zone.specialPower().equals(specialPower)){
-                return zone;
-            }
-        }
-        return null;
+        return zones.stream()
+                .filter(zone -> zone.specialPower() != null && zone.specialPower().equals(specialPower))
+                .findFirst()
+                .orElse(null);
     }
 }
