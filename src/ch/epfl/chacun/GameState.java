@@ -1,11 +1,23 @@
 package ch.epfl.chacun;
 
 import java.util.*;
-import java.util.stream.Collectors;
 import java.util.stream.Stream;
+
+/** Record representing the state of a game of ChaCuN.
+ *
+ * @author Jeanne
+ * @author Guillaume
+ * @param players the list of players
+ * @param tileDecks the tile decks
+ * @param tileToPlace the tile to place
+ * @param board the board of the game
+ * @param nextAction the next action to perform
+ * @param messageBoard the message board
+ */
 
 public record GameState(List<PlayerColor> players, TileDecks tileDecks, Tile tileToPlace, Board board, Action nextAction, MessageBoard messageBoard) {
 
+    // Enum representing the possible actions in a game of ChaCuN
     public enum Action{
         START_GAME,
         PLACE_TILE,
@@ -14,6 +26,12 @@ public record GameState(List<PlayerColor> players, TileDecks tileDecks, Tile til
         END_GAME
     }
 
+    /** Constructs a new game state with the given parameters.
+     *
+     * @throws IllegalArgumentException if there are less than two players,
+     * or either the tile to place is not null, or the next action is not PLACE_TILE
+     * @throws NullPointerException if the tile decks, the board, the next action or the message board are null
+     */
     public GameState {
         Preconditions.checkArgument(players.size() >=2);
         Preconditions.checkArgument(tileToPlace==null ^ nextAction==Action.PLACE_TILE);
@@ -24,29 +42,53 @@ public record GameState(List<PlayerColor> players, TileDecks tileDecks, Tile til
         players = List.copyOf(players);
     }
 
+    /** Returns the initial game state with the given parameters.
+     *
+     * @param players the list of players
+     * @param tileDecks the tile decks
+     * @param textMaker the text maker
+     * @return the initial game state
+     */
     public static GameState initial(List<PlayerColor> players, TileDecks tileDecks, TextMaker textMaker){
         return new GameState(players, tileDecks, null, Board.EMPTY, Action.START_GAME, new MessageBoard(textMaker, List.of()));
     }
 
+    /** Returns the current player.
+     *
+     * @return the current player, or null if the next action is START_GAME or END_GAME
+     */
     public PlayerColor currentPlayer(){
-        if (nextAction == Action.START_GAME || nextAction == Action.END_GAME)
-            return null;
-        return players.get(0);
+        return (nextAction == Action.START_GAME || nextAction == Action.END_GAME) ? null : players.getFirst();
     }
 
+    /** Returns the number of free occupants of the given kind for the given player.
+     *
+     * @param player the player
+     * @param kind the kind of occupant
+     * @return the number of free occupants of the given kind for the given player
+     */
     public int freeOccupantsCount(PlayerColor player, Occupant.Kind kind){
         return Occupant.occupantsCount(kind) - board().occupantCount(player,kind);
     }
 
+    /** Returns the set of potential occupants for the last placed tile.
+     * meaning the player has the necessary occupants in hand to place them,
+     * and the area of the zone is not already occupied.
+     *
+     * @throws IllegalArgumentException if the board is empty
+     * @return the set of potential occupants for the last placed tile
+     */
     public Set<Occupant> lastTilePotentialOccupants(){
         Preconditions.checkArgument(board != Board.EMPTY);
+
         Set<Occupant> potentialOccupants = new HashSet<>();
         for (Occupant occupant : board.lastPlacedTile().potentialOccupants()) {
+
             if ((occupant.kind() == Occupant.Kind.PAWN && freeOccupantsCount(currentPlayer(), Occupant.Kind.PAWN) >0)
                     || (occupant.kind() == Occupant.Kind.HUT && freeOccupantsCount(currentPlayer(), Occupant.Kind.HUT) >0)){
                 potentialOccupants.add(occupant);
             }
-            //System.out.println(board.lastPlacedTile().zoneWithId(occupant.zoneId()));
+
             switch (board.lastPlacedTile().zoneWithId(occupant.zoneId())) {
                 case Zone.Meadow meadow when board.meadowArea(meadow).isOccupied()-> potentialOccupants.remove(occupant);
                 case Zone.Forest forest when board.forestArea(forest).isOccupied() -> potentialOccupants.remove(occupant);
@@ -59,28 +101,41 @@ public record GameState(List<PlayerColor> players, TileDecks tileDecks, Tile til
         return potentialOccupants;
     }
 
+    /** Place the starting tile on the board.
+     * Draw the first normal tile and return a new game state with the starting tile placed.
+     *
+     * @throws IllegalArgumentException if the next action is not START_GAME
+     * @return a Game State with the starting tile placed
+     */
     public GameState withStartingTilePlaced(){
         Preconditions.checkArgument(nextAction == Action.START_GAME);
+
         PlacedTile placedTile = new PlacedTile(tileDecks.topTile(Tile.Kind.START),currentPlayer(),Rotation.NONE,Pos.ORIGIN);
         Board newBoard = board.withNewTile(placedTile);
 
         TileDecks newTileDecks = tileDecks.withTopTileDrawn(Tile.Kind.START);
+
         Tile tileTaken = newTileDecks.topTile(Tile.Kind.NORMAL);
         newTileDecks = newTileDecks.withTopTileDrawn(Tile.Kind.NORMAL);
 
         return new GameState(players,newTileDecks,tileTaken,newBoard,Action.PLACE_TILE,messageBoard);
-
     }
 
+    /** Place the given tile on the board.
+     * Attributes the eventual points won and determine the next action.
+     *
+     * @param tile the tile to place
+     * @throws IllegalArgumentException if the next action is not PLACE_TILE or the tile is not null
+     * @return a new game state with the given tile placed
+     */
     public GameState withPlacedTile(PlacedTile tile){
         Preconditions.checkArgument(nextAction==Action.PLACE_TILE && tile.occupant()==null);
 
         Board newBoard = board.withNewTile(tile);
-
-
         Action action = Action.OCCUPY_TILE;
-
         MessageBoard newMessageBoard = messageBoard;
+
+        PlacedTile lastPlacedTile = newBoard.lastPlacedTile();
 
         switch (tile.specialPowerZone()){
             case Zone.Meadow meadow when meadow.specialPower() == Zone.SpecialPower.SHAMAN ->{
@@ -88,94 +143,91 @@ public record GameState(List<PlayerColor> players, TileDecks tileDecks, Tile til
                         action = Action.RETAKE_PAWN;
                     }
             }
-            case Zone.Lake lake when lake.specialPower() == Zone.SpecialPower.LOGBOAT -> {
-                //newMessageBoard = messageBoard.withScoredLogboat(currentPlayer(), newBoard.riverSystemArea((Zone.Water) newBoard.lastPlacedTile().specialPowerZone()));
-                newMessageBoard = newMessageBoard.withScoredLogboat(currentPlayer(), newBoard.riverSystemArea((Zone.Water) newBoard.lastPlacedTile().specialPowerZone()));
-            }
+            case Zone.Lake lake when lake.specialPower() == Zone.SpecialPower.LOGBOAT ->
+                newMessageBoard = newMessageBoard.withScoredLogboat(currentPlayer(), newBoard.riverSystemArea((Zone.Water) lastPlacedTile.specialPowerZone()));
+
             case Zone.Meadow meadow when meadow.specialPower() == Zone.SpecialPower.HUNTING_TRAP -> {
-                Area<Zone.Meadow> adjacentMeadow = newBoard.adjacentMeadow(newBoard.lastPlacedTile().pos(), (Zone.Meadow) newBoard.lastPlacedTile().specialPowerZone());
+                Area<Zone.Meadow> adjacentMeadow = newBoard.adjacentMeadow(lastPlacedTile.pos(), (Zone.Meadow) lastPlacedTile.specialPowerZone());
 
                 Set<Animal> animals = Area.animals(adjacentMeadow, newBoard.cancelledAnimals());
                 Set<Animal> animalToCancel = cancelAnimals(animals);
-                //TODO voir pour utiliser des stream? cf #1057 sur ED : au final deja fait dans la methode pv je crois
-                //animals.stream().skip(1)
 
-                //animalsToCancel sera ici passé en paramètres
-                //messageBoard.withScoredHuntingTrap(currentPlayer(),adjacentMeadow);
-
+                //animalsToCancel sera ici passé en argument
                 newMessageBoard = newMessageBoard.withScoredHuntingTrap(currentPlayer(),adjacentMeadow);
 
-                //on annule les animaux du pré adjacent une fois les points décomptés
-                // #1071 pas très logique comme reponse du prof
                 newBoard = newBoard.withMoreCancelledAnimals(animals);
             }
-            // Est ce plus beau de mettre ici OCCUPY_TILE ou d'instancier la variable directement et seulement la modifier avec le Shaman
             case null, default -> { }
-
         }
-
-
-        /*if (lastTilePotentialOccupants().isEmpty() || hasNotTheNecessaryOccupantInHand()){
-            return withTurnFinishedIfOccupationImpossible();
-        }
-        return new GameState(players, tileDecks,null,newBoard,action,newMessageBoard);*/
-        //System.out.println(newMessageBoard);
         GameState gameState = new GameState(players, tileDecks,null,newBoard,action,newMessageBoard);
         return gameState.withTurnFinishedIfOccupationImpossible();
     }
 
+    /** Remove the given occupant from the board, if it is not null.
+     * Determine the next action.
+     *
+     * @param occupant the occupant to remove
+     * @throws IllegalArgumentException if the next action is not RETAKE_PAWN and the occupant is not null and not a pawn
+     * @return a new game state with the given occupant removed
+     */
     public GameState withOccupantRemoved(Occupant occupant){
         Preconditions.checkArgument(nextAction==Action.RETAKE_PAWN || occupant==null || occupant.kind()==Occupant.Kind.PAWN);
 
-        Board newBoard = board;// est que ca en fait bien une copie?
-        if (occupant != null) { // ca teste si le pion est bien placé dans les méthodes sousja
-            newBoard = board.withoutOccupant(occupant);
-        }
+        Board newBoard = (occupant != null) ? board.withoutOccupant(occupant) : board;
 
         GameState gameState = new GameState(players, tileDecks, null, newBoard, Action.OCCUPY_TILE, messageBoard);
         return gameState.withTurnFinishedIfOccupationImpossible();
     }
 
+    /** Occupy the given tile with the given occupant, if it is not null.
+     * Determine the next action.
+     *
+     * @param occupant the occupant to place
+     * @throws IllegalArgumentException if the next action is not OCCUPY_TILE
+     * @return a new game state with the given tile occupied
+     */
     public GameState withNewOccupant(Occupant occupant){
 
         Preconditions.checkArgument(nextAction==Action.OCCUPY_TILE);
-        Board newBoard = board;
-        if (occupant!=null) {
-            newBoard = board.withOccupant(occupant);
-        }
+
+        Board newBoard = (occupant != null) ? board.withOccupant(occupant) : board;
+
         GameState gameState = new GameState(players, tileDecks, null, newBoard, Action.OCCUPY_TILE, messageBoard);
         return gameState.withTurnFinished();
     }
 
+    /** Change the current player.
+     *
+     * @return a new list of players with the current player moved to the end
+     */
     private List<PlayerColor> changePlayer(){
         List<PlayerColor> newPlayers = new ArrayList<>(List.copyOf(players));
         Collections.rotate(newPlayers, -1);
         return newPlayers;
     }
 
-
+    /** Return a new game state with the current turn finished if the occupation is impossible.
+     *
+     * @return a new game state with the current turn finished if the occupation is impossible
+     */
     private GameState withTurnFinishedIfOccupationImpossible(){
-        //faire les test
-        //voir si pour le point 3, il faut créer une méthode qui passe à l'action suivante ou juste saute le if de withPlacedTile
-
-        if (lastTilePotentialOccupants().isEmpty()){
-            return withTurnFinished();
-        } else {
-            return this;
-        }
+        return (lastTilePotentialOccupants().isEmpty() ? withTurnFinished() : this);
     }
 
-    //Normalement finie, à relire
+    /** Returns a new game state with the current turn finished.
+     * Closes the forests and attributes the points won.
+     * Determines if a second turn is necessary.
+     * Closes the rivers and attributes the points won.
+     * Draws the next tile to place.
+     * If it's not null, returns a new game state with the next tile to place.
+     *
+     * @return a new game state with the current turn finished
+     */
     private GameState withTurnFinished(){
-        // A implémenter ici : lorsque les aires sont fermées, les player recoivent leurs occupants à nouveau.
-        // Si pré ou river system : redonnent pas pions, sinon utiliser withoutGatherersOrFishersIn pour rivieres et forets;
-        //Il faut effectivement retirer les occupants des aires fermées à chaque tour !
-        //Ici il faut passer la main : utiliser changePlayers() et reprendre une tuile du tas/la supprimer.
-        // Toujours renvoyer les tas de tuiles modifiés
         Board newBoard = board;
         TileDecks newTileDecks = tileDecks;
         MessageBoard newMessageBoard = messageBoard;
-
+        Tile tileToPlace = null;
 
         boolean secondTurn = false;
         for (Area<Zone.Forest> area : newBoard.forestsClosedByLastTile()) {
@@ -183,9 +235,7 @@ public record GameState(List<PlayerColor> players, TileDecks tileDecks, Tile til
             for (Zone.Forest forest : area.zones()) {
                 if (forest.kind() == Zone.Forest.Kind.WITH_MENHIR) {
                     newMessageBoard = newMessageBoard.withClosedForestWithMenhir(currentPlayer(), area);
-                    if (newBoard.lastPlacedTile().kind() == Tile.Kind.NORMAL) {
-                        secondTurn = true;
-                    }
+                    secondTurn = newBoard.lastPlacedTile().kind() == Tile.Kind.NORMAL;
                 }
             }
         }
@@ -194,60 +244,62 @@ public record GameState(List<PlayerColor> players, TileDecks tileDecks, Tile til
         }
         newBoard = newBoard.withoutGatherersOrFishersIn(newBoard.forestsClosedByLastTile(), newBoard.riversClosedByLastTile());
 
-        if (secondTurn && newTileDecks.menhirTiles()!=null && !(newTileDecks.menhirTiles().isEmpty())) {
-                newTileDecks = newTileDecks.withTopTileDrawnUntil(Tile.Kind.MENHIR, newBoard::couldPlaceTile);
-                Tile tileToPlace = newTileDecks.topTile(Tile.Kind.MENHIR);
-                if (tileToPlace != null) {
-                    newTileDecks = newTileDecks.withTopTileDrawn(tileToPlace.kind());
-                    return new GameState(players, newTileDecks, tileToPlace, newBoard, Action.PLACE_TILE, newMessageBoard);
-                }
-        }
-        if (newTileDecks.normalTiles()!=null && !(newTileDecks.normalTiles().isEmpty())) {
+        if (secondTurn && newTileDecks.menhirTiles()!=null && !newTileDecks.menhirTiles().isEmpty()) {
+            newTileDecks = newTileDecks.withTopTileDrawnUntil(Tile.Kind.MENHIR, newBoard::couldPlaceTile);
+            tileToPlace = newTileDecks.topTile(Tile.Kind.MENHIR);
+        } else if (newTileDecks.normalTiles()!=null && !(newTileDecks.normalTiles().isEmpty())) {
             newTileDecks = newTileDecks.withTopTileDrawnUntil(Tile.Kind.NORMAL, newBoard::couldPlaceTile);
-            Tile tileToPlace = newTileDecks.topTile(Tile.Kind.NORMAL);
+            tileToPlace = newTileDecks.topTile(Tile.Kind.NORMAL);
+        }
 
-            if (tileToPlace != null) {
-                newTileDecks = newTileDecks.withTopTileDrawn(tileToPlace.kind());
-                return new GameState(changePlayer(), newTileDecks, tileToPlace, newBoard, Action.PLACE_TILE, newMessageBoard);
-            }
+        if (tileToPlace != null) {
+            newTileDecks = newTileDecks.withTopTileDrawn(tileToPlace.kind());
+            return new GameState(tileToPlace.kind() == Tile.Kind.NORMAL && !secondTurn? changePlayer() : players, newTileDecks, tileToPlace, newBoard, Action.PLACE_TILE, newMessageBoard);
         }
         GameState gameState = new GameState(players, newTileDecks, null, newBoard, Action.END_GAME, newMessageBoard);
         return gameState.withFinalPointsCounted();
     }
 
-    //a relire normalement bon
+    /** Returns a new game state with the final points counted.
+     * If there is a pit trap, cancel the deer furthest from the pit first.
+     * else cancel normally the deer, if there is no wildfire.
+     * Counts the points of the meadows and the river systems.
+     * Determines the winners and the final points.
+     *
+     * @return a new game state with the final points counted
+     */
     private GameState withFinalPointsCounted(){
         Board newBoard = board;
         MessageBoard newMessageBoard = messageBoard;
-        //System.out.println(messageBoard);
-        TileDecks newTileDecks = new TileDecks(List.of(),List.of(),List.of());
 
-        for (Area<Zone.Meadow> area : board.meadowAreas()) {
+        for (Area<Zone.Meadow> area : newBoard.meadowAreas()) {
 
             Set<Animal> animals = Area.animals(area, newBoard.cancelledAnimals());
+
             if (area.zoneWithSpecialPower(Zone.SpecialPower.PIT_TRAP)!=null){
                 int idOfTheTileWithSpecialPower = area.zoneWithSpecialPower(Zone.SpecialPower.PIT_TRAP).tileId();
+
                 Area<Zone.Meadow> adjacentMeadow = newBoard.adjacentMeadow
                         (board.tileWithId(idOfTheTileWithSpecialPower).pos(),
                                 (Zone.Meadow) area.zoneWithSpecialPower(Zone.SpecialPower.PIT_TRAP));
+
                 long tigerCount = animals.stream().
                         filter(animal -> animal.kind() == Animal.Kind.TIGER).count();
-                Set<Animal> loin = new HashSet<>(animals);
-                for (Animal animal : Area.animals(adjacentMeadow, newBoard.cancelledAnimals())){
-                    if (animal.kind() != Animal.Kind.TIGER){
-                        loin.remove(animal);
-                    }
-                }
 
-                //voir ed #1214 pour les stream
+                Set<Animal> adjacentAnimals = Area.animals(adjacentMeadow, newBoard.cancelledAnimals());
+                Set<Animal> loin = new HashSet<>(animals);
+                loin.removeIf(animal -> animal.kind() != Animal.Kind.TIGER && adjacentAnimals.contains(animal));
+
                 List<Animal> canceledAnimals = Stream.concat(loin.stream(), animals.stream())
                         .filter(animal -> animal.kind() == Animal.Kind.DEER)
                         .distinct()
                         .limit(tigerCount)
                         .toList();
+
                 newBoard = newBoard.withMoreCancelledAnimals(new HashSet<>(canceledAnimals));
 
                 newMessageBoard = newMessageBoard.withScoredPitTrap(adjacentMeadow,newBoard.cancelledAnimals());
+
             } else if (area.zoneWithSpecialPower(Zone.SpecialPower.WILD_FIRE)==null){
                 newBoard = newBoard.withMoreCancelledAnimals(cancelAnimals(animals));
             }
@@ -260,38 +312,35 @@ public record GameState(List<PlayerColor> players, TileDecks tileDecks, Tile til
             }
             newMessageBoard = newMessageBoard.withScoredRiverSystem(area);
         }
+
         Set<PlayerColor> winners = new HashSet<>();
-        //int maxPoint = newMessageBoard.points().values().stream().max(Comparator.naturalOrder()).get();
-        // alternative
-        /**int maxPoints = 0;
-        for(PlayerColor player : newMessageBoard.points().keySet()) // j'ai juste fais une boucle pour trouver le max
-            if(newMessageBoard.points().get(player) > maxPoints)  // des points. et j'ai dit que 0 c'est défault.
-                maxPoints = newMessageBoard.points().get(player);
-         **/
         int maxPoints = Collections.max(newMessageBoard.points().values());
-        for (PlayerColor player : newMessageBoard.points().keySet()){
-            if (newMessageBoard.points().get(player)==maxPoints){
+        newMessageBoard.points().forEach((player, points) -> {
+            if (points == maxPoints) {
                 winners.add(player);
             }
-        }
+        });
         newMessageBoard = newMessageBoard.withWinners(winners,maxPoints);
 
-        return new GameState(players, newTileDecks, null, newBoard, Action.END_GAME, newMessageBoard);
+        return new GameState(players, new TileDecks(List.of(),List.of(),List.of()), null, newBoard, Action.END_GAME, newMessageBoard);
     }
+
+    /** Cancel the animals in the given set of animals
+     * by counting the number of tigers and canceling the deer.
+     *
+     * @param animals the set of animals
+     * @return the set of animals to cancel
+     */
     private Set<Animal> cancelAnimals(Set<Animal> animals){
         Set<Animal> animalsToCancel = new HashSet<>();
 
         long tigerCount = animals.stream().filter(animal -> animal.kind() == Animal.Kind.TIGER).count();
-        long deerCount = animals.stream().filter(animal -> animal.kind() == Animal.Kind.DEER).count();
 
-        if (tigerCount>=deerCount){
-            animalsToCancel.addAll(animals.stream().filter(animal -> animal.kind() == Animal.Kind.DEER)
-                    .collect(Collectors.toSet()));
+        animals.stream()
+                .filter(animal -> animal.kind() == Animal.Kind.DEER)
+                .limit(tigerCount)
+                .forEach(animalsToCancel::add);
 
-        } else {
-            animalsToCancel.addAll(animals.stream().filter(animal -> animal.kind() == Animal.Kind.DEER)
-                    .limit(tigerCount).collect(Collectors.toSet()));
-        }
         return animalsToCancel;
     }
 }

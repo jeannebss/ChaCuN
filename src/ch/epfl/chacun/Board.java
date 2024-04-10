@@ -5,14 +5,15 @@ import java.util.HashSet;
 import java.util.Objects;
 import java.util.Set;
 import java.util.stream.Collectors;
-import java.util.stream.IntStream;
 
 /**
  * Represents the board of the game
+ * Immutable class
  *
  * @author Jeanne
  * @author Guillaume
- */
+ **/
+
 public class Board {
 
     private final PlacedTile[] placedTiles;
@@ -50,77 +51,147 @@ public class Board {
         return (Math.abs(pos.y()) > REACH || Math.abs(pos.x()) > REACH ) ? null : placedTiles[index];
     }
 
+    /** Getter for the placed tile from its id
+     *
+     * @param tileId the id of the tile
+     * @throws IllegalArgumentException when no placed tile has the given id
+     * @return the Placed Tile with the given id
+     */
     public PlacedTile tileWithId(int tileId) {
-        return Arrays.stream(tilesIndex)
-                .mapToObj(index -> placedTiles[index])
-                .filter(tile -> tile.id() == tileId)
-                .findFirst()
-                .orElseThrow(IllegalArgumentException::new);
+        for (int index : tilesIndex) {
+            if (placedTiles[index].id() == tileId)
+                return placedTiles[index];
+        }
+        throw new IllegalArgumentException();
+
     }
+
+    /** Getter for the canceled animals of the board
+     *
+     * @return a copy of the set of canceled animals
+     **/
 
     public Set<Animal> cancelledAnimals() {
         return Set.copyOf(canceledAnimals);
     }
 
+    /** Getter for the occupants of the board
+     *
+     * @return the set of occupants
+     **/
     public Set<Occupant> occupants() {
-        return Arrays.stream(tilesIndex)
-                .mapToObj(index -> placedTiles[index])
-                .map(PlacedTile::occupant)
-                .filter(Objects::nonNull)
-                .collect(Collectors.toSet());
+        Set<Occupant> occupants = new HashSet<>();
+        for (int index : tilesIndex) {
+            if (placedTiles[index].occupant() != null)
+                occupants.add(placedTiles[index].occupant());
+        }
+        return occupants;
     }
 
+    /** Get the area containing the given forest
+     *
+     * @param forest the forest
+     * @throws IllegalArgumentException when the forest is not on the board
+     * @return the area containing the forest
+     */
     public Area<Zone.Forest> forestArea(Zone.Forest forest) {
         return boardZones.forests().areaContaining(forest);
-
     }
 
+    /** Get the area containing the given meadow
+     *
+     * @param meadow the meadow
+     * @throws IllegalArgumentException when the meadow is not on the board
+     * @return the area containing the meadow
+     */
     public Area<Zone.Meadow> meadowArea(Zone.Meadow meadow) {
         return boardZones.meadows().areaContaining(meadow);
     }
 
+    /** Get the area containing the given river
+     *
+     * @param riverZone the river
+     * @throws IllegalArgumentException when the river is not on the board
+     * @return the area containing the river
+     */
     public Area<Zone.River> riverArea(Zone.River riverZone) {
         return boardZones.rivers().areaContaining(riverZone);
     }
 
+    /** Get the area containing the given water
+     *
+     * @param water the water
+     * @throws IllegalArgumentException when the water is not on the board
+     * @return the area containing the water
+     */
     public Area<Zone.Water> riverSystemArea(Zone.Water water) {
         return boardZones.riverSystems().areaContaining(water);
     }
 
+    /** Get the set the meadows' areas on the board
+     *
+     * @return the set of meadow areas
+     */
     public Set<Area<Zone.Meadow>> meadowAreas() {
         return boardZones.meadows().areas();
     }
 
+    /** Get the Set of the Water areas on the board
+     *
+     * @return the set of water areas
+     */
     public Set<Area<Zone.Water>> riverSystemAreas() {
         return boardZones.riverSystems().areas();
     }
 
+    /** Get the area forming the adjacent Meadow of a zone
+     *
+     * @param pos the position of the tile
+     * @param meadowZone the meadow zone considered
+     * @return the area of the adjacent meadow
+     */
     public Area<Zone.Meadow> adjacentMeadow(Pos pos, Zone.Meadow meadowZone) {
+        Set<Zone.Meadow> zones = new HashSet<>();
         Area<Zone.Meadow> areaOfTrap = meadowArea(meadowZone);
 
-        Set<Zone.Meadow> zones = IntStream.rangeClosed(-1, 1)
-                .mapToObj(i -> IntStream.rangeClosed(-1, 1)
-                        .mapToObj(j -> pos.translated(i, j))
-                        .filter(adjacentPos -> tileAt(adjacentPos) != null)
-                        .flatMap(adjacentPos -> tileAt(adjacentPos).meadowZones().stream())
-                        .filter(zone -> meadowArea(zone).equals(areaOfTrap))
-                        .collect(Collectors.toSet()))
-                .flatMap(Set::stream)
-                .collect(Collectors.toSet());
+        for (int i = -1; i < 2; ++i) {
+            for (int j = -1; j < 2; ++j) {
+                Pos adjacentPos = pos.translated(i, j);
 
+                if (tileAt(adjacentPos) != null) {
+                    for (Zone.Meadow zone : tileAt(adjacentPos).meadowZones())
+                        if (meadowArea(zone).equals(areaOfTrap)) {
+                            zones.add(zone);
+                        }
+                }
+            }
+        }
         return new Area<>(zones, areaOfTrap.occupants(), 0);
     }
 
+    /** Get the number of occupants of a specific kind for a specific player
+     * that are on the board
+     *
+     * @param player the player considered
+     * @param occupantKind the kind of the occupant
+     * @return the number of occupants of the given kind on the board
+     */
     public int occupantCount(PlayerColor player, Occupant.Kind occupantKind) {
-        return (int) Arrays.stream(tilesIndex)
-                .mapToObj(index -> placedTiles[index])
-                .filter(tile -> {
-                    Occupant occupant = tile.occupant();
-                    return occupant != null && occupant.kind().equals(occupantKind) && tile.placer().equals(player);
-                })
-                .count();
+        int count = 0;
+        for (int index : tilesIndex) {
+            Occupant occupant = placedTiles[index].occupant();
+            if (occupant != null && occupant.kind().equals(occupantKind)
+                    && placedTiles[index].placer().equals(player)) {
+                count++;
+            }
+        }
+        return count;
     }
 
+    /** Get the Set of the insertion positions on the board
+     *
+     * @return the set of insertion positions
+     */
     public Set<Pos> insertionPositions() {
         Set<Pos> insertion = new HashSet<>();
 
@@ -139,10 +210,18 @@ public class Board {
         return insertion;
     }
 
+    /** Get the last placed tile on the board
+     *
+     * @return the last placed tile or null if the board is empty
+     */
     public PlacedTile lastPlacedTile() {
         return (tilesIndex.length == 0) ? null : placedTiles[tilesIndex[tilesIndex.length-1]];
     }
 
+    /** Get the set of the forests closed by the last placed tile
+     *
+     * @return the set of forests closed by the last placed tile, or an empty set if there is none
+     */
     public Set<Area<Zone.Forest>> forestsClosedByLastTile() {
         PlacedTile lastOne = lastPlacedTile();
 
@@ -152,6 +231,10 @@ public class Board {
                 .collect(Collectors.toSet());
     }
 
+    /** Get the set of the rivers closed by the last placed tile
+     *
+     * @return the set of rivers closed by the last placed tile, or an empty set if there is none
+     */
     public Set<Area<Zone.River>> riversClosedByLastTile() {
         PlacedTile lastOne = lastPlacedTile();
 
@@ -161,36 +244,48 @@ public class Board {
                 .collect(Collectors.toSet());
     }
 
+    /** Returns whether a tile can be added on the board
+     * meaning its position is an insertion position and its sides match the neighbors
+     *
+     * @param tile the tile to place
+     * @return true if the tile can be added on the board, false otherwise
+     */
     public boolean canAddTile(PlacedTile tile) {
-        boolean canFitIn = false;
-        if (insertionPositions().contains(tile.pos())) {
-            for (Direction direction : Direction.ALL) {
-                if(tileAt(tile.pos().neighbor(direction)) != null){
-                    canFitIn = tile.side(direction).isSameKindAs(tileAt(tile.pos().neighbor(direction)).side(direction.opposite()));
+        if (!insertionPositions().contains(tile.pos())) {
+            return false;
+        }
 
-                    if(!canFitIn)
-                        return false;
-                }
-                else
-                    canFitIn = true;
+        for (Direction direction : Direction.ALL) {
+            PlacedTile neighborTile = tileAt(tile.pos().neighbor(direction));
+            if (neighborTile != null
+                    && !tile.side(direction).isSameKindAs(neighborTile.side(direction.opposite()))) {
+                return false;
             }
         }
-        return canFitIn;
+
+        return true;
     }
 
 
+    /** Returns whether a tile could be placed on one of the insertion positions
+     * eventually with a rotation
+     *
+     * @param tile the tile to place
+     * @return true if the tile can be placed, false otherwise
+     */
     public boolean couldPlaceTile(Tile tile) {
         return insertionPositions().stream()
                 .anyMatch(insertion -> Arrays.stream(Rotation.values())
                         .anyMatch(rotation -> canAddTile(new PlacedTile(tile,null,rotation,insertion))));
     }
 
+    /** Returns a board with the given tile placed on it
+     *
+     * @param tile the tile to place
+     * @throws IllegalArgumentException if the tile cannot be placed on the board, and the board is not empty
+     * @return the board with the tile placed
+     */
     public Board withNewTile(PlacedTile tile) {
-        // utiliser le builder de zone partitions
-
-
-        //if(tileAt(tile.pos()) != null && !canAddTile(tile)) throw new IllegalArgumentException();
-        //plus beau que this.equals(EMPTY)
         Preconditions.checkArgument(tilesIndex.length==0 || canAddTile(tile));
 
         int index = indexFromPos(tile.pos());
@@ -198,8 +293,9 @@ public class Board {
         builder.addTile(tile.tile());
 
         for(Direction direction : Direction.ALL) {
-            if (tileAt(tile.pos().neighbor(direction)) != null) {
-                builder.connectSides(tile.side(direction), tileAt(tile.pos().neighbor(direction)).side(direction.opposite()));
+            PlacedTile neighborTile = tileAt(tile.pos().neighbor(direction));
+            if (neighborTile != null) {
+                builder.connectSides(tile.side(direction), neighborTile.side(direction.opposite()));
             }
         }
 
@@ -207,88 +303,90 @@ public class Board {
 
         PlacedTile[] newPlacedTile = placedTiles.clone();
         newPlacedTile[index] = tile;
-        int[] newTileIndex = new int[tilesIndex.length+1];
-        for(int i = 0; i < tilesIndex.length; i++)
-            newTileIndex[i] = tilesIndex[i];
+
+        int[] newTileIndex = Arrays.copyOf(tilesIndex, tilesIndex.length + 1);
         newTileIndex[tilesIndex.length] = index;
+
         Set<Animal> newCanceledAnimals = Set.copyOf(cancelledAnimals());
 
         return new Board(newPlacedTile, newTileIndex, newPartition, newCanceledAnimals);
-
     }
 
 
+    /**Returns a board with the given occupant placed on it
+     *
+     * @param occupant the occupant to place
+     * @throws IllegalArgumentException if the tile where the occupant should be is already occupied
+     * @return the board with the occupant placed
+     */
     public Board withOccupant(Occupant occupant) {
 
         PlacedTile occupiedTile = tileWithId(Zone.tileId(occupant.zoneId()));
-        int index = (REACH - occupiedTile.pos().y()) * 25 + (REACH - occupiedTile.pos().x());
         Preconditions.checkArgument(occupiedTile.occupant() == null);
+
+        int index = indexFromPos(occupiedTile.pos());
 
         ZonePartitions.Builder builder = new ZonePartitions.Builder(boardZones);
         builder.addInitialOccupant(occupiedTile.placer(),
                 occupant.kind(), occupiedTile.zoneWithId(occupant.zoneId()));
-        ZonePartitions finalPartition = builder.build();
 
         PlacedTile[] newPlacedTiles= placedTiles.clone();
+        newPlacedTiles[index] = occupiedTile.withOccupant(occupant);
 
-        PlacedTile newOccupiedTile = occupiedTile.withOccupant(occupant);
-        newPlacedTiles[index] = newOccupiedTile;
-
-
-        return new Board(newPlacedTiles, tilesIndex, finalPartition, canceledAnimals);
-
-
-
+        return new Board(newPlacedTiles, tilesIndex, builder.build(), canceledAnimals);
     }
+
+
+    /** Returns a board with the given occupant removed from it
+     *
+     * @param occupant the occupant to remove
+     * @return the board with the occupant removed
+     */
     public Board withoutOccupant(Occupant occupant) {
 
         PlacedTile tileOfOccupant = tileWithId(Zone.tileId(occupant.zoneId()));
         PlacedTile[] newPlacedTile = placedTiles.clone();
-        PlacedTile unOccupiedTile = tileOfOccupant.withNoOccupant();
+
         int index = indexFromPos(tileOfOccupant.pos());
-        newPlacedTile[index] = unOccupiedTile;
+        newPlacedTile[index] = tileOfOccupant.withNoOccupant();
 
         ZonePartitions.Builder builder = new ZonePartitions.Builder(boardZones);
         builder.removePawn(tileOfOccupant.placer(), tileOfOccupant.zoneWithId(occupant.zoneId()));
 
         return new Board(newPlacedTile, tilesIndex, builder.build(), canceledAnimals);
-
     }
 
+    /** Returns a board without occupants in the given forests and rivers
+     *
+     * @param forests the set of forests' areas
+     * @param rivers the set of rivers' areas
+     * @return the board without the occupants in the given forests or rivers
+     */
     public Board withoutGatherersOrFishersIn(Set<Area<Zone.Forest>> forests, Set<Area<Zone.River>> rivers) {
-        ZonePartitions.Builder newBoardZone = new ZonePartitions.Builder(boardZones);
-
+        ZonePartitions.Builder builder = new ZonePartitions.Builder(boardZones);
         PlacedTile[] placedTilesModified = placedTiles.clone();
-
         int[] tilesIndexModified = tilesIndex.clone();
 
         for (Area<Zone.Forest> forest : forests) {
-            newBoardZone.clearGatherers(forest);
+            builder.clearGatherers(forest);
             for (Zone.Forest zone : forest.zones()) {
-                for (int index : tilesIndexModified){
-                    if (placedTilesModified[index].idOfZoneOccupiedBy(Occupant.Kind.PAWN) == zone.id()) {
-                        placedTilesModified[index]= placedTilesModified[index].withNoOccupant();
-                    }
-                }
-
+                removePawn(tilesIndexModified, placedTilesModified, zone);
             }
         }
         for (Area<Zone.River> river : rivers) {
-            newBoardZone.clearFishers(river);
+            builder.clearFishers(river);
             for (Zone.River zone : river.zones()) {
-                for (int index : tilesIndexModified){
-                    if (placedTilesModified[index].idOfZoneOccupiedBy(Occupant.Kind.PAWN) == zone.id()) {
-                        placedTilesModified[index]= placedTilesModified[index].withNoOccupant();
-                    }
-                }
+                removePawn(tilesIndexModified, placedTilesModified, zone);
             }
         }
-
-        return new Board(placedTilesModified, tilesIndexModified, newBoardZone.build(), canceledAnimals);
+        return new Board(placedTilesModified, tilesIndexModified, builder.build(), canceledAnimals);
     }
 
-
-
+    /** Returns a board with more cancelled animals
+     *
+     * @param newlyCancelledAnimals the set of the animals to add to the cancel ones
+     * @return the board with the new canceled animals
+     */
     public Board withMoreCancelledAnimals(Set<Animal> newlyCancelledAnimals) {
         Set<Animal> newSetOfCanceledAnimals = new HashSet<>(Set.copyOf(canceledAnimals));
         newSetOfCanceledAnimals.addAll(newlyCancelledAnimals);
@@ -296,6 +394,12 @@ public class Board {
         return new Board(placedTiles, tilesIndex, boardZones, newSetOfCanceledAnimals);
     }
 
+    /** Redefines the equals method
+     * Compare all their attributes
+     *
+     * @param that the object to compare
+     * @return true if the two objects are equal, false otherwise
+     */
     @Override
     public boolean equals(Object that) {
         if (this.getClass() != that.getClass())
@@ -307,13 +411,36 @@ public class Board {
                 && this.canceledAnimals.equals(board.canceledAnimals);
     }
 
+    /** Redefines the hashCode method
+     *
+     * @return the hash code of the object
+     */
     @Override
     public int hashCode() {
         return Objects.hash(Arrays.hashCode(placedTiles), Arrays.hashCode(tilesIndex), boardZones, canceledAnimals);
     }
 
+    /** Returns the index of a tile from its position
+     *
+     * @param pos the position of the tile
+     * @return the index of the tile
+     */
     private int indexFromPos(Pos pos){
         return (REACH - pos.y()) * 25 + (REACH - pos.x());
     }
-}
 
+    /** Removes the pawn from the given zone
+     * Go through the indexes of the tiles to find the ones with the zone
+     *
+     * @param tilesIndexModified the indexes of the tiles
+     * @param placedTilesModified the placed tiles
+     * @param zone the zone to remove the pawn from
+     */
+    private void removePawn(int[] tilesIndexModified, PlacedTile[] placedTilesModified, Zone zone){
+        for (int index : tilesIndexModified){
+            if (placedTilesModified[index].idOfZoneOccupiedBy(Occupant.Kind.PAWN) == zone.id()) {
+                placedTilesModified[index]= placedTilesModified[index].withNoOccupant();
+            }
+        }
+    }
+}

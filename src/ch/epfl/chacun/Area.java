@@ -7,12 +7,12 @@ import java.util.stream.IntStream;
 /**
  * A record representing an area of a tile
  *
+ * @author Jeanne
+ * @author Guillaume
  * @param <Z> the type of the zone
  * @param zones the zones of the area
  * @param occupants the occupants of the area
  * @param openConnections the open connections of the area
- * @author Jeanne
- * @author Guillaume
  */
 public record Area<Z extends Zone>(Set<Z> zones, List<PlayerColor> occupants, int openConnections) {
 
@@ -78,15 +78,14 @@ public record Area<Z extends Zone>(Set<Z> zones, List<PlayerColor> occupants, in
      */
     public static int riverFishCount(Area<Zone.River> river) {
         Set<Zone.Lake> lakes = new HashSet<>();
-        return river.zones().stream()
-                .mapToInt(zone -> {
-                    int fishCount = zone.fishCount();
-                    if (zone.hasLake() && lakes.add(zone.lake())) {
-                        fishCount += zone.lake().fishCount();
-                    }
-                    return fishCount;
-                })
-                .sum();
+        int count = 0;
+        for (Zone.River zone : river.zones()) {
+            if (zone.hasLake() && lakes.add(zone.lake())) {
+                count += zone.lake().fishCount();
+            }
+            count += zone.fishCount();
+        }
+        return count;
     }
 
     /**

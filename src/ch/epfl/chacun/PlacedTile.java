@@ -2,15 +2,15 @@ package ch.epfl.chacun;
 
 import java.util.*;
 
-/** A registor representing a tile placed on the board
+/** A record representing a tile placed on the board
  *
+ * @author Jeanne
+ * @author Guillaume
  * @param tile the tile placed
  * @param placer the player who placed the tile
  * @param rotation the rotation of the tile
  * @param pos the position of the tile
  * @param occupant the occupant of the tile
- * @author Jeanne
- * @author Guillaume
  */
 public record PlacedTile(Tile tile, PlayerColor placer, Rotation rotation, Pos pos, Occupant occupant) {
 
@@ -64,8 +64,8 @@ public record PlacedTile(Tile tile, PlayerColor placer, Rotation rotation, Pos p
     /** Getter for the zone with the id
      *
      * @param id the id of the zone
-     * @return the zone with the id
      * @throws IllegalArgumentException if the zone with the id does not exist
+     * @return the zone with the id
      */
     public Zone zoneWithId(int id) {
         for (Zone zone : tile.zones()) {
@@ -136,25 +136,27 @@ public record PlacedTile(Tile tile, PlayerColor placer, Rotation rotation, Pos p
      * @return a set containing all the potential occupants of the tile, or an empty set if the placer is null
      */
     public Set<Occupant> potentialOccupants() {
-
-        if (placer == null) {
-            return new HashSet<>();
-        }
-
         Set<Occupant> occupantSet = new HashSet<>();
 
-        for (Zone zone : tile.zones()) {
-            if (zone instanceof Zone.Forest || zone instanceof Zone.Meadow || zone instanceof Zone.River) {
-                occupantSet.add(new Occupant(Occupant.Kind.PAWN, zone.id()));
-            }
-            if (zone instanceof Zone.River river && !river.hasLake() || zone instanceof Zone.Lake) {
-                occupantSet.add(new Occupant(Occupant.Kind.HUT, zone.id()));
+        if (placer != null) {
+            for (Zone zone : tile.zones()) {
+                if (zone instanceof Zone.Forest || zone instanceof Zone.Meadow || zone instanceof Zone.River) {
+                    occupantSet.add(new Occupant(Occupant.Kind.PAWN, zone.id()));
+                }
+                if (zone instanceof Zone.River river && !river.hasLake() || zone instanceof Zone.Lake) {
+                    occupantSet.add(new Occupant(Occupant.Kind.HUT, zone.id()));
+                }
             }
         }
         return occupantSet;
     }
 
-
+    /** Adds an occupant to the tile
+     *
+     * @param occupant the occupant to add
+     * @throws IllegalArgumentException if the tile already has an occupant
+     * @return a new PlacedTile with the occupant added
+     */
     public PlacedTile withOccupant(Occupant occupant){
         Preconditions.checkArgument(this.occupant == null);
         return new PlacedTile(this.tile, this.placer, this.rotation, this.pos, occupant);
