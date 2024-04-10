@@ -57,8 +57,7 @@ public record PlacedTile(Tile tile, PlayerColor placer, Rotation rotation, Pos p
      * @return the side of the tile
      */
     public TileSide side(Direction direction) {
-        int ordinal = direction.rotated(rotation.negated()).ordinal();
-        return tile.sides().get(ordinal);
+        return tile.sides().get(direction.rotated(rotation.negated()).ordinal());
     }
 
     /** Getter for the zone with the id
@@ -96,8 +95,8 @@ public record PlacedTile(Tile tile, PlayerColor placer, Rotation rotation, Pos p
     public Set<Zone.Forest> forestZones() {
         Set<Zone.Forest> forestSet = new HashSet<>();
         for (Zone zone : tile.zones()) {
-            if (zone instanceof Zone.Forest) {
-                forestSet.add((Zone.Forest) zone);
+            if (zone instanceof Zone.Forest forest) {
+                forestSet.add(forest);
             }
         }
         return forestSet;
@@ -110,8 +109,8 @@ public record PlacedTile(Tile tile, PlayerColor placer, Rotation rotation, Pos p
     public Set<Zone.Meadow> meadowZones() {
         Set<Zone.Meadow> meadowSet = new HashSet<>();
         for (Zone zone : tile.zones()) {
-            if (zone instanceof Zone.Meadow) {
-                meadowSet.add((Zone.Meadow) zone);
+            if (zone instanceof Zone.Meadow meadow) {
+                meadowSet.add(meadow);
             }
         }
         return meadowSet;
@@ -124,8 +123,8 @@ public record PlacedTile(Tile tile, PlayerColor placer, Rotation rotation, Pos p
     public Set<Zone.River> riverZones() {
         Set<Zone.River> riverSet = new HashSet<>();
         for (Zone zone : tile.zones()) {
-            if (zone instanceof Zone.River) {
-                riverSet.add((Zone.River) zone);
+            if (zone instanceof Zone.River river) {
+                riverSet.add(river);
             }
         }
         return riverSet;

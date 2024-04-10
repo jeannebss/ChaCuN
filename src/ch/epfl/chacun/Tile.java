@@ -38,9 +38,7 @@ public record Tile(int id, Kind kind, TileSide n, TileSide e, TileSide s, TileSi
      * @return the zones of the sides of the tile
      */
     public Set<Zone> sideZones(){
-
-        Set<Zone> zones = new java.util.HashSet<>(Set.of());
-
+        Set<Zone> zones = new HashSet<>(Set.of());
         for( TileSide tileSide : sides()){
             zones.addAll(tileSide.zones());
         }
@@ -55,10 +53,8 @@ public record Tile(int id, Kind kind, TileSide n, TileSide e, TileSide s, TileSi
         Set<Zone> zones = new HashSet<>();
         for( Zone zone : sideZones()){
             zones.add(zone);
-            if (zone instanceof Zone.River river){
-                if(river.hasLake()){
+            if (zone instanceof Zone.River river && river.hasLake()){
                     zones.add(river.lake());
-                }
             }
         }
         return zones;
