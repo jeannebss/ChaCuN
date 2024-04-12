@@ -38,7 +38,8 @@ public class Board {
      * @param boardZones the partition of the placed tiles' zones
      * @param canceledAnimals the set of canceled animals
      */
-    private Board(PlacedTile[] placedTiles, int[] tilesIndex, ZonePartitions boardZones, Set<Animal> canceledAnimals) {
+    private Board(PlacedTile[] placedTiles, int[] tilesIndex,
+                  ZonePartitions boardZones, Set<Animal> canceledAnimals) {
         this.placedTiles = placedTiles;
         this.tilesIndex = tilesIndex;
         this.boardZones = boardZones;
