@@ -303,9 +303,9 @@ public record MessageBoard(TextMaker textMaker, List<Message> messages) {
     private Map<Animal.Kind, Integer> animalsKindRepartition(Set<Animal> animals) {
         Map<Animal.Kind, Integer> animalRepartition = new HashMap<>();
         for(Animal.Kind kind : Animal.Kind.values()){
-            int count = (int) animals.stream()
+            int count = animals.stream()
                     .filter(animal -> animal.kind() == kind)
-                    .count();
+                    .toList().size();
             if(count > 0)
                 animalRepartition.put(kind, count);
         }

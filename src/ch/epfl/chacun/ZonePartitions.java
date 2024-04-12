@@ -45,41 +45,44 @@ public record ZonePartitions(ZonePartition<Zone.Forest> forests, ZonePartition<Z
          */
         public void addTile(Tile tile){
 
-            int[] sides = new int[10];
+            int[] connections = new int[10];
             for(TileSide side : tile.sides()){
                 for(Zone zone : side.zones()){
-                    sides[zone.localId()]++;
-                    if(zone instanceof Zone.River && ((Zone.River) zone).hasLake()) {
-                        sides[zone.localId()]++;
-                        sides[((Zone.River) zone).lake().localId()]++;
+                    connections[zone.localId()]++;
+                    if(zone instanceof Zone.River river && river.hasLake()) {
+                        connections[river.localId()]++;
+                        connections[river.lake().localId()]++;
                     }
                 }
             }
+
+
+            // essayer un stream()
 
             for(Zone zone : tile.zones()){
                 switch(zone){
                     case Zone.Forest forest ->{
-                        forestsBuilder.addSingleton(forest, sides[zone.localId()]);
+                        forestsBuilder.addSingleton(forest, connections[zone.localId()]);
                     }
                     case Zone.Meadow meadow ->{
-                        meadowsBuilder.addSingleton(meadow, sides[zone.localId()]);
+                        meadowsBuilder.addSingleton(meadow, connections[zone.localId()]);
                     }
                     case Zone.River river  ->{
-                        waterSystemBuilder.addSingleton(river, sides[zone.localId()]);
+                        waterSystemBuilder.addSingleton(river, connections[zone.localId()]);
 
                         if(!river.hasLake()){
-                            riversBuilder.addSingleton(river, sides[zone.localId()]);
+                            riversBuilder.addSingleton(river, connections[zone.localId()]);
                         } else{
-                            riversBuilder.addSingleton(river, sides[zone.localId()]-1);
+                            riversBuilder.addSingleton(river, connections[zone.localId()]-1);
                         }
                     }
                     case Zone.Lake lake ->
-                        waterSystemBuilder.addSingleton(lake, sides[zone.localId()]);
+                        waterSystemBuilder.addSingleton(lake, connections[zone.localId()]);
                 }
             }
 
             for(Zone zone : tile.zones()){
-                if(zone instanceof Zone.River river && ((Zone.River) zone).hasLake()){
+                if(zone instanceof Zone.River river && river.hasLake()){
                     waterSystemBuilder.union(river, river.lake());
                 }
             }
@@ -100,7 +103,8 @@ public record ZonePartitions(ZonePartition<Zone.Forest> forests, ZonePartition<Z
                         when s2 instanceof TileSide.Forest(Zone.Forest m3) -> forestsBuilder.union(m1, m3);
 
                 case TileSide.River(Zone.Meadow m1, Zone.River r1, Zone.Meadow m4)
-                    when s2 instanceof TileSide.River(Zone.Meadow meadow1, Zone.River river, Zone.Meadow meadow2) ->{
+                    when s2 instanceof TileSide.River(Zone.Meadow meadow1,
+                                                      Zone.River river, Zone.Meadow meadow2) ->{
                     riversBuilder.union(r1, river);
                     meadowsBuilder.union(m1, meadow2);
                     meadowsBuilder.union(m4, meadow1);
@@ -122,19 +126,24 @@ public record ZonePartitions(ZonePartition<Zone.Forest> forests, ZonePartition<Z
         public void addInitialOccupant(PlayerColor player, Occupant.Kind occupantKind, Zone occupiedZone){
             switch(occupiedZone) {
                 case Zone.Forest forest
-                        when occupantKind.equals(Occupant.Kind.PAWN)-> forestsBuilder.addInitialOccupant(forest, player);
+                        when occupantKind.equals(Occupant.Kind.PAWN)->
+                        forestsBuilder.addInitialOccupant(forest, player);
 
                 case Zone.Meadow meadow
-                        when occupantKind.equals(Occupant.Kind.PAWN)-> meadowsBuilder.addInitialOccupant(meadow, player);
+                        when occupantKind.equals(Occupant.Kind.PAWN)->
+                        meadowsBuilder.addInitialOccupant(meadow, player);
 
                 case Zone.River river
-                        when occupantKind.equals(Occupant.Kind.PAWN)-> riversBuilder.addInitialOccupant(river, player);
+                        when occupantKind.equals(Occupant.Kind.PAWN)->
+                        riversBuilder.addInitialOccupant(river, player);
 
                 case Zone.Water water
-                        when occupantKind.equals(Occupant.Kind.HUT)-> waterSystemBuilder.addInitialOccupant(water, player);
+                        when occupantKind.equals(Occupant.Kind.HUT) ->
+                        waterSystemBuilder.addInitialOccupant(water, player);
 
                 default -> throw new IllegalArgumentException();
             }
+
         }
 
         /** Removes the pawn of the given player from the given zone
@@ -173,7 +182,8 @@ public record ZonePartitions(ZonePartition<Zone.Forest> forests, ZonePartition<Z
          * @return the ZonePartitions record
          */
         public ZonePartitions build(){
-            return new ZonePartitions(forestsBuilder.build(),meadowsBuilder.build(),riversBuilder.build(),waterSystemBuilder.build());
+            return new ZonePartitions(forestsBuilder.build(),meadowsBuilder.build(),
+                    riversBuilder.build(),waterSystemBuilder.build());
         }
     }
 }

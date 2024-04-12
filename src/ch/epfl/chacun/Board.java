@@ -25,7 +25,11 @@ public class Board {
     public static final int REACH = 12;
 
     // An empty board
-    public static final Board EMPTY = new Board(new PlacedTile[625], new int[0], new ZonePartitions(new ZonePartition<>(), new ZonePartition<>(), new ZonePartition<>(), new ZonePartition<>()), new HashSet<>());
+    public static final Board EMPTY = new Board(
+            new PlacedTile[625],
+            new int[0],
+            ZonePartitions.EMPTY,
+            new HashSet<>());
 
     /** The constructor of the class
      *

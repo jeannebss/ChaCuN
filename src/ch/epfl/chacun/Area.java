@@ -51,16 +51,22 @@ public record Area<Z extends Zone>(Set<Z> zones, List<PlayerColor> occupants, in
      * @return the number of mushroom groups in the fores
      */
     public static int mushroomGroupCount(Area<Zone.Forest> forest) {
-        return (int) forest.zones().stream()
-                .filter(zone -> zone.kind() == Zone.Forest.Kind.WITH_MUSHROOMS)
-                .count();
+        int count = 0;
+        for (Zone.Forest zone : forest.zones()) {
+            if (zone.kind() == Zone.Forest.Kind.WITH_MUSHROOMS) {
+                count += 1;
+            }
+        }
+        return count;
     }
 
     /**
      * Get the set of animals that are in the meadow and not cancelled
+     * Use of flatMap in order to get a complete stream of every animal in different sets
      *
      * @param meadow the meadow to check
      * @param cancelledAnimals the animals to cancel
+     *
      * @return the set of animals in the meadow that are not in the cancelledAnimals set
      */
     public static Set<Animal> animals(Area<Zone.Meadow> meadow, Set<Animal> cancelledAnimals) {
@@ -108,9 +114,14 @@ public record Area<Z extends Zone>(Set<Z> zones, List<PlayerColor> occupants, in
      * @return the number of lakes in the river system
      */
     public static int lakeCount(Area<Zone.Water> riverSystem) {
-        return (int) riverSystem.zones().stream()
-                .filter(zone -> zone instanceof Zone.Lake)
-                .count();
+        int count = 0;
+        for (Zone.Water zone : riverSystem.zones()) {
+            if (zone instanceof Zone.Lake) {
+                count++;
+            }
+        }
+        return count;
+
     }
 
     /**
@@ -211,9 +222,11 @@ public record Area<Z extends Zone>(Set<Z> zones, List<PlayerColor> occupants, in
      * @return a set of the ids of the tiles forming the area
      */
     public Set<Integer> tileIds(){
-        return zones.stream()
-                .map(zone -> Zone.tileId(zone.id()))
-                .collect(Collectors.toSet());
+        Set<Integer> set = new HashSet<>();
+        for (Zone zone : zones){
+            set.add(Zone.tileId(zone.id()));
+        }
+        return set;
     }
 
     /**

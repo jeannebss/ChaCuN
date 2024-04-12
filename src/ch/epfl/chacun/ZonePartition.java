@@ -56,7 +56,7 @@ public record ZonePartition<Z extends Zone>(Set<Area<Z>> areas) {
 
         /**
          * Constructs a builder with the given zone partition
-         *
+         *"
          * @param zonePartition the zone partition to build on
          */
         public Builder(ZonePartition<Z> zonePartition){
