@@ -233,9 +233,9 @@ public record GameState(List<PlayerColor> players, TileDecks tileDecks, Tile til
         for (Area<Zone.Forest> area : newBoard.forestsClosedByLastTile()) {
             newMessageBoard=newMessageBoard.withScoredForest(area);
             for (Zone.Forest forest : area.zones()) {
-                if (forest.kind() == Zone.Forest.Kind.WITH_MENHIR) {
+                if (forest.kind()==Zone.Forest.Kind.WITH_MENHIR) {
                     newMessageBoard = newMessageBoard.withClosedForestWithMenhir(currentPlayer(), area);
-                    secondTurn = newBoard.lastPlacedTile().kind() == Tile.Kind.NORMAL;
+                    secondTurn = newBoard.lastPlacedTile().kind().equals(Tile.Kind.NORMAL);
                 }
             }
         }
@@ -254,7 +254,7 @@ public record GameState(List<PlayerColor> players, TileDecks tileDecks, Tile til
 
         if (tileToPlace != null) {
             newTileDecks = newTileDecks.withTopTileDrawn(tileToPlace.kind());
-            return new GameState(tileToPlace.kind() == Tile.Kind.NORMAL && !secondTurn? changePlayer() : players, newTileDecks, tileToPlace, newBoard, Action.PLACE_TILE, newMessageBoard);
+            return new GameState(tileToPlace.kind()==Tile.Kind.NORMAL && !secondTurn? changePlayer() : players, newTileDecks, tileToPlace, newBoard, Action.PLACE_TILE, newMessageBoard);
         }
         GameState gameState = new GameState(players, newTileDecks, null, newBoard, Action.END_GAME, newMessageBoard);
         return gameState.withFinalPointsCounted();
@@ -275,6 +275,7 @@ public record GameState(List<PlayerColor> players, TileDecks tileDecks, Tile til
         for (Area<Zone.Meadow> area : newBoard.meadowAreas()) {
 
             Set<Animal> animals = Area.animals(area, newBoard.cancelledAnimals());
+            boolean wildFirePresent = area.zoneWithSpecialPower(Zone.SpecialPower.WILD_FIRE)!=null;
 
             if (area.zoneWithSpecialPower(Zone.SpecialPower.PIT_TRAP)!=null){
                 int idOfTheTileWithSpecialPower = area.zoneWithSpecialPower(Zone.SpecialPower.PIT_TRAP).tileId();
@@ -283,15 +284,15 @@ public record GameState(List<PlayerColor> players, TileDecks tileDecks, Tile til
                         (board.tileWithId(idOfTheTileWithSpecialPower).pos(),
                                 (Zone.Meadow) area.zoneWithSpecialPower(Zone.SpecialPower.PIT_TRAP));
 
-                long tigerCount = animals.stream().
-                        filter(animal -> animal.kind() == Animal.Kind.TIGER).count();
+                long tigerCount = wildFirePresent ? 0 : animals.stream().
+                        filter(animal -> animal.kind().equals(Animal.Kind.TIGER)).count();
 
                 Set<Animal> adjacentAnimals = Area.animals(adjacentMeadow, newBoard.cancelledAnimals());
                 Set<Animal> loin = new HashSet<>(animals);
-                loin.removeIf(animal -> animal.kind() != Animal.Kind.TIGER && adjacentAnimals.contains(animal));
+                loin.removeIf(animal -> animal.kind()!=Animal.Kind.TIGER && adjacentAnimals.contains(animal));
 
                 List<Animal> canceledAnimals = Stream.concat(loin.stream(), animals.stream())
-                        .filter(animal -> animal.kind() == Animal.Kind.DEER)
+                        .filter(animal -> animal.kind()==Animal.Kind.DEER)
                         .distinct()
                         .limit(tigerCount)
                         .toList();
@@ -300,7 +301,7 @@ public record GameState(List<PlayerColor> players, TileDecks tileDecks, Tile til
 
                 newMessageBoard = newMessageBoard.withScoredPitTrap(adjacentMeadow,newBoard.cancelledAnimals());
 
-            } else if (area.zoneWithSpecialPower(Zone.SpecialPower.WILD_FIRE)==null){
+            } else if (!wildFirePresent){
                 newBoard = newBoard.withMoreCancelledAnimals(cancelAnimals(animals));
             }
             newMessageBoard = newMessageBoard.withScoredMeadow(area,newBoard.cancelledAnimals());
@@ -334,10 +335,10 @@ public record GameState(List<PlayerColor> players, TileDecks tileDecks, Tile til
     private Set<Animal> cancelAnimals(Set<Animal> animals){
         Set<Animal> animalsToCancel = new HashSet<>();
 
-        long tigerCount = animals.stream().filter(animal -> animal.kind() == Animal.Kind.TIGER).count();
+        long tigerCount = animals.stream().filter(animal -> animal.kind()==Animal.Kind.TIGER).count();
 
         animals.stream()
-                .filter(animal -> animal.kind() == Animal.Kind.DEER)
+                .filter(animal -> animal.kind()==Animal.Kind.DEER)
                 .limit(tigerCount)
                 .forEach(animalsToCancel::add);
 
