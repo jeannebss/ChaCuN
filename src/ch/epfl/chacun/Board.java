@@ -281,7 +281,7 @@ public class Board {
     public boolean couldPlaceTile(Tile tile) {
         return insertionPositions().stream()
                 .anyMatch(insertion -> Arrays.stream(Rotation.values())
-                        .anyMatch(rotation -> canAddTile(new PlacedTile(tile,null,rotation,insertion))));
+                        .anyMatch(rotation -> canAddTile(new PlacedTile(tile,null, rotation,insertion))));
     }
 
     /** Returns a board with the given tile placed on it
