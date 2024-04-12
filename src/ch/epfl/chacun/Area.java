@@ -101,9 +101,12 @@ public record Area<Z extends Zone>(Set<Z> zones, List<PlayerColor> occupants, in
      * @return the number of fish in the river system
      */
     public static int riverSystemFishCount(Area<Zone.Water> riverSystem) {
-        return riverSystem.zones.stream()
-                .mapToInt(Zone.Water::fishCount)
-                .sum();
+        int count = 0;
+        for (Zone.Water zone : riverSystem.zones) {
+            count += zone.fishCount();
+        }
+        return count;
+
     }
 
 
@@ -236,9 +239,11 @@ public record Area<Z extends Zone>(Set<Z> zones, List<PlayerColor> occupants, in
      * @return the zone with the given special power, null if there is none
      */
     public Zone zoneWithSpecialPower(Zone.SpecialPower specialPower){
-        return zones.stream()
-                .filter(zone -> zone.specialPower() != null && zone.specialPower().equals(specialPower))
-                .findFirst()
-                .orElse(null);
+        for (Zone zone : zones){
+            if (zone.specialPower() != null && zone.specialPower().equals(specialPower)){
+                return zone;
+            }
+        }
+        return null;
     }
 }
