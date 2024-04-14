@@ -1,8 +1,6 @@
 package ch.epfl.chacun;
 
-import java.util.Arrays;
-import java.util.Map;
-import java.util.Set;
+import java.util.*;
 import java.util.stream.Collectors;
 
 public final class TextMakerFr implements TextMaker {
@@ -13,11 +11,18 @@ public final class TextMakerFr implements TextMaker {
         this.playerNames=playerNames;
     }
 
-    private static String scorers(Set<PlayerColor> scorers) {
-            return scorers.stream()
-                    .sorted()
-                    .map(Object::toString)
-                    .collect(Collectors.joining(",", "{", "}"));
+
+        private String scorers(Set<PlayerColor> scorers) {
+            List<String> players = new ArrayList<>();
+            for (PlayerColor playerColor : scorers) {
+                players.add(playerNames.get(playerColor));
+            }
+            return switch (players.size()) {
+                case 0 -> "personne"; //TODO check if this is correct
+                case 1 -> players.getFirst();
+                case 2 -> String.join(" et ", players);
+                default -> STR."\{String.join(", ", players.subList(0, players.size() - 1))} et \{players.getLast()}";
+            };
         }
 
         private static String animals(Map<Animal.Kind, Integer> animals) {
@@ -28,7 +33,7 @@ public final class TextMakerFr implements TextMaker {
 
         @Override
         public String playerName(PlayerColor playerColor) {
-            return playerColor.name();
+            return playerNames.get(playerColor);
         }
 
         @Override
@@ -38,7 +43,8 @@ public final class TextMakerFr implements TextMaker {
 
         @Override
         public String playerClosedForestWithMenhir(PlayerColor player) {
-            return playerName(player);
+            System.out.println(STR."\{playerName(player)}a fermé une forêt contenant un menhir et peut donc placer une tuile menhir.");
+            return STR."\{playerName(player)}a fermé une forêt contenant un menhir et peut donc placer une tuile menhir.";
         }
 
         @Override
@@ -46,11 +52,23 @@ public final class TextMakerFr implements TextMaker {
                                           int points,
                                           int mushroomGroupCount,
                                           int tileCount) {
-            return String.join("|",
-                    scorers(scorers),
-                    points(points),
-                    String.valueOf(mushroomGroupCount),
-                    String.valueOf(tileCount));
+            String display = "";
+            if (scorers(scorers).length() == 1) {
+                 display = STR."\{scorers(scorers)}a remporté \{points} points en tant qu'occupant·e majoritaire d'une forêt composée de \{tileCount} tuiles.";
+            } else {
+                display = STR."\{scorers(scorers)}ont remporté \{points} points en tant qu'occupant·e·s majoritaires d'une forêt composée de \{tileCount} tuiles.";
+            }
+
+            if (mushroomGroupCount == 0) {
+                display += STR."et de \{mushroomGroupCount} groupe de champignons.";
+            } else if (mushroomGroupCount != 0){
+                display += STR."et de \{mushroomGroupCount} groupes de champignons.";
+            }
+            return STR. "\{scorers(scorers)} \{scorers(scorers).length() == 1 ? "a" : "ont"} remporté "+
+                   STR. "\{points} \{points > 1 ? "points" : "point"} en tant qu'occupant·e \{scorers(scorers).length() == 1 ? "  majoritaire" : "·s  majoritaires"}" +
+                    STR." d'une forêt composée de  \{tileCount} tuile \{tileCount > 1 ? "s" : ""} ." +
+                   STR. " \{mushroomGroupCount == 1 ? "et de " + mushroomGroupCount + " groupe de champignons." :
+                           STR."et de \{mushroomGroupCount} groupes de champignons."}";
         }
 
         @Override
