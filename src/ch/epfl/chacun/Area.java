@@ -235,6 +235,8 @@ public record Area<Z extends Zone>(Set<Z> zones, List<PlayerColor> occupants, in
             set.add(Zone.tileId(zone.id()));
         }
         return set;
+
+
     }
 
     /**
