@@ -17,18 +17,13 @@ public final class TextMakerFr implements TextMaker {
             for (PlayerColor playerColor : scorers) {
                 players.add(playerNames.get(playerColor));
             }
-            return switch (players.size()) {
-                case 0 -> "personne"; //TODO check if this is correct
-                case 1 -> players.getFirst();
-                case 2 -> String.join(" et ", players);
-                default -> STR."\{String.join(", ", players.subList(0, players.size() - 1))} et \{players.getLast()}";
-            };
+            return delimited(players);
         }
-
-        private static String animals(Map<Animal.Kind, Integer> animals) {
-            return Arrays.stream(Animal.Kind.values())
-                    .map(k -> animals.getOrDefault(k, 0) + "×" + k)
-                    .collect(Collectors.joining("/"));
+        private String animals(Map<Animal.Kind, Integer> animals) {
+            List<String> list = Arrays.stream(Animal.Kind.values())
+                    .map(k -> STR."\{animals.getOrDefault(k, 0)} \{k.toString().toLowerCase()}")
+                    .toList();
+            return delimited(list);
         }
 
         @Override
@@ -43,7 +38,6 @@ public final class TextMakerFr implements TextMaker {
 
         @Override
         public String playerClosedForestWithMenhir(PlayerColor player) {
-            System.out.println(STR."\{playerName(player)}a fermé une forêt contenant un menhir et peut donc placer une tuile menhir.");
             return STR."\{playerName(player)}a fermé une forêt contenant un menhir et peut donc placer une tuile menhir.";
         }
 
@@ -52,107 +46,119 @@ public final class TextMakerFr implements TextMaker {
                                           int points,
                                           int mushroomGroupCount,
                                           int tileCount) {
-            String display = "";
-            if (scorers(scorers).length() == 1) {
-                 display = STR."\{scorers(scorers)}a remporté \{points} points en tant qu'occupant·e majoritaire d'une forêt composée de \{tileCount} tuiles.";
-            } else {
-                display = STR."\{scorers(scorers)}ont remporté \{points} points en tant qu'occupant·e·s majoritaires d'une forêt composée de \{tileCount} tuiles.";
-            }
-
-            if (mushroomGroupCount == 0) {
-                display += STR."et de \{mushroomGroupCount} groupe de champignons.";
-            } else if (mushroomGroupCount != 0){
-                display += STR."et de \{mushroomGroupCount} groupes de champignons.";
-            }
-            return STR. "\{scorers(scorers)} \{scorers(scorers).length() == 1 ? "a" : "ont"} remporté "+
-                   STR. "\{points} \{points > 1 ? "points" : "point"} en tant qu'occupant·e \{scorers(scorers).length() == 1 ? "  majoritaire" : "·s  majoritaires"}" +
-                    STR." d'une forêt composée de  \{tileCount} tuile \{tileCount > 1 ? "s" : ""} ." +
-                   STR. " \{mushroomGroupCount == 1 ? "et de " + mushroomGroupCount + " groupe de champignons." :
-                           STR."et de \{mushroomGroupCount} groupes de champignons."}";
+            return scorersPlurielOrNotWithPoints(scorers,points) + scorersPlurielOrNotEnd(scorers, "d'une forêt")
+                    + tilesNumber( tileCount) + isMuschrooms(mushroomGroupCount);
         }
+
 
         @Override
         public String playersScoredRiver(Set<PlayerColor> scorers,
                                          int points,
                                          int fishCount,
                                          int tileCount) {
-            return String.join("|",
-                    scorers(scorers),
-                    points(points),
-                    String.valueOf(fishCount),
-                    String.valueOf(tileCount));
+            return scorersPlurielOrNotWithPoints(scorers,points) + scorersPlurielOrNotEnd(scorers, "d'une rivière")
+                    + tilesNumber(tileCount) + isPoisson(fishCount);
         }
 
         @Override
         public String playerScoredHuntingTrap(PlayerColor scorer,
                                               int points,
                                               Map<Animal.Kind, Integer> animals) {
-            return String.join("|",
-                    playerName(scorer),
-                    String.valueOf(points),
-                    animals(animals));
+            return STR."\{scorersPlurielOrNotWithPoints(Set.of(scorer), points)}en plaçant la fosse à pieux dans un pré dans lequel elle est entourée de\{animals(animals)}";
         }
 
         @Override
         public String playerScoredLogboat(PlayerColor scorer, int points, int lakeCount) {
-            return String.join("|",
-                    playerName(scorer),
-                    points(points),
-                    String.valueOf(lakeCount));
+            return STR. "\{scorersPlurielOrNotWithPoints(Set.of(scorer), points)}en plaçant la pirogue dans un réseau hydrographique contenant \{lakeCount} \{lakeCount>1 ? "lacs":"lac"}.";
         }
 
         @Override
         public String playersScoredMeadow(Set<PlayerColor> scorers,
                                           int points,
                                           Map<Animal.Kind, Integer> animals) {
-            return String.join(
-                    "|",
-                    scorers(scorers),
-                    points(points),
-                    animals(animals));
+            return STR."\{mixMethods(scorers,points, "d'un pré contenant")}\{animals(animals)}";
         }
 
         @Override
         public String playersScoredRiverSystem(Set<PlayerColor> scorers, int points, int fishCount) {
-            return String.join(
-                    "|",
-                    scorers(scorers),
-                    points(points),
-                    String.valueOf(fishCount));
+            return STR."\{mixMethods(scorers, points,"d'un réseau hydrographique contenant")}\{fishCount>1 ? "poissons" : "poisson"}.";
         }
 
         @Override
         public String playersScoredPitTrap(Set<PlayerColor> scorers,
                                            int points,
                                            Map<Animal.Kind, Integer> animals) {
-            return String.join("|",
-                    scorers(scorers),
-                    String.valueOf(points),
-                    animals(animals));
+            return STR."\{mixMethods(scorers, points,"d'un pré contenant la grande fosse à pieux entourée de")}\{animals(animals)}.";
+
         }
 
         @Override
         public String playersScoredRaft(Set<PlayerColor> scorers, int points, int lakeCount) {
-            return String.join("|",
-                    scorers(scorers),
-                    String.valueOf(points),
-                    String.valueOf(lakeCount));
+            return STR."\{mixMethods(scorers,points,"d'un réseau hydrographique contenant le radeau et")}\{lakeCount}\{lakeCount>1 ? "lacs" : "lac"}.";
+
+        }
+
+        private String mixMethods(Set<PlayerColor> scorers, int points, String specifixText){
+            return STR."\{scorersPlurielOrNotWithPoints(scorers, points)}\{scorersPlurielOrNotEnd(scorers, specifixText)}";
         }
 
         @Override
         public String playersWon(Set<PlayerColor> winners, int points) {
-            return String.join("|",
-                    scorers(winners),
-                    points(points));
+            return STR. "\{scorersPlurielOrNot(winners)}la partie avec \{points} \{points>1 ? "points" : "point"}!";
         }
 
         @Override
         public String clickToOccupy() {
-            return "clickToOccupy";
+            return "Cliquez sur le pion ou la hutte que vous désirez placer, ou ici pour ne pas en placer.";
         }
 
         @Override
         public String clickToUnoccupy() {
-            return "clickToUnoccupy";
+            return "Cliquez sur le pion que vous désirez reprendre, ou ici pour ne pas en reprendre.";
         }
+
+    //Private methods that construct the chaine
+    private String delimited(List<String> list){
+        return switch (list.size()) {
+            case 0 -> "personne"; //TODO check if this is correct
+            case 1 -> list.getFirst();
+            case 2 -> String.join(" et ", list);
+            default -> STR."\{String.join(", ", list.subList(0, list.size() - 1))}et\{list.getLast()}";
+        };
     }
+
+    private String scorersPlurielOrNotWithPoints(Set<PlayerColor> scorers, int points){
+        return STR."\{scorersPlurielOrNot(scorers)}\{points == 1 ? "point" : "points"}";
+    }
+
+    private String scorersPlurielOrNot(Set<PlayerColor> scorers){
+        return scorers.size()>1 ? STR. "\{scorers(scorers)}ont remporté"
+                : STR. "\{scorers(scorers)}a remporté";
+    }
+
+    private String scorersPlurielOrNotEnd(Set<PlayerColor> scorers, String specificText){
+        return scorers.size()>1 ? STR. "en tant qu'occupant·e·s majoritaires"
+                : STR. "en tant qu'occupant·e majoritaire" + specificText;
+
+    }
+
+    private String tilesNumber(int tileCount){
+        return STR."composée de\{tileCount>1 ?STR. "tuiles" : STR. "tuile"}";
+    }
+
+    private String isPoisson(int fishCount){
+        String temp = STR. "et contenant\{fishCount}";
+        if (fishCount>=1) {
+            return (fishCount > 1) ? STR."\{temp}poissons" : STR."\{temp}poisson.";
+        }
+        return ".";
+    }
+
+    private String isMuschrooms(int mushroomGroupCount) {
+        String temp = STR. "et de\{mushroomGroupCount}";
+        if (mushroomGroupCount >=1) {
+            return (mushroomGroupCount > 1) ? STR."\{temp}groupes de champignons." : STR."\{temp}groupe de champignons.";
+        }
+        return ".";
+    }
+}
