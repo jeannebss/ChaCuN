@@ -77,7 +77,7 @@ public class PlayersUI {
                             observableGamestate.map(gameState -> gameState.freeOccupantsCount(playerColor, Occupant.Kind.PAWN)< finalI ? 0.1 : 1);
                     SVGPath pawnIcon = (SVGPath) new Icon().newFor(playerColor, Occupant.Kind.HUT);
                     pawnIcon.opacityProperty().bind(pawn);
-                    hutPaths.add(pawnIcon);
+                    pawnPaths.add(pawnIcon);
                 }
 
                 textFlow.getChildren().addAll(circle,pointsText);
