@@ -46,7 +46,10 @@ public class PlayersUI {
                 Circle circle = new Circle(5,ColorMap.fillColor(playerColor));
 
                 ObservableValue<String> pointsTextO =
-                        pointsO.map((map) -> STR." \{textMaker.playerName(playerColor)} : \{map.getOrDefault(playerColor,0)} points \n");
+                        pointsO.map((map) -> {
+                            int points = map.getOrDefault(playerColor,0);
+                            return STR." \{textMaker.playerName(playerColor)} : \{points} \{points==0 ? "point" : "points"} \n";
+                        });
 
                 Text pointsText = new Text();
                 pointsText.textProperty().bind(pointsTextO);
@@ -75,7 +78,7 @@ public class PlayersUI {
                     int finalI = i;
                     ObservableValue<Double> pawn =
                             observableGamestate.map(gameState -> gameState.freeOccupantsCount(playerColor, Occupant.Kind.PAWN)< finalI ? 0.1 : 1);
-                    SVGPath pawnIcon = (SVGPath) new Icon().newFor(playerColor, Occupant.Kind.HUT);
+                    SVGPath pawnIcon = (SVGPath) new Icon().newFor(playerColor, Occupant.Kind.PAWN);
                     pawnIcon.opacityProperty().bind(pawn);
                     pawnPaths.add(pawnIcon);
                 }
