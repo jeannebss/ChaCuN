@@ -5,7 +5,7 @@ import javafx.scene.paint.Color;
 
 public class ColorMap {
 
-    public Color fillColor(PlayerColor color){
+    public static Color fillColor(PlayerColor color){
         return switch(color) {
             case PlayerColor.RED  -> Color.RED;
             case PlayerColor.BLUE -> Color.BLUE;
@@ -15,7 +15,7 @@ public class ColorMap {
         };
     }
 
-    public Color strokeColor(PlayerColor color){
+    public static Color strokeColor(PlayerColor color){
         return switch(color){
             case PlayerColor.RED  ->
                     Color.WHITE;

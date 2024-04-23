@@ -16,8 +16,8 @@ public class Icon {
         } else if (kind == Occupant.Kind.HUT) {
             svg.setContent("M -8 10 H 8 V 2 H 12 L 0 -10 L -12 2 H -8 Z");
         }
-        svg.setFill(new ColorMap().fillColor(color));
-        svg.setStroke(new ColorMap().strokeColor(color));
+        svg.setFill(ColorMap.fillColor(color));
+        svg.setStroke(ColorMap.strokeColor(color));
 
         return svg;
     }

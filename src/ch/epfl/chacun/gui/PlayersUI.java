@@ -4,16 +4,20 @@ package ch.epfl.chacun.gui;/*
  */
 
 import ch.epfl.chacun.GameState;
+import ch.epfl.chacun.Occupant;
 import ch.epfl.chacun.PlayerColor;
 import ch.epfl.chacun.TextMaker;
+import javafx.beans.property.ObjectProperty;
+import javafx.beans.property.SimpleObjectProperty;
 import javafx.beans.value.ObservableValue;
 import javafx.scene.Node;
+import javafx.scene.layout.VBox;
+import javafx.scene.shape.Circle;
+import javafx.scene.shape.SVGPath;
+import javafx.scene.text.Text;
+import javafx.scene.text.TextFlow;
 
-import java.util.HashMap;
-import java.util.HashSet;
-import java.util.Map;
-import java.util.Set;
-import java.util.stream.Collectors;
+import java.util.*;
 
 public class PlayersUI {
 
@@ -21,41 +25,82 @@ public class PlayersUI {
 
     public static Node create(ObservableValue<GameState> observableGamestate, TextMaker textMaker){
 
-        Set<PlayerColor> playersInGame= new HashSet<>();
+        VBox vbox = new VBox();
+        vbox.getStylesheets().add("/players.css");
+        vbox.setId("players");
+
+        List<TextFlow> allTextFlows = new ArrayList<>();
+
+        // Valeur observable contenant les points des joueurs
+        ObservableValue<Map<PlayerColor, Integer>> pointsO = observableGamestate.map(gameState -> gameState.messageBoard().points());
+
+        List<PlayerColor> playersInGame= new ArrayList<>();
+
         for (PlayerColor playerColor : PlayerColor.ALL){
             if (textMaker.playerName(playerColor)!=null){
-            playersInGame.add(playerColor);
+                playersInGame.add(playerColor);
+
+                TextFlow textFlow = new TextFlow();
+                textFlow.getStyleClass().add("player");
+
+                Circle circle = new Circle(5,ColorMap.fillColor(playerColor));
+
+                ObservableValue<String> pointsTextO =
+                        pointsO.map((map) -> STR." \{textMaker.playerName(playerColor)} : \{map.getOrDefault(playerColor,0)} points \n");
+
+                Text pointsText = new Text();
+                pointsText.textProperty().bind(pointsTextO);
+
+                List<SVGPath> hutPaths = new ArrayList<>();
+                for (int i=1;i<=3;++i){
+                    int finalI = i;
+                    ObservableValue<Double> hut =
+                            observableGamestate.map(gameState -> gameState.freeOccupantsCount(playerColor, Occupant.Kind.HUT)< finalI ? 0.1 : 1);
+                    SVGPath hutIcon = (SVGPath) new Icon().newFor(playerColor, Occupant.Kind.HUT);
+                    hutIcon.opacityProperty().bind(hut);
+                    hutPaths.add(hutIcon);
+                }
+
+                /**
+                ObjectProperty<SVGPath> pawn1Property = new SimpleObjectProperty<>();
+                pawn1Property.set(hut1);
+                pawn1Property.addListener((o,oldHut,newHut) -> hut1.);
+                 */
+
+                Text spaceText = new Text("   ");
+                allTextFlows.add(textFlow);
+
+                List<SVGPath> pawnPaths = new ArrayList<>();
+                for (int i=1;i<=5;++i){
+                    int finalI = i;
+                    ObservableValue<Double> pawn =
+                            observableGamestate.map(gameState -> gameState.freeOccupantsCount(playerColor, Occupant.Kind.PAWN)< finalI ? 0.1 : 1);
+                    SVGPath pawnIcon = (SVGPath) new Icon().newFor(playerColor, Occupant.Kind.HUT);
+                    pawnIcon.opacityProperty().bind(pawn);
+                    hutPaths.add(pawnIcon);
+                }
+
+                textFlow.getChildren().addAll(circle,pointsText);
+                textFlow.getChildren().addAll(hutPaths);
+                textFlow.getChildren().add(spaceText);
+                textFlow.getChildren().addAll(pawnPaths);
+
+                //hut1,hut2,hut3,pawn1,pawn2,pawn3,pawn4,pawn5
+                //ObservableValue<Occupant> occupant = observableGamestate.map(gameState -> {} );
+
             }
         }
 
-        /**Alternative qui d'après Jakub est moins bien
-        Set<PlayerColor> playersInGame =PlayerColor.ALL.stream()
-                .filter(playerColor -> textMaker.playerName(playerColor)!=null)
-                .collect(Collectors.toSet());
-         */
+        vbox.getChildren().addAll(allTextFlows);
 
-
+        //TODO pas très beau, voir si on peut pas directement le lier à l'instance de TextFlow
         ObservableValue<PlayerColor> currentPlayerO = observableGamestate.map(GameState::currentPlayer);
-
-        currentPlayerO.addListener((o, oldPlayer, newPlayer) ->
-                System.out.println(newPlayer));
-
-        /**
-        // Valeur observable contenant les points des joueurs
-        ObservableValue<Map<PlayerColor, Integer>> pointsO = observableGamestate.map(...));
-
-        for (PlayerColor p: PlayerColor.ALL) {
-            // Valeur observable contenant le texte des points
-            // du joueur de couleur `p` (p.ex. "Dalia : 5 points")
-            ObservableValue<String> pointsTextO =
-                    pointsO.map(…);
-
-            // Nœud JavaFX affichant le nom et les points du joueur
-            // de couleur `p` (mis à jour automatiquement !)
-            Text pointsText = new Text();
-            pointsText.textProperty().bind(pointsTextO);
-
-            */
-        return null;
+        currentPlayerO.addListener((o, oldPlayer, newPlayer) -> {
+            for (int i = 0; i < playersInGame.size(); ++i) {
+                if (playersInGame.get(i)== oldPlayer) allTextFlows.get(i).getStyleClass().remove("current");
+                else if (playersInGame.get(i) == newPlayer) allTextFlows.get(i).getStyleClass().add("current");
+            }
+        });
+        return vbox;
     }
 }
