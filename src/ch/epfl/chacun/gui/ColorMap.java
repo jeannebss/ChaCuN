@@ -29,11 +29,4 @@ public class ColorMap {
                     Color.WHITE;
         };
     }
-
-
-
-
-
-
-
 }

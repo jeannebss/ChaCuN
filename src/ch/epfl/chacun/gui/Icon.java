@@ -7,6 +7,7 @@ import javafx.scene.paint.Color;
 import javafx.scene.shape.SVGPath;
 
 public class Icon {
+
     public Node newFor(PlayerColor color, Occupant.Kind kind){
 
         SVGPath svg = new SVGPath();
