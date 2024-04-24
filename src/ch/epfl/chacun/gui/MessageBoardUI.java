@@ -7,9 +7,16 @@ import ch.epfl.chacun.MessageBoard;
 import javafx.beans.property.ObjectProperty;
 import javafx.beans.value.ObservableValue;
 import javafx.scene.Node;
+import javafx.scene.control.ScrollPane;
+import javafx.scene.layout.VBox;
+import javafx.scene.text.Text;
 
+import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
+
+import static ch.epfl.chacun.gui.ImageLoader.LARGE_TILE_FIT_SIZE;
+import static javafx.application.Platform.runLater;
 
 public class MessageBoardUI {
 
@@ -17,10 +24,24 @@ public class MessageBoardUI {
 
     public static Node create(ObservableValue<List<MessageBoard.Message>> observableMessages, ObjectProperty<Set<Integer>> tilesToHighlight){
 
-        //observableMessages.addListener((o,oldMessages,newMessages) -> {newMessages.})
+        VBox vbox = new VBox();
 
+        ScrollPane messageScrollPane = new ScrollPane(vbox);
+        runLater(() -> messageScrollPane.setVvalue(1));
+        messageScrollPane.setId("message-board");
+        messageScrollPane.getStylesheets().add("message-board.css");
 
-        //TODO par defaut
-        return null;
+        observableMessages.addListener((o,oldList,newList) -> {
+            newList.removeAll(oldList);
+            for (MessageBoard.Message message : newList){
+                Text text = new Text(message.text());
+                text.setWrappingWidth(LARGE_TILE_FIT_SIZE);
+                text.setOnMouseEntered(event -> tilesToHighlight.setValue(message.tileIds()));
+                text.setOnMouseExited(event -> tilesToHighlight.setValue(new HashSet<>()));
+                vbox.getChildren().add(text);
+            }
+        });
+
+        return vbox;
     }
 }
