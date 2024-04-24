@@ -5,7 +5,6 @@ package ch.epfl.chacun.gui;/*
 
 
 import ch.epfl.chacun.*;
-import ch.epfl.chacun.gui.PlayersUI;
 import javafx.application.Application;
 import javafx.beans.property.SimpleObjectProperty;
 import javafx.scene.Scene;
