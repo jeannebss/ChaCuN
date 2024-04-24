@@ -45,7 +45,7 @@ public class DecksUI {
         hbox.setId("decks");
 
         StackPane stackPaneNORMALTiles = new StackPane();
-        ImageView imageViewNORMALTiles = new ImageView();
+        ImageView imageViewNORMALTiles = new ImageView("/256/NORMAL.jpg");
         imageViewNORMALTiles.setId("NORMAL");
 
         Text textNORMALTilesLeft = new Text(remainingTilesNORMAL.getValue().toString());
@@ -53,7 +53,7 @@ public class DecksUI {
 
 
         StackPane stackPaneMENHIRTiles = new StackPane();
-        ImageView imageViewMENHIRTiles = new ImageView();
+        ImageView imageViewMENHIRTiles = new ImageView("/256/MENHIR.jpg");
         imageViewMENHIRTiles.setId("MENHIR");
 
         Text textMENHIRTilesLeft = new Text(remainingTilesMENHIR.getValue().toString());
