@@ -16,6 +16,7 @@ import javafx.scene.text.Text;
 import java.util.function.Consumer;
 
 import static ch.epfl.chacun.gui.ImageLoader.LARGE_TILE_FIT_SIZE;
+import static ch.epfl.chacun.gui.ImageLoader.LARGE_TILE_PIXEL_SIZE;
 
 public class DecksUI {
 
@@ -34,15 +35,20 @@ public class DecksUI {
         stackPaneTileToPlace.setId("next-tile");
 
         ImageView imageView = new ImageView(ImageLoader.largeImageForTile(tileToPlace.getValue().id()));
-        imageView.setFitHeight(LARGE_TILE_FIT_SIZE);
-        imageView.setFitWidth(LARGE_TILE_FIT_SIZE);
+        imageView.setFitHeight(LARGE_TILE_PIXEL_SIZE);
+        imageView.setFitWidth(LARGE_TILE_PIXEL_SIZE);
 
         Text text = new Text(textToDisplay.getValue());
-        text.setWrappingWidth( 80.0 / 100 * LARGE_TILE_FIT_SIZE);
+        text.setWrappingWidth( 0.8 * LARGE_TILE_PIXEL_SIZE);
 
-        text.visibleProperty().bind(textToDisplay.map(textToDisplayValue ->!textToDisplay.getValue().isEmpty()));
+        text.visibleProperty().bind(textToDisplay.map(textToDisplayValue -> !textToDisplay.getValue().isEmpty()));
+        stackPaneTileToPlace.visibleProperty().bind(tileToPlace.map(tileToPlaceValue -> textToDisplay.getValue().isEmpty()));
 
-        text.setOnMouseClicked(event -> eventHandler.accept(null));
+        text.setOnMouseClicked(event -> {
+            eventHandler.accept(null);
+            System.out.println("zizi");
+        });
+
         stackPaneTileToPlace.getChildren().addAll(imageView,text);
 
 
