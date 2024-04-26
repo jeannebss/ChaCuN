@@ -79,20 +79,28 @@ public class PlayersUI {
                     pawnIcon.opacityProperty().bind(pawn);
                     textFlow.getChildren().add(pawnIcon);
                 }
+
                 //hut1,hut2,hut3,pawn1,pawn2,pawn3,pawn4,pawn5
                 //ObservableValue<Occupant> occupant = observableGamestate.map(gameState -> {} );
 
+                ObservableValue<PlayerColor> currentPlayerO = observableGamestate.map(GameState::currentPlayer);
+                currentPlayerO.addListener((o, oldPlayer, newPlayer) -> {
+
+                        if (playerColor == newPlayer)
+                            textFlow.getStyleClass().add("current");
+                        else if (playerColor == oldPlayer)
+                            textFlow.getStyleClass().remove("current");
+
+                });
+
                 vbox.getChildren().add(textFlow);
+
+
+
             }
         }
         //TODO pas très beau, voir si on peut pas directement le lier à l'instance de TextFlow
-        ObservableValue<PlayerColor> currentPlayerO = observableGamestate.map(GameState::currentPlayer);
-        currentPlayerO.addListener((o, oldPlayer, newPlayer) -> {
-            for (int i = 0; i < playersInGame.size(); ++i) {
-                if (playersInGame.get(i)== oldPlayer) vbox.getChildren().get(i).getStyleClass().remove("current");
-                else if (playersInGame.get(i) == newPlayer) vbox.getChildren().get(i).getStyleClass().add("current");
-            }
-        });
+
         return vbox;
     }
 }
