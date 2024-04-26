@@ -30,43 +30,42 @@ public class PlayersUI {
         vbox.setId("players");
 
         // Valeur observable contenant les points des joueurs
-        ObservableValue<Map<PlayerColor, Integer>> pointsO = observableGamestate.map(gameState -> gameState.messageBoard().points());
+        ObservableValue<Map<PlayerColor, Integer>> playersPoints = observableGamestate.map(gameState -> gameState.messageBoard().points());
 
-        List<PlayerColor> playersInGame= new ArrayList<>();
+        List<PlayerColor> playersInGame = new ArrayList<>();
 
         for (PlayerColor playerColor : PlayerColor.ALL){
-            if (textMaker.playerName(playerColor)!=null){
+            if (textMaker.playerName(playerColor) != null){
                 playersInGame.add(playerColor);
 
                 TextFlow textFlow = new TextFlow();
                 textFlow.getStyleClass().add("player");
 
-                Circle circle = new Circle(5,ColorMap.fillColor(playerColor));
+                Circle circle = new Circle(5, ColorMap.fillColor(playerColor));
 
-                ObservableValue<String> pointsTextO =
-                        pointsO.map((map) -> {
+                ObservableValue<String> pointsText = playersPoints.map((map) -> {
                             int points = map.getOrDefault(playerColor,0);
-                            return STR." \{textMaker.playerName(playerColor)} : \{points} \{points==0 ? "point" : "points"} \n";
+                            return STR." \{textMaker.playerName(playerColor)} : \{points} \{points == 0 || points == 1 ? "point" : "points"} \n";
                         });
 
-                Text pointsText = new Text();
-                pointsText.textProperty().bind(pointsTextO);
+                Text textForPoints = new Text();
+                textForPoints.textProperty().bind(pointsText);
 
-                textFlow.getChildren().addAll(circle,pointsText);
+                textFlow.getChildren().addAll(circle,textForPoints);
 
-                for (int i=1;i<=3;++i){
-                    int finalI = i;
+                for (int i = 1; i <= 3; ++i){
+                    int valueI = i;
                     ObservableValue<Double> hut =
-                            observableGamestate.map(gameState -> gameState.freeOccupantsCount(playerColor, Occupant.Kind.HUT)< finalI ? 0.1 : 1);
+                            observableGamestate.map(gameState -> gameState.freeOccupantsCount(playerColor, Occupant.Kind.HUT)< valueI ? 0.1 : 1);
                     SVGPath hutIcon = (SVGPath) new Icon().newFor(playerColor, Occupant.Kind.HUT);
                     hutIcon.opacityProperty().bind(hut);
                     textFlow.getChildren().add(hutIcon);
                 }
 
                 /**
-                ObjectProperty<SVGPath> pawn1Property = new SimpleObjectProperty<>();
-                pawn1Property.set(hut1);
-                pawn1Property.addListener((o,oldHut,newHut) -> hut1.);
+                 ObjectProperty<SVGPath> pawn1Property = new SimpleObjectProperty<>();
+                 pawn1Property.set(hut1);
+                 pawn1Property.addListener((o,oldHut,newHut) -> hut1.);
                  */
 
                 Text spaceText = new Text("   ");

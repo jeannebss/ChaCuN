@@ -21,7 +21,11 @@ public class DecksUI {
 
     private DecksUI(){}
 
-    public static Node create(ObservableValue<Tile> tileToPlace,ObservableValue<Integer> remainingTilesNORMAL, ObservableValue<Integer> remainingTilesMENHIR,ObservableValue<String> textToDisplay, Consumer<Occupant> eventHandler){
+    public static Node create(ObservableValue<Tile> tileToPlace,
+                              ObservableValue<Integer> remainingTilesNORMAL,
+                              ObservableValue<Integer> remainingTilesMENHIR,
+                              ObservableValue<String> textToDisplay,
+                              Consumer<Occupant> eventHandler){
 
         VBox vbox = new VBox();
         vbox.getStylesheets().add("decks.css");
@@ -34,8 +38,10 @@ public class DecksUI {
         imageView.setFitWidth(LARGE_TILE_FIT_SIZE);
 
         Text text = new Text(textToDisplay.getValue());
-        text.setWrappingWidth( 80.0/100*LARGE_TILE_FIT_SIZE);
+        text.setWrappingWidth( 80.0 / 100 * LARGE_TILE_FIT_SIZE);
+
         text.visibleProperty().bind(textToDisplay.map(textToDisplayValue ->!textToDisplay.getValue().isEmpty()));
+
         text.setOnMouseClicked(event -> eventHandler.accept(null));
         stackPaneTileToPlace.getChildren().addAll(imageView,text);
 
@@ -59,7 +65,9 @@ public class DecksUI {
         Text textMENHIRTilesLeft = new Text(remainingTilesMENHIR.getValue().toString());
         stackPaneMENHIRTiles.getChildren().addAll(imageViewMENHIRTiles,textMENHIRTilesLeft);
 
-        vbox.getChildren().addAll(stackPaneTileToPlace,hbox);
+        hbox.getChildren().addAll(stackPaneNORMALTiles, stackPaneMENHIRTiles);
+
+        vbox.getChildren().addAll(hbox, stackPaneTileToPlace);
         return vbox;
     }
 }
