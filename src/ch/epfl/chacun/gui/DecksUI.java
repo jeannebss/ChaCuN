@@ -38,16 +38,18 @@ public class DecksUI {
         imageView.setFitHeight(LARGE_TILE_PIXEL_SIZE);
         imageView.setFitWidth(LARGE_TILE_PIXEL_SIZE);
 
-        Text text = new Text(textToDisplay.getValue());
+        Text text = new Text();
+        text.textProperty().bind(textToDisplay);
+
+        text.visibleProperty().bind(textToDisplay.map(textToDisplayValue -> !textToDisplayValue.isEmpty()));
+        imageView.visibleProperty().bind(textToDisplay.map(String::isEmpty));
+
+
         text.setWrappingWidth( 0.8 * LARGE_TILE_PIXEL_SIZE);
 
-        text.visibleProperty().bind(textToDisplay.map(textToDisplayValue -> !textToDisplay.getValue().isEmpty()));
-        stackPaneTileToPlace.visibleProperty().bind(tileToPlace.map(tileToPlaceValue -> textToDisplay.getValue().isEmpty()));
 
-        text.setOnMouseClicked(event -> {
-            eventHandler.accept(null);
-            System.out.println("zizi");
-        });
+
+        text.setOnMouseClicked(event -> eventHandler.accept(null));
 
         stackPaneTileToPlace.getChildren().addAll(imageView,text);
 
