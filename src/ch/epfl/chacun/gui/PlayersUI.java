@@ -71,7 +71,7 @@ public class PlayersUI {
                 Text spaceText = new Text("   ");
                 textFlow.getChildren().add(spaceText);
 
-                for (int i=1;i<=5;++i){
+                for (int i = 1; i <= 5; ++i){
                     int finalI = i;
                     ObservableValue<Double> pawn =
                             observableGamestate.map(gameState -> gameState.freeOccupantsCount(playerColor, Occupant.Kind.PAWN)< finalI ? 0.1 : 1);
@@ -84,8 +84,8 @@ public class PlayersUI {
                 //ObservableValue<Occupant> occupant = observableGamestate.map(gameState -> {} );
 
                 ObservableValue<PlayerColor> currentPlayerO = observableGamestate.map(GameState::currentPlayer);
-                currentPlayerO.addListener((o, oldPlayer, newPlayer) -> {
 
+                currentPlayerO.addListener((o, oldPlayer, newPlayer) -> {
                         if (playerColor == newPlayer)
                             textFlow.getStyleClass().add("current");
                         else if (playerColor == oldPlayer)
@@ -99,7 +99,7 @@ public class PlayersUI {
 
             }
         }
-        //TODO pas très beau, voir si on peut pas directement le lier à l'instance de TextFlow
+
 
         return vbox;
     }
