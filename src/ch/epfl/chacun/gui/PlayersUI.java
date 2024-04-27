@@ -33,17 +33,11 @@ public class PlayersUI {
         // Valeur observable contenant les points des joueurs
         ObservableValue<Map<PlayerColor, Integer>> playersPoints = observableGameState.map(gameState -> gameState.messageBoard().points());
 
-        //List<PlayerColor> playersInGame = new ArrayList<>();
 
         ObservableValue<PlayerColor> currentPlayerO = observableGameState.map(GameState::currentPlayer);
-        currentPlayerO.addListener((o, oldPlayer, newPlayer) -> {
-            System.out.println(oldPlayer + "get changed by" +newPlayer);
-        });
-
 
         for (PlayerColor playerColor : PlayerColor.ALL){
             if (textMaker.playerName(playerColor) != null){
-                //playersInGame.add(playerColor);
 
                 TextFlow textFlow = new TextFlow();
                 textFlow.getStyleClass().add("player");
@@ -99,9 +93,6 @@ public class PlayersUI {
                 });
 
                 vbox.getChildren().add(textFlow);
-
-
-
             }
         }
         return vbox;
