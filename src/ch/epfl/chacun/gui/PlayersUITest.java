@@ -47,22 +47,21 @@ public final class PlayersUITest extends Application {
                         tileDecks,
                         textMaker);
 
-
-
-        gameState = gameState.withStartingTilePlaced();
-        gameState = gameState.withPlacedTile(new PlacedTile(Tiles.TILES.get(54), gameState.currentPlayer(),
-                Rotation.NONE, new Pos(1, 0)));
-        gameState = gameState.withNewOccupant(new Occupant(Occupant.Kind.PAWN, 54_0));
-
-        gameState = gameState.withPlacedTile(new PlacedTile(Tiles.TILES.getFirst(), gameState.currentPlayer(),
-                Rotation.RIGHT, new Pos(-1, 0)));
-        gameState = gameState.withNewOccupant(new Occupant(Occupant.Kind.PAWN, 1));
-
-
-
         var gameStateO = new SimpleObjectProperty<>(gameState);
 
         var playersNode = PlayersUI.create(gameStateO, textMaker);
+
+
+
+        gameStateO.set(gameStateO.get().withStartingTilePlaced());
+        gameStateO.set(gameStateO.get().withPlacedTile(new PlacedTile(Tiles.TILES.get(54), gameStateO.get().currentPlayer(),
+                Rotation.NONE, new Pos(1, 0))));
+        gameStateO.set(gameStateO.get().withNewOccupant(new Occupant(Occupant.Kind.PAWN, 54_0)));
+
+        gameStateO.set(gameStateO.get().withPlacedTile(new PlacedTile(Tiles.TILES.getFirst(), gameStateO.get().currentPlayer(),
+                Rotation.RIGHT, new Pos(-1, 0))));
+        gameStateO.set(gameStateO.get().withNewOccupant(new Occupant(Occupant.Kind.PAWN, 1)));
+
         var rootNode = new BorderPane(playersNode);
         primaryStage.setScene(new Scene(rootNode));
 

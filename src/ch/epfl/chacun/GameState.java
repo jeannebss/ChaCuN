@@ -80,7 +80,6 @@ public record GameState(List<PlayerColor> players, TileDecks tileDecks, Tile til
      */
     public Set<Occupant> lastTilePotentialOccupants(){
         Preconditions.checkArgument(board != Board.EMPTY);
-
         Set<Occupant> potentialOccupants = new HashSet<>();
         for (Occupant occupant : board.lastPlacedTile().potentialOccupants()) {
 

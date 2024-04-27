@@ -7,6 +7,7 @@ import ch.epfl.chacun.GameState;
 import ch.epfl.chacun.Occupant;
 import ch.epfl.chacun.PlayerColor;
 import ch.epfl.chacun.TextMaker;
+import javafx.beans.Observable;
 import javafx.beans.property.ObjectProperty;
 import javafx.beans.property.SimpleObjectProperty;
 import javafx.beans.value.ObservableValue;
@@ -23,20 +24,26 @@ public class PlayersUI {
 
     private PlayersUI(){}
 
-    public static Node create(ObservableValue<GameState> observableGamestate, TextMaker textMaker){
+    public static Node create(ObservableValue<GameState> observableGameState, TextMaker textMaker){
 
         VBox vbox = new VBox();
         vbox.getStylesheets().add("/players.css");
         vbox.setId("players");
 
         // Valeur observable contenant les points des joueurs
-        ObservableValue<Map<PlayerColor, Integer>> playersPoints = observableGamestate.map(gameState -> gameState.messageBoard().points());
+        ObservableValue<Map<PlayerColor, Integer>> playersPoints = observableGameState.map(gameState -> gameState.messageBoard().points());
 
-        List<PlayerColor> playersInGame = new ArrayList<>();
+        //List<PlayerColor> playersInGame = new ArrayList<>();
+
+        ObservableValue<PlayerColor> currentPlayerO = observableGameState.map(GameState::currentPlayer);
+        currentPlayerO.addListener((o, oldPlayer, newPlayer) -> {
+            System.out.println(oldPlayer + "get changed by" +newPlayer);
+        });
+
 
         for (PlayerColor playerColor : PlayerColor.ALL){
             if (textMaker.playerName(playerColor) != null){
-                playersInGame.add(playerColor);
+                //playersInGame.add(playerColor);
 
                 TextFlow textFlow = new TextFlow();
                 textFlow.getStyleClass().add("player");
@@ -56,7 +63,7 @@ public class PlayersUI {
                 for (int i = 1; i <= 3; ++i){
                     int valueI = i;
                     ObservableValue<Double> hut =
-                            observableGamestate.map(gameState -> gameState.freeOccupantsCount(playerColor, Occupant.Kind.HUT)< valueI ? 0.1 : 1);
+                            observableGameState.map(gameState -> gameState.freeOccupantsCount(playerColor, Occupant.Kind.HUT)< valueI ? 0.1 : 1);
                     SVGPath hutIcon = (SVGPath) new Icon().newFor(playerColor, Occupant.Kind.HUT);
                     hutIcon.opacityProperty().bind(hut);
                     textFlow.getChildren().add(hutIcon);
@@ -74,7 +81,7 @@ public class PlayersUI {
                 for (int i = 1; i <= 5; ++i){
                     int finalI = i;
                     ObservableValue<Double> pawn =
-                            observableGamestate.map(gameState -> gameState.freeOccupantsCount(playerColor, Occupant.Kind.PAWN)< finalI ? 0.1 : 1);
+                            observableGameState.map(gameState -> gameState.freeOccupantsCount(playerColor, Occupant.Kind.PAWN)< finalI ? 0.1 : 1);
                     SVGPath pawnIcon = (SVGPath) new Icon().newFor(playerColor, Occupant.Kind.PAWN);
                     pawnIcon.opacityProperty().bind(pawn);
                     textFlow.getChildren().add(pawnIcon);
@@ -82,14 +89,12 @@ public class PlayersUI {
 
                 //hut1,hut2,hut3,pawn1,pawn2,pawn3,pawn4,pawn5
                 //ObservableValue<Occupant> occupant = observableGamestate.map(gameState -> {} );
-
-                ObservableValue<PlayerColor> currentPlayerO = observableGamestate.map(GameState::currentPlayer);
-
                 currentPlayerO.addListener((o, oldPlayer, newPlayer) -> {
-                        if (playerColor == newPlayer)
-                            textFlow.getStyleClass().add("current");
-                        else if (playerColor == oldPlayer)
+                        if (playerColor == newPlayer){
+                            textFlow.getStyleClass().add("current");}
+                        else if (playerColor == oldPlayer) {
                             textFlow.getStyleClass().remove("current");
+                        }
 
                 });
 
@@ -99,8 +104,6 @@ public class PlayersUI {
 
             }
         }
-
-
         return vbox;
     }
 }
