@@ -11,6 +11,7 @@ import javafx.scene.control.ScrollPane;
 import javafx.scene.layout.VBox;
 import javafx.scene.text.Text;
 
+import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
@@ -32,8 +33,11 @@ public class MessageBoardUI {
         messageScrollPane.getStylesheets().add("message-board.css");
 
         observableMessages.addListener((o,oldList,newList) -> {
-            newList.removeAll(oldList);
-            for (MessageBoard.Message message : newList){
+            List<MessageBoard.Message> mutableOldList = new ArrayList<>(oldList);
+            List<MessageBoard.Message> mutableNewList = new ArrayList<>(newList);
+
+            mutableNewList.removeAll(mutableOldList);
+            for (MessageBoard.Message message : mutableNewList){
                 Text text = new Text(message.text());
                 text.setWrappingWidth(LARGE_TILE_FIT_SIZE);
                 text.setOnMouseEntered(event -> tilesToHighlight.setValue(message.tileIds()));
