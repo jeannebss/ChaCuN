@@ -70,11 +70,28 @@ public class BoardUI {
                 ObservableValue<PlacedTile> observableTile = observableGameState.map(gameState -> gameState.board().tileAt(new Pos(finalX, finalY)));
                 observableTile.addListener((o,oldTile,newTile) -> {
                     if (newTile != null){
-                        if (observableOccupants.getValue().add(newTile.occupant())) {
+                        if(observableGameState.getValue().tileToPlace().equals(newTile)){
+                            for(Occupant potential : newTile.potentialOccupants()){
+                                SVGPath tempPath = (SVGPath) new Icon().newFor(observableGameState.getValue().currentPlayer(), potential.kind());
+                                if(potential.kind().equals(Occupant.Kind.PAWN))
+                                    tempPath.setId(STR. "pawn\{newTile.id()}");
+                                else
+                                    tempPath.setId(STR. "hut\{newTile.id()}");
+                                tempPath.visibleProperty().bind(observableGameState.map(tile ->
+                                        tile.equals(observableGameState.getValue().tileToPlace())));
+                                group.getChildren().add(tempPath);
+                                tempPath.setOnMouseClicked(event -> rotationConsume.accept(Rotation.NONE));// TODO faut mettre l'occuapnt mais j'arrive pas
+                            }
+                        }
+                        else if (observableOccupants.getValue().add(newTile.occupant())) {
                             SVGPath path = (SVGPath) new Icon().newFor(newTile.placer(), newTile.occupant().kind());
-                            path.setId(STR. "pawn\{newTile.id()}");
+                            if(newTile.occupant().kind().equals(Occupant.Kind.PAWN))
+                                path.setId(STR. "pawn\{newTile.id()}");
+                            else
+                                path.setId(STR. "hut\{newTile.id()}");
                             group.getChildren().add(path);
                         }
+
                     }
                 });
 
@@ -89,8 +106,13 @@ public class BoardUI {
                 });
 
                 gridPane.getChildren().add(group);
+
+
+
             }
         }
+
+
 
 
         return scrollPane;
