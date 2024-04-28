@@ -54,7 +54,7 @@ public class BoardUI {
         // TODO je pense qu'il faut soit faire un map avec un observable soit le mettre en listener pour
         // TODO pas que ca doive chercher toutes les images d'un coup et que ca perde beaucoup de temps.
         Map<Integer, Image> cache = Map.of();
-        for(int i = 0; i < 94; i ++)
+        for(int i : observableIds.getValue())
             cache.put(i, ImageLoader.normalImageForTile(i));
 
 
@@ -69,14 +69,25 @@ public class BoardUI {
                 int finalX = x;
                 ObservableValue<PlacedTile> observableTile = observableGameState.map(gameState -> gameState.board().tileAt(new Pos(finalX, finalY)));
                 observableTile.addListener((o,oldTile,newTile) -> {
-                    if (newTile!=null){
-                        if (newTile.occupant()!=null) {
-                            Node node = new Icon().newFor(newTile.placer(), newTile.occupant().kind());
-                            node.setId(STR. "pawn\{newTile.id()}");
-                            group.getChildren().add(node);
+                    if (newTile != null){
+                        if (observableOccupants.getValue().add(newTile.occupant())) {
+                            SVGPath path = (SVGPath) new Icon().newFor(newTile.placer(), newTile.occupant().kind());
+                            path.setId(STR. "pawn\{newTile.id()}");
+                            group.getChildren().add(path);
                         }
                     }
                 });
+
+                observableTile.addListener((o,oldTile,newTile) -> {
+                    if(newTile != null){
+                        for(Animal animal : observableGameState.getValue().board().cancelledAnimals()) {
+                            ImageView cancelled = new ImageView(STR."marker\{animal.id()}");
+                            cancelled.getStyleClass().add("marker");
+                            group.getChildren().add(cancelled);
+                        }
+                    }
+                });
+
                 gridPane.getChildren().add(group);
             }
         }
