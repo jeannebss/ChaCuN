@@ -34,7 +34,7 @@ public class PlayersUI {
         ObservableValue<Map<PlayerColor, Integer>> playersPoints = observableGameState.map(gameState -> gameState.messageBoard().points());
 
 
-        ObservableValue<PlayerColor> currentPlayerO = observableGameState.map(GameState::currentPlayer);
+
 
         for (PlayerColor playerColor : PlayerColor.ALL){
             if (textMaker.playerName(playerColor) != null){
@@ -81,8 +81,9 @@ public class PlayersUI {
                     textFlow.getChildren().add(pawnIcon);
                 }
 
-                //hut1,hut2,hut3,pawn1,pawn2,pawn3,pawn4,pawn5
-                //ObservableValue<Occupant> occupant = observableGamestate.map(gameState -> {} );
+
+                ObservableValue<PlayerColor> currentPlayerO = observableGameState.map(GameState::currentPlayer);
+
                 currentPlayerO.addListener((o, oldPlayer, newPlayer) -> {
                         if (playerColor == newPlayer){
                             textFlow.getStyleClass().add("current");}

@@ -60,7 +60,7 @@ public final class PlayersUITest extends Application {
 
         gameStateO.set(gameStateO.get().withPlacedTile(new PlacedTile(Tiles.TILES.getFirst(), gameStateO.get().currentPlayer(),
                 Rotation.RIGHT, new Pos(-1, 0))));
-        gameStateO.set(gameStateO.get().withNewOccupant(new Occupant(Occupant.Kind.PAWN, 1)));
+        /*gameStateO.set(gameStateO.get().withNewOccupant(new Occupant(Occupant.Kind.PAWN, 1)));`*/
 
         var rootNode = new BorderPane(playersNode);
         primaryStage.setScene(new Scene(rootNode));
