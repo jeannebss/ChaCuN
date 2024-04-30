@@ -112,12 +112,10 @@ public class BoardUI {
                                 imageView.setOnMouseClicked(event -> {
                                     if (event.isAltDown()) {
                                         rotationConsume.accept(Rotation.RIGHT);
-                                        //jsp si cest bon
-                                        group.setRotate(observableRotation.getValue().degreesCW());
+                                        //group.setRotate(observableRotation.getValue().degreesCW());
                                     } else {
                                         rotationConsume.accept(Rotation.LEFT);
-                                        //jsp si cest bon
-                                        group.setRotate(Rotation.LEFT.degreesCW());
+                                        //group.setRotate(Rotation.LEFT.degreesCW());
                                         }});
                                 imageView.setOnMouseEntered( event -> {
                                     if (!observableGameState.getValue().board().canAddTile(newTile)) {
@@ -135,7 +133,7 @@ public class BoardUI {
                 });
 
                 gridPane.getChildren().add(group);
-
+                group.setRotate(observableRotation.getValue().degreesCW());
             }
         }
 
