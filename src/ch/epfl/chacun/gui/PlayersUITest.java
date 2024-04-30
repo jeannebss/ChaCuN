@@ -12,7 +12,6 @@ import javafx.scene.layout.BorderPane;
 import javafx.stage.Stage;
 
 
-import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
 import ch.epfl.chacun.tile.Tiles;
@@ -60,7 +59,7 @@ public final class PlayersUITest extends Application {
 
         gameStateO.set(gameStateO.get().withPlacedTile(new PlacedTile(Tiles.TILES.getFirst(), gameStateO.get().currentPlayer(),
                 Rotation.RIGHT, new Pos(-1, 0))));
-        /*gameStateO.set(gameStateO.get().withNewOccupant(new Occupant(Occupant.Kind.PAWN, 1)));`*/
+        gameStateO.set(gameStateO.get().withNewOccupant(new Occupant(Occupant.Kind.PAWN, 1)));
 
         var rootNode = new BorderPane(playersNode);
         primaryStage.setScene(new Scene(rootNode));

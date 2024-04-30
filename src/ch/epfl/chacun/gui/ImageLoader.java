@@ -18,10 +18,10 @@ public class ImageLoader {
 
 
     public static Image normalImageForTile(int id){
-        return new Image(STR."/256/\{id}.jpg");
+        return new Image(STR."/256/\{id<10? "0":""}\{id}.jpg");
     }
 
     public static Image largeImageForTile(int id){
-        return new Image(STR."/512/\{id}.jpg");
+        return new Image(STR."/512/\{id<10? "0":""}\{id}.jpg");
     }
 }

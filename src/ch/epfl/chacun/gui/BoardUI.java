@@ -10,6 +10,10 @@ import javafx.beans.value.ObservableValue;
 import javafx.scene.Group;
 import javafx.scene.Node;
 import javafx.scene.control.ScrollPane;
+import javafx.scene.effect.Blend;
+import javafx.scene.effect.BlendMode;
+import javafx.scene.effect.ColorInput;
+import javafx.scene.effect.ImageInput;
 import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
 import javafx.scene.image.WritableImage;
@@ -17,11 +21,9 @@ import javafx.scene.layout.GridPane;
 import javafx.scene.paint.Color;
 import javafx.scene.shape.SVGPath;
 
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Map;
-import java.util.Set;
+import java.util.*;
 import java.util.function.Consumer;
+import java.util.stream.Collectors;
 
 public class BoardUI {
 
@@ -53,13 +55,14 @@ public class BoardUI {
         //TODO c'est vraiment pas bien mais j'ai pas trouvé autre chose.
         // TODO je pense qu'il faut soit faire un map avec un observable soit le mettre en listener pour
         // TODO pas que ca doive chercher toutes les images d'un coup et que ca perde beaucoup de temps.
-        Map<Integer, Image> cache = Map.of();
-        for(int i : observableIds.getValue())
+        Map<Integer, Image> cache = new HashMap<>();
+        for(int i=0; i<95;++i)
             cache.put(i, ImageLoader.normalImageForTile(i));
 
 
         for (int y= -reach; y<=reach; ++y){
-            for (int x=-reach; x<= reach; ++x){
+            for (int x= -reach; x<= reach; ++x){
+
                 Group group = new Group();
 
                 ImageView imageView = new ImageView(emptyTileImage);
@@ -68,53 +71,78 @@ public class BoardUI {
                 int finalY = y;
                 int finalX = x;
                 ObservableValue<PlacedTile> observableTile = observableGameState.map(gameState -> gameState.board().tileAt(new Pos(finalX, finalY)));
+
                 observableTile.addListener((o,oldTile,newTile) -> {
                     if (newTile != null){
-                        if(observableGameState.getValue().tileToPlace().equals(newTile)){
-                            for(Occupant potential : newTile.potentialOccupants()){
-                                SVGPath tempPath = (SVGPath) new Icon().newFor(observableGameState.getValue().currentPlayer(), potential.kind());
-                                if(potential.kind().equals(Occupant.Kind.PAWN))
-                                    tempPath.setId(STR. "pawn\{newTile.id()}");
-                                else
-                                    tempPath.setId(STR. "hut\{newTile.id()}");
-                                tempPath.visibleProperty().bind(observableGameState.map(tile ->
-                                        tile.equals(observableGameState.getValue().tileToPlace())));
-                                group.getChildren().add(tempPath);
-                                tempPath.setOnMouseClicked(event -> rotationConsume.accept(Rotation.NONE));// TODO faut mettre l'occuapnt mais j'arrive pas
-                            }
-                        }
-                        else if (observableOccupants.getValue().add(newTile.occupant())) {
-                            SVGPath path = (SVGPath) new Icon().newFor(newTile.placer(), newTile.occupant().kind());
-                            if(newTile.occupant().kind().equals(Occupant.Kind.PAWN))
-                                path.setId(STR. "pawn\{newTile.id()}");
+
+                        imageView.setImage(cache.get(newTile.id()));
+
+                        //ou observableGameState.getValue().tileToPlace().equals(newTile.tile())
+                        for(Occupant potential : newTile.potentialOccupants()){
+                            SVGPath tempPath = (SVGPath) new Icon().newFor(observableGameState.getValue().currentPlayer(), potential.kind());
+                            if(potential.kind().equals(Occupant.Kind.PAWN))
+                                tempPath.setId(STR. "pawn_\{potential.zoneId()}");
                             else
-                                path.setId(STR. "hut\{newTile.id()}");
-                            group.getChildren().add(path);
+                                tempPath.setId(STR. "hut_\{potential.zoneId()}");
+                            tempPath.visibleProperty().bind(observableOccupants.map(occupant ->
+                                    occupant.contains(potential)));
+                            group.getChildren().add(tempPath);
+                            //TODO check si bonne rotation
+                            tempPath.setRotate(-group.getRotate());
+                            //tempPath.setRotate(newTile.rotation().negated().degreesCW());
+                            tempPath.setOnMouseClicked(event -> occupantConsumer.accept(potential));
                         }
 
-                    }
-                });
+                        for (Zone.Meadow meadowZone : newTile.meadowZones())
+                            for (Animal animal : meadowZone.animals()){
+                                ImageView cancelled = new ImageView("marker.png");
+                                cancelled.setId(STR. "marker_\{animal.id()}");
+                                cancelled.getStyleClass().add("marker");
+                                cancelled.visibleProperty().bind(observableGameState.map(gameState ->
+                                        gameState.board().cancelledAnimals().contains(animal)));
+                                group.getChildren().add(cancelled);
+                            }
 
-                observableTile.addListener((o,oldTile,newTile) -> {
-                    if(newTile != null){
-                        for(Animal animal : observableGameState.getValue().board().cancelledAnimals()) {
-                            ImageView cancelled = new ImageView(STR."marker\{animal.id()}");
-                            cancelled.getStyleClass().add("marker");
-                            group.getChildren().add(cancelled);
+                        if (!observableIds.getValue().isEmpty()){
+
+                            Blend blend = new Blend(BlendMode.SRC_OVER);
+                            ColorInput foreGroundImage = new ColorInput(finalX,finalY,imageView.getFitWidth(), imageView.getFitHeight(), Color.BLACK.deriveColor(0,1,1,0.5));
+
+                            if (observableIds.getValue().contains(newTile.id())){
+                                imageView.setOnMouseClicked(event -> {
+                                    if (event.isAltDown()) {
+                                        rotationConsume.accept(Rotation.RIGHT);
+                                        //jsp si cest bon
+                                        group.setRotate(observableRotation.getValue().degreesCW());
+                                    } else {
+                                        rotationConsume.accept(Rotation.LEFT);
+                                        //jsp si cest bon
+                                        group.setRotate(Rotation.LEFT.degreesCW());
+                                        }});
+                                imageView.setOnMouseEntered( event -> {
+                                    if (!observableGameState.getValue().board().canAddTile(newTile)) {
+                                        foreGroundImage.setPaint(Color.WHITE.deriveColor(0,1,1,0.5));
+                                    }
+                                });
+                                imageView.setOnMouseExited(event -> foreGroundImage.setPaint(ColorMap.fillColor(newTile.placer()).deriveColor(0,1,1,0.5)));
+                            } else  {
+                                foreGroundImage.setPaint(Color.BLACK.deriveColor(0,1,1,0.5));
+                            }
+                            blend.setTopInput(foreGroundImage);
+                            group.setEffect(blend);
                         }
                     }
                 });
 
                 gridPane.getChildren().add(group);
 
-
-
             }
         }
 
-
-
-
         return scrollPane;
+    }
+
+    private record CellData(ImageView backGroundImage, Rotation caseRotation, Color veil) {
+
     }
 }
