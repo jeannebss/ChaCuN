@@ -95,12 +95,18 @@ public class BoardUI {
                             }
                             else if(observableTile != null){
                                 return new CellData(
-                                        imageView,
-                                        observableRotation.getValue(),
-                                        ColorMap.fillColor(observableGameState.getValue().currentPlayer())
+                                        new ImageView(
+                                            ImageLoader.largeImageForTile(observableTile.getValue().id())),
+                                            observableRotation.getValue(),
+                                            ColorMap.fillColor(observableGameState.getValue().currentPlayer())
                                 );
                             }
-                            return null;
+                            else
+                                return new CellData(
+                                        new ImageView(
+                                                ImageLoader.largeImageForTile(observableGameState.getValue().board().tileAt(new Pos(finalX,finalY)).id())),
+                                        observableRotation.getValue(),
+                                        ColorMap.fillColor(observableGameState.getValue().currentPlayer()));
                         }
                         ,observableGameState
                         ,observableTile
