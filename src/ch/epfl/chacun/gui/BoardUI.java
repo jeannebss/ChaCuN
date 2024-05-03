@@ -5,6 +5,7 @@ package ch.epfl.chacun.gui;/*
 
 import ch.epfl.chacun.*;
 import javafx.beans.Observable;
+import javafx.beans.binding.Bindings;
 import javafx.beans.property.SimpleObjectProperty;
 import javafx.beans.value.ObservableValue;
 import javafx.scene.Group;
@@ -71,6 +72,40 @@ public class BoardUI {
                 int finalY = y;
                 int finalX = x;
                 ObservableValue<PlacedTile> observableTile = observableGameState.map(gameState -> gameState.board().tileAt(new Pos(finalX, finalY)));
+
+                ObservableValue<CellData> observableData =
+                        Bindings.createObjectBinding(()-> {
+                            if(group.isHover()
+                                    && observableGameState.getValue().board().insertionPositions().contains(new Pos(finalX, finalY))
+                                    && observableGameState.getValue().nextAction().equals(GameState.Action.PLACE_TILE)){
+                                return new CellData(
+                                    new ImageView(
+                                        ImageLoader.largeImageForTile(observableGameState.getValue().tileToPlace().id())),
+                                        observableRotation.getValue(),
+                                        ColorMap.fillColor(observableGameState.getValue().currentPlayer()));
+                            }
+                            else if(!group.isHover()
+                                    && observableGameState.getValue().board().insertionPositions().contains(new Pos(finalX, finalY))
+                                    && observableGameState.getValue().nextAction().equals(GameState.Action.PLACE_TILE)){
+                                return new CellData(
+                                            imageView,
+                                            observableRotation.getValue(),
+                                            ColorMap.fillColor(observableGameState.getValue().currentPlayer())
+                                );
+                            }
+                            else if(observableTile != null){
+                                return new CellData(
+                                        imageView,
+                                        observableRotation.getValue(),
+                                        ColorMap.fillColor(observableGameState.getValue().currentPlayer())
+                                );
+                            }
+                            return null;
+                        }
+                        ,observableGameState
+                        ,observableTile
+                        ,observableRotation
+                );
 
                 observableTile.addListener((o,oldTile,newTile) -> {
                     if (newTile != null){
@@ -141,6 +176,8 @@ public class BoardUI {
     }
 
     private record CellData(ImageView backGroundImage, Rotation caseRotation, Color veil) {
+
+
 
     }
 }
