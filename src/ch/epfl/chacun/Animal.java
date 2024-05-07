@@ -23,7 +23,5 @@ public record Animal(int id, Kind kind) {
      *
      * @return the tile id
      */
-    public int tileId() {
-        return id / 100;
-    }
+    public int tileId() {return Zone.tileId(id/10);}
 }

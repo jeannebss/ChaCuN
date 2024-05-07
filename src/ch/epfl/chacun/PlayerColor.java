@@ -17,5 +17,5 @@ public enum PlayerColor {
     PURPLE;
 
     // A list of all the colors
-    public static final List<PlayerColor> ALL = List.of(PlayerColor.values());
+    public static final List<PlayerColor> ALL = List.of(values());
 }

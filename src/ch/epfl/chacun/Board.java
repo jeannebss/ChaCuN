@@ -14,7 +14,7 @@ import java.util.stream.Collectors;
  * @author Guillaume
  **/
 
-public class Board {
+public final class Board {
 
     private final PlacedTile[] placedTiles;
     private final int[] tilesIndex;
@@ -23,10 +23,12 @@ public class Board {
 
     // The reach of the board
     public static final int REACH = 12;
+    public static final int SIZE = 625;
+    public static final int SIDE_SIZE = 25;
 
     // An empty board
     public static final Board EMPTY = new Board(
-            new PlacedTile[625],
+            new PlacedTile[SIZE],
             new int[0],
             ZonePartitions.EMPTY,
             new HashSet<>());
@@ -53,7 +55,7 @@ public class Board {
      */
     public PlacedTile tileAt(Pos pos) {
         int index = indexFromPos(pos);
-        return (Math.abs(pos.y()) > REACH || Math.abs(pos.x()) > REACH ) ? null : placedTiles[index];
+        return (isInBoard(pos)) ? placedTiles[index] : null;
     }
 
     /** Getter for the placed tile from its id
@@ -77,7 +79,7 @@ public class Board {
      **/
 
     public Set<Animal> cancelledAnimals() {
-        return Set.copyOf(canceledAnimals);
+        return canceledAnimals;
     }
 
     /** Getter for the occupants of the board
@@ -185,8 +187,8 @@ public class Board {
         int count = 0;
         for (int index : tilesIndex) {
             Occupant occupant = placedTiles[index].occupant();
-            if (occupant != null && occupant.kind().equals(occupantKind)
-                    && placedTiles[index].placer().equals(player)) {
+            if (occupant != null && occupant.kind()==occupantKind
+                    && placedTiles[index].placer()==player) {
                 count++;
             }
         }
@@ -203,8 +205,8 @@ public class Board {
         for(int index : tilesIndex){
             for(Direction direction : Direction.ALL){
                 Pos pos = placedTiles[index].pos().neighbor(direction);
-                if(Math.abs(pos.x())<=REACH && Math.abs(pos.y())<=REACH)
-                    insertion.add(placedTiles[index].pos().neighbor(direction));
+                if(isInBoard(pos))
+                    insertion.add(pos);
             }
         }
 
@@ -229,11 +231,20 @@ public class Board {
      */
     public Set<Area<Zone.Forest>> forestsClosedByLastTile() {
         PlacedTile lastOne = lastPlacedTile();
+        Set<Area<Zone.Forest>> forestRecentlyClosed = new HashSet<>();
 
-        return boardZones.forests().areas().stream()
-                .filter(forestArea -> forestArea.isClosed() && lastOne.forestZones().stream()
-                        .anyMatch(forestArea.zones()::contains))
-                .collect(Collectors.toSet());
+        for (Zone.Forest forest : lastOne.forestZones()){
+            Area<Zone.Forest> forestArea = forestArea(forest);
+            if (forestArea.isClosed())
+                forestRecentlyClosed.add(forestArea);
+        }
+        return forestRecentlyClosed;
+
+        //TODO quel est le mieux ?
+        /**return lastPlacedTile().forestZones().stream()
+                .map(this::forestArea)
+                .filter(Area::isClosed)
+                .collect(Collectors.toSet());**/
     }
 
     /** Get the set of the rivers closed by the last placed tile
@@ -242,11 +253,20 @@ public class Board {
      */
     public Set<Area<Zone.River>> riversClosedByLastTile() {
         PlacedTile lastOne = lastPlacedTile();
+        Set<Area<Zone.River>> riverRecentlyClosed = new HashSet<>();
 
-        return boardZones.rivers().areas().stream()
-                .filter(riverArea -> riverArea.isClosed() && lastOne.riverZones().stream()
-                        .anyMatch(riverArea.zones()::contains))
-                .collect(Collectors.toSet());
+        for (Zone.River river : lastOne.riverZones()){
+            Area<Zone.River> riverArea = riverArea(river);
+            if (riverArea.isClosed())
+                riverRecentlyClosed.add(riverArea);
+        }
+        return riverRecentlyClosed;
+
+        //TODO quel est le mieux ?
+        /**return lastPlacedTile().riverZones().stream()
+         .map(this::riverArea)
+         .filter(Area::isClosed)
+         .collect(Collectors.toSet());**/
     }
 
     /** Returns whether a tile can be added on the board
@@ -312,7 +332,7 @@ public class Board {
         int[] newTileIndex = Arrays.copyOf(tilesIndex, tilesIndex.length + 1);
         newTileIndex[tilesIndex.length] = index;
 
-        Set<Animal> newCanceledAnimals = Set.copyOf(cancelledAnimals());
+        Set<Animal> newCanceledAnimals = cancelledAnimals();
 
         return new Board(newPlacedTile, newTileIndex, newPartition, newCanceledAnimals);
     }
@@ -327,7 +347,6 @@ public class Board {
     public Board withOccupant(Occupant occupant) {
 
         PlacedTile occupiedTile = tileWithId(Zone.tileId(occupant.zoneId()));
-        Preconditions.checkArgument(occupiedTile.occupant() == null);
 
         int index = indexFromPos(occupiedTile.pos());
 
@@ -370,7 +389,7 @@ public class Board {
     public Board withoutGatherersOrFishersIn(Set<Area<Zone.Forest>> forests, Set<Area<Zone.River>> rivers) {
         ZonePartitions.Builder builder = new ZonePartitions.Builder(boardZones);
         PlacedTile[] placedTilesModified = placedTiles.clone();
-        int[] tilesIndexModified = tilesIndex.clone();
+        int[] tilesIndexModified = tilesIndex;
 
         for (Area<Zone.Forest> forest : forests) {
             builder.clearGatherers(forest);
@@ -393,7 +412,7 @@ public class Board {
      * @return the board with the new canceled animals
      */
     public Board withMoreCancelledAnimals(Set<Animal> newlyCancelledAnimals) {
-        Set<Animal> newSetOfCanceledAnimals = new HashSet<>(Set.copyOf(canceledAnimals));
+        Set<Animal> newSetOfCanceledAnimals = new HashSet<>(canceledAnimals);
         newSetOfCanceledAnimals.addAll(newlyCancelledAnimals);
 
         return new Board(placedTiles, tilesIndex, boardZones, newSetOfCanceledAnimals);
@@ -407,7 +426,7 @@ public class Board {
      */
     @Override
     public boolean equals(Object that) {
-        if (this.getClass() != that.getClass())
+        if (!(that instanceof Board))
             return false;
         Board board = (Board) that;
         return Arrays.equals(this.placedTiles, board.placedTiles)
@@ -431,7 +450,7 @@ public class Board {
      * @return the index of the tile
      */
     private int indexFromPos(Pos pos){
-        return (REACH - pos.y()) * 25 + (REACH - pos.x());
+        return (REACH - pos.y()) * SIDE_SIZE + (REACH - pos.x());
     }
 
     /** Removes the pawn from the given zone
@@ -447,5 +466,9 @@ public class Board {
                 placedTilesModified[index]= placedTilesModified[index].withNoOccupant();
             }
         }
+    }
+
+    private boolean isInBoard(Pos pos){
+        return Math.abs(pos.x())<=REACH && Math.abs(pos.y())<=REACH;
     }
 }

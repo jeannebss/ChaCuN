@@ -8,6 +8,8 @@ import java.util.Set;
 /**
  * A record representing a partition of the zones of a tile
  *
+ * @author Jeanne
+ * @author Guillaume
  * @param <Z> the type of the zones
  * @param areas the areas of the partition
  */
@@ -81,11 +83,9 @@ public record ZonePartition<Z extends Zone>(Set<Area<Z>> areas) {
          */
         public void addInitialOccupant(Z zone, PlayerColor color){
             Area<Z> area = searchForArea(zone);
-            Preconditions.checkArgument(!area.isOccupied());
-
-            Area<Z> newArea = new Area<>(area.zones(),List.of(color), area.openConnections());
             areaPartition.remove(area);
-            areaPartition.add(newArea);
+            area.withInitialOccupant(color);
+            areaPartition.add(area);
         }
 
         /** Removes an occupant from the area containing the given zone
@@ -97,13 +97,9 @@ public record ZonePartition<Z extends Zone>(Set<Area<Z>> areas) {
          */
         public void removeOccupant(Z zone, PlayerColor color){
             Area<Z> area = searchForArea(zone);
-            Preconditions.checkArgument(area.occupants().contains(color));
-
-            List<PlayerColor> removedOccupant = new ArrayList<>(List.copyOf(area.occupants()));
-            removedOccupant.remove(color);
-            Area<Z> newArea = new Area<>(area.zones(),removedOccupant, area.openConnections());
             areaPartition.remove(area);
-            areaPartition.add(newArea);
+            area.withoutOccupant(color);
+            areaPartition.add(area);
         }
 
         /** Removes all occupants from the area given
@@ -113,10 +109,8 @@ public record ZonePartition<Z extends Zone>(Set<Area<Z>> areas) {
          */
         public void removeAllOccupantsOf(Area<Z> area){
             Preconditions.checkArgument(areaPartition.contains(area));
-
-            areaPartition.removeIf(areaOfAreas -> areaOfAreas.equals(area));
-            Area<Z> newArea = new Area<>(area.zones(), new ArrayList<>(), area.openConnections());
-            areaPartition.add(newArea);
+            areaPartition.remove(area);
+            areaPartition.add(area.withoutOccupants());
         }
 
         /** Unions the areas containing the given zones

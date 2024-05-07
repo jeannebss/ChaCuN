@@ -45,10 +45,12 @@ public sealed interface TileSide {
      */
     record Meadow(Zone.Meadow meadow) implements TileSide {
 
+        @Override
         public List<Zone> zones(){
             return List.of(meadow);
         }
 
+        @Override
         public boolean isSameKindAs(TileSide that){
             return that instanceof Meadow;
         }

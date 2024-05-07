@@ -50,6 +50,6 @@ public enum Rotation {
      * @return the number of degrees clockwise
      */
     public int degreesCW(){
-        return this.ordinal() * 90;
+        return quarterTurnsCW() * 90;
     }
 }

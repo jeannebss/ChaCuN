@@ -68,13 +68,13 @@ public record MessageBoard(TextMaker textMaker, List<Message> messages) {
             int mushroomGroupCount = Area.mushroomGroupCount(forest);
             int tileCount = forest.tileIds().size();
             int gainedPoints = Points.forClosedForest(tileCount, mushroomGroupCount);
-            List<Message> messageList = new ArrayList<>(messages);
-            messageList.add(new Message(
+
+           return newMessageBoard(
                     textMaker.playersScoredForest(scorers, gainedPoints, mushroomGroupCount, tileCount),
                     gainedPoints,
                     scorers,
-                    forest.tileIds()));
-            return new MessageBoard(textMaker, messageList);
+                    forest
+           );
         }
         return this;
     }
@@ -88,14 +88,12 @@ public record MessageBoard(TextMaker textMaker, List<Message> messages) {
      */
     public MessageBoard withClosedForestWithMenhir(PlayerColor player, Area<Zone.Forest> forest){
 
-        List<Message> messageList = new ArrayList<>(messages);
-        messageList.add(new Message(
+        return newMessageBoard(
                 textMaker.playerClosedForestWithMenhir(player),
                 0,
-                new HashSet<>(),
-                forest.tileIds())
+                Set.of(),
+                forest
         );
-        return new MessageBoard(textMaker,messageList);
     }
 
     /** Returns a message board with a message added.
@@ -112,13 +110,12 @@ public record MessageBoard(TextMaker textMaker, List<Message> messages) {
             int tileCount = river.tileIds().size();
             int gainedPoints = Points.forClosedRiver(tileCount, fishCount);
 
-            List<Message> messageList = new ArrayList<>(messages);
-            messageList.add(new Message(
+            return newMessageBoard(
                     textMaker.playersScoredRiver(scorers, gainedPoints, fishCount, tileCount),
                     gainedPoints,
                     scorers,
-                    river.tileIds()));
-            return new MessageBoard(textMaker, messageList);
+                    river
+            );
         }
         return this;
     }
@@ -138,13 +135,12 @@ public record MessageBoard(TextMaker textMaker, List<Message> messages) {
         int points = gainedPoints(animalRepartition);
 
         if (points > 0){
-            List<Message> messageList = new ArrayList<>(messages);
-            messageList.add(new Message(
+            return newMessageBoard(
                     textMaker.playerScoredHuntingTrap(scorer, points, animalRepartition),
                     points,
                     Set.of(scorer),
-                    adjacentMeadow.tileIds()));
-            return new MessageBoard(textMaker,messageList);
+                    adjacentMeadow
+            );
         }
         return this;
     }
@@ -161,13 +157,12 @@ public record MessageBoard(TextMaker textMaker, List<Message> messages) {
             int lakeCount = Area.lakeCount(riverSystem);
             int gainedPoints = Points.forLogboat(lakeCount);
 
-            List<Message> messageList = new ArrayList<>(messages);
-            messageList.add(new Message(
+            return newMessageBoard(
                     textMaker.playerScoredLogboat(scorer, gainedPoints, lakeCount),
                     gainedPoints,
                     Set.of(scorer),
-                    riverSystem.tileIds()));
-            return new MessageBoard(textMaker, messageList);
+                    riverSystem
+            );
     }
 
     /** Returns a message board with a message added.
@@ -185,13 +180,12 @@ public record MessageBoard(TextMaker textMaker, List<Message> messages) {
         int points = gainedPoints(animalRepartition);
 
         if(meadow.isOccupied() && points > 0) {
-            List<Message> messageList = new ArrayList<>(messages);
-            messageList.add(new Message(
+            return newMessageBoard(
                     textMaker.playersScoredMeadow(meadow.majorityOccupants(), points, animalRepartition),
                     points,
                     meadow.majorityOccupants(),
-                    meadow.tileIds()));
-            return new MessageBoard(textMaker, messageList);
+                    meadow
+            );
         }
         return this;
     }
@@ -207,17 +201,15 @@ public record MessageBoard(TextMaker textMaker, List<Message> messages) {
         int gainedPoints = Points.forRiverSystem(Area.riverSystemFishCount(riverSystem));
 
         if (riverSystem.isOccupied() && gainedPoints>0){
-            List<Message> messageList = new ArrayList<>(messages);
-            messageList.add(new Message(
+            return newMessageBoard(
                     textMaker.playersScoredRiverSystem(
                             riverSystem.majorityOccupants(),
                             gainedPoints,
                             Area.riverSystemFishCount(riverSystem)),
                     gainedPoints,
                     riverSystem.majorityOccupants(),
-                    riverSystem.tileIds()
-            ));
-            return new MessageBoard(textMaker, messageList);
+                    riverSystem
+            );
         }
         return this;
     }
@@ -240,13 +232,12 @@ public record MessageBoard(TextMaker textMaker, List<Message> messages) {
 
             Set<PlayerColor> scorers = adjacentMeadow.majorityOccupants();
 
-            List<Message> messageList = new ArrayList<>(messages);
-            messageList.add(new Message(
+            return newMessageBoard(
                     textMaker.playersScoredPitTrap(scorers, points, animalRepartition),
                     points,
                     scorers,
-                    adjacentMeadow.tileIds()));
-            return new MessageBoard(textMaker,messageList);
+                    adjacentMeadow
+            );
         }
         return this;
     }
@@ -263,17 +254,15 @@ public record MessageBoard(TextMaker textMaker, List<Message> messages) {
 
             int gainedPoints = Points.forRaft(Area.lakeCount(riverSystem));
 
-            List<Message> messageList = new ArrayList<>(messages);
-            messageList.add(new Message(
+            return newMessageBoard(
                     textMaker.playersScoredRaft(
                             riverSystem.majorityOccupants(),
                             gainedPoints,
                             Area.lakeCount(riverSystem)),
                     gainedPoints,
                     riverSystem.majorityOccupants(),
-                    riverSystem.tileIds())
+                    riverSystem
             );
-            return new MessageBoard(textMaker,messageList);
         }
         return this;
     }
@@ -293,6 +282,7 @@ public record MessageBoard(TextMaker textMaker, List<Message> messages) {
                 new HashSet<>()
         ));
         return new MessageBoard(textMaker,messageList);
+
     }
 
     /** Returns a Map associating each animal to its number of occurrences in the meadow.
@@ -303,9 +293,9 @@ public record MessageBoard(TextMaker textMaker, List<Message> messages) {
     private Map<Animal.Kind, Integer> animalsKindRepartition(Set<Animal> animals) {
         Map<Animal.Kind, Integer> animalRepartition = new HashMap<>();
         for(Animal.Kind kind : Animal.Kind.values()){
-            int count = animals.stream()
+            int count = (int) animals.stream()
                     .filter(animal -> animal.kind() == kind)
-                    .toList().size();
+                    .count();
             if(count > 0)
                 animalRepartition.put(kind, count);
         }
@@ -321,5 +311,15 @@ public record MessageBoard(TextMaker textMaker, List<Message> messages) {
         return Points.forMeadow(animalRepartition.getOrDefault(Animal.Kind.MAMMOTH, 0),
                 animalRepartition.getOrDefault(Animal.Kind.AUROCHS, 0),
                 animalRepartition.getOrDefault(Animal.Kind.DEER, 0));
+    }
+
+    private <Z extends Zone>  MessageBoard  newMessageBoard(String text, int points, Set<PlayerColor> scorers, Area<Z> zoneConcerned){
+        List<Message> messageList = new ArrayList<>(messages);
+        messageList.add(new Message(
+                text,
+                points,
+                scorers,
+               zoneConcerned.tileIds()));
+        return new MessageBoard(textMaker, messageList);
     }
 }

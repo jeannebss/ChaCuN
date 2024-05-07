@@ -38,7 +38,7 @@ public record Tile(int id, Kind kind, TileSide n, TileSide e, TileSide s, TileSi
      * @return the zones of the sides of the tile
      */
     public Set<Zone> sideZones(){
-        Set<Zone> zones = new HashSet<>(Set.of());
+        Set<Zone> zones = new HashSet<>();
         for( TileSide tileSide : sides()){
             zones.addAll(tileSide.zones());
         }

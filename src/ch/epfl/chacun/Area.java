@@ -196,7 +196,7 @@ public record Area<Z extends Zone>(Set<Z> zones, List<PlayerColor> occupants, in
      */
     public Area<Z> withInitialOccupant(PlayerColor occupant){
         Preconditions.checkArgument(!isOccupied());
-        List<PlayerColor> occupantsWithTheNewOne = new ArrayList<>(List.copyOf(occupants));
+        List<PlayerColor> occupantsWithTheNewOne = new ArrayList<>(occupants);
         occupantsWithTheNewOne.add(occupant);
         return new Area<>(zones,occupantsWithTheNewOne,openConnections);
     }
@@ -210,7 +210,7 @@ public record Area<Z extends Zone>(Set<Z> zones, List<PlayerColor> occupants, in
      */
     public Area<Z> withoutOccupant(PlayerColor occupant){
         Preconditions.checkArgument(occupants.contains(occupant));
-        List<PlayerColor> occupantsWithoutOne = new ArrayList<>(List.copyOf(occupants));
+        List<PlayerColor> occupantsWithoutOne = new ArrayList<>(occupants);
         occupantsWithoutOne.remove(occupant);
         return new Area<>(zones, occupantsWithoutOne, openConnections);
     }
