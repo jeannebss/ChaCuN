@@ -1,0 +1,57 @@
+package ch.epfl.chacun.gui;/*
+ *	Author:      Jeanne
+ *	Date:        08/05/2024
+ */
+
+
+import ch.epfl.chacun.Base32;
+import javafx.beans.value.ObservableValue;
+import javafx.scene.Node;
+import javafx.scene.control.TextField;
+import javafx.scene.control.TextFormatter;
+import javafx.scene.layout.HBox;
+import javafx.scene.text.Text;
+
+import java.util.List;
+import java.util.function.Consumer;
+
+public class ActionsUI {
+
+    private ActionsUI(){}
+
+    public static Node create(ObservableValue<List<String>> observableListOfAllActions,
+                              Consumer<String> stringConsumer){
+        HBox hBox = new HBox();
+        hBox.setId("actions");
+        hBox.getStylesheets().add("actions.css");
+
+        ObservableValue<String> textToDisplay = observableListOfAllActions.map(action -> {
+            List<String> newList = action.subList(action.size() - 4, action.size());
+            StringBuilder stringToDisplay = new StringBuilder();
+            for (String string : newList){
+                int indexOfTheString = observableListOfAllActions.getValue().indexOf(string);
+                stringToDisplay.append(STR. "\{indexOfTheString}:\{string} \{indexOfTheString==observableListOfAllActions.getValue().size()?"":", "}");
+            }
+            return stringToDisplay.toString();
+        });
+        Text text = new Text();
+        text.textProperty().bind(textToDisplay);
+        hBox.getChildren().add(text);
+
+        TextField textField = new TextField();
+        textField.setId("action-field");
+        textField.setTextFormatter(new TextFormatter<>(change -> {
+            change.setText(change.getText().chars().filter(character -> Base32.ALPHABET.contains(STR."\{(char) character}")).toString());
+            change.setText(change.getText().toUpperCase());
+            return change;
+        }));
+        textField.setOnAction(event -> {
+            stringConsumer.accept(textField.getText());
+            textField.clear();
+        });
+        hBox.getChildren().add(textField);
+
+        return hBox;
+    }
+
+}
