@@ -84,7 +84,7 @@ public record ZonePartition<Z extends Zone>(Set<Area<Z>> areas) {
         public void addInitialOccupant(Z zone, PlayerColor color){
             Area<Z> area = searchForArea(zone);
             areaPartition.remove(area);
-            area.withInitialOccupant(color);
+            area = area.withInitialOccupant(color);
             areaPartition.add(area);
         }
 
@@ -98,7 +98,7 @@ public record ZonePartition<Z extends Zone>(Set<Area<Z>> areas) {
         public void removeOccupant(Z zone, PlayerColor color){
             Area<Z> area = searchForArea(zone);
             areaPartition.remove(area);
-            area.withoutOccupant(color);
+            area = area.withoutOccupant(color);
             areaPartition.add(area);
         }
 

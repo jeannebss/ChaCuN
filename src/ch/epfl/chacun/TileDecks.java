@@ -34,11 +34,7 @@ public record TileDecks(List<Tile> startTiles, List<Tile> normalTiles, List<Tile
      * @return the size of the deck
      */
     public int deckSize(Tile.Kind kind) {
-        return switch (kind) {
-            case START -> startTiles.size();
-            case NORMAL -> normalTiles.size();
-            case MENHIR -> menhirTiles.size();
-        };
+        return getDeckByKind(kind).size();
     }
 
     /**
@@ -49,13 +45,10 @@ public record TileDecks(List<Tile> startTiles, List<Tile> normalTiles, List<Tile
      * @return the top tile of the deck
      */
     public Tile topTile(Tile.Kind kind) {
-        if (deckSize(kind) == 0) return null;
-
-        return switch (kind) {
-            case START -> startTiles.getFirst();
-            case NORMAL -> normalTiles.getFirst();
-            case MENHIR -> menhirTiles.getFirst();
-        };
+        List<Tile> deck = getDeckByKind(kind);
+        return deck.isEmpty() ? null : deck.getFirst();
+        //TODO check lequel est le mieux
+        //return (deckSize(kind) != 0) ? getDeckByKind(kind).getFirst() : null;
     }
 
     /**
@@ -86,5 +79,19 @@ public record TileDecks(List<Tile> startTiles, List<Tile> normalTiles, List<Tile
     public TileDecks withTopTileDrawnUntil(Tile.Kind kind, Predicate<Tile> predicate){
         return (!predicate.test(this.topTile(kind)) && deckSize(kind) != 0) ?
                 this.withTopTileDrawn(kind).withTopTileDrawnUntil(kind, predicate) : this;
+    }
+
+    /**
+     * Returns the deck according to its kind
+     *
+     * @param kind the kind of the deck
+     * @return the deck wanted
+     */
+    private List<Tile> getDeckByKind(Tile.Kind kind) {
+        return switch (kind) {
+            case START -> startTiles;
+            case NORMAL -> normalTiles;
+            case MENHIR -> menhirTiles;
+        };
     }
 }

@@ -10,10 +10,15 @@ import java.util.List;
 public enum PlayerColor {
 
     // The different colors a player can have
+    //The color red
     RED,
+    //The color blue
     BLUE,
+    //The color green
     GREEN,
+    //The color yellow
     YELLOW,
+    //The color purple
     PURPLE;
 
     // A list of all the colors

@@ -13,7 +13,9 @@ public record Occupant(Kind kind, int zoneId) {
 
     // The different kinds of occupants
     public enum Kind {
+        // The pawn occupant
         PAWN,
+        // The hut occupant
         HUT
     }
 

@@ -15,11 +15,17 @@ public sealed interface Zone {
 
     // List of special powers
     enum SpecialPower {
+        //There is a shaman on the Zone
         SHAMAN,
+        //There is a logBoat on the Zone
         LOGBOAT,
+        //There is a hunting trap on the Zone
         HUNTING_TRAP,
+        //There is a pit trap on the Zone
         PIT_TRAP,
+        //There is a wildfire on the Zone
         WILD_FIRE,
+        //There is a raft on the Zone
         RAFT
     }
 
@@ -81,7 +87,12 @@ public sealed interface Zone {
 
         // enum for the kind of forest
         public enum Kind {
-            PLAIN, WITH_MENHIR, WITH_MUSHROOMS
+            //The forest is plain
+            PLAIN,
+            //There are menhirs in the forest
+            WITH_MENHIR,
+            //There are mushrooms in the forest
+            WITH_MUSHROOMS
         }
     }
 

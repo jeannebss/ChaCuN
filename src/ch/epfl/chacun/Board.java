@@ -45,7 +45,7 @@ public final class Board {
         this.placedTiles = placedTiles;
         this.tilesIndex = tilesIndex;
         this.boardZones = boardZones;
-        this.canceledAnimals = canceledAnimals;
+        this.canceledAnimals = Set.copyOf(canceledAnimals);
     }
 
     /** Getter for the placed tile at a specific position
@@ -159,21 +159,22 @@ public final class Board {
      */
     public Area<Zone.Meadow> adjacentMeadow(Pos pos, Zone.Meadow meadowZone) {
         Set<Zone.Meadow> zones = new HashSet<>();
-        Area<Zone.Meadow> areaOfTrap = meadowArea(meadowZone);
 
         for (int i = -1; i < 2; ++i) {
             for (int j = -1; j < 2; ++j) {
                 Pos adjacentPos = pos.translated(i, j);
 
-                if (tileAt(adjacentPos) != null) {
-                    for (Zone.Meadow zone : tileAt(adjacentPos).meadowZones())
-                        if (meadowArea(zone).equals(areaOfTrap)) {
+                PlacedTile adjacentTile = tileAt(adjacentPos);
+                if (adjacentTile != null) {
+                    for (Zone.Meadow zone : adjacentTile.meadowZones()){
+                        if (meadowArea(zone).zones().contains(meadowZone)) {
                             zones.add(zone);
                         }
+                    }
                 }
             }
         }
-        return new Area<>(zones, areaOfTrap.occupants(), 0);
+        return new Area<>(zones, meadowArea(meadowZone).occupants(), 0);
     }
 
     /** Get the number of occupants of a specific kind for a specific player
@@ -391,18 +392,25 @@ public final class Board {
         PlacedTile[] placedTilesModified = placedTiles.clone();
         int[] tilesIndexModified = tilesIndex;
 
+        Set<Zone> zonesSet = new HashSet<>();
+
         for (Area<Zone.Forest> forest : forests) {
             builder.clearGatherers(forest);
-            for (Zone.Forest zone : forest.zones()) {
-                removePawn(tilesIndexModified, placedTilesModified, zone);
-            }
+            zonesSet.addAll(forest.zones());
         }
         for (Area<Zone.River> river : rivers) {
             builder.clearFishers(river);
-            for (Zone.River zone : river.zones()) {
-                removePawn(tilesIndexModified, placedTilesModified, zone);
+            zonesSet.addAll(river.zones());
+        }
+
+        for (int index : tilesIndexModified){
+            for (Zone zone : zonesSet) {
+                if (placedTilesModified[index].idOfZoneOccupiedBy(Occupant.Kind.PAWN) == zone.id()) {
+                    placedTilesModified[index] = placedTilesModified[index].withNoOccupant();
+                }
             }
         }
+
         return new Board(placedTilesModified, tilesIndexModified, builder.build(), canceledAnimals);
     }
 
@@ -451,21 +459,6 @@ public final class Board {
      */
     private int indexFromPos(Pos pos){
         return (REACH - pos.y()) * SIDE_SIZE + (REACH - pos.x());
-    }
-
-    /** Removes the pawn from the given zone
-     * Go through the indexes of the tiles to find the ones with the zone
-     *
-     * @param tilesIndexModified the indexes of the tiles
-     * @param placedTilesModified the placed tiles
-     * @param zone the zone to remove the pawn from
-     */
-    private void removePawn(int[] tilesIndexModified, PlacedTile[] placedTilesModified, Zone zone){
-        for (int index : tilesIndexModified){
-            if (placedTilesModified[index].idOfZoneOccupiedBy(Occupant.Kind.PAWN) == zone.id()) {
-                placedTilesModified[index]= placedTilesModified[index].withNoOccupant();
-            }
-        }
     }
 
     private boolean isInBoard(Pos pos){

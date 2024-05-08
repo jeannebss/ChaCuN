@@ -10,9 +10,13 @@ import java.util.List;
 public enum Direction {
 
     // The four cardinal directions.
+    //The direction of the north
     N,
+    //The direction of the east
     E,
+    //The direction of the south
     S,
+    //The direction of the west
     W;
 
     // The list of all the directions.

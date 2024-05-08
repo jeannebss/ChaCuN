@@ -10,9 +10,13 @@ import java.util.List;
 public enum Rotation {
 
     // The four possible rotations
+    //No rotation takes place
     NONE,
+    //A rotation to the right
     RIGHT,
+    //A half-turn rotation
     HALF_TURN,
+    //A rotation to the left
     LEFT;
 
     // List of all possible rotations
