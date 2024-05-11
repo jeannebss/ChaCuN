@@ -68,7 +68,9 @@ public class BoardUI {
 
                 ObservableValue<CellData> observableData =
                         Bindings.createObjectBinding(()-> {
-                            if (observableGameState.getValue().board().insertionPositions().contains(new Pos(finalX, finalY))
+                            GameState gs = observableGameState.getValue();
+
+                            if (gs.board().insertionPositions().contains(new Pos(finalX, finalY))
                                     && observableGameState.getValue().nextAction().equals(GameState.Action.PLACE_TILE)) {
                                 Image imageData;
                                 if (group.isHover()) {
@@ -102,7 +104,6 @@ public class BoardUI {
                 );
 
                 observableTile.addListener((o,oldTile,newTile) -> {
-                    if (newTile != null){
                         imageView.setImage(cache.get(newTile.id()));
 
                         //ou observableGameState.getValue().tileToPlace().equals(newTile.tile())
@@ -158,7 +159,6 @@ public class BoardUI {
                             blend.setTopInput(foreGroundImage);
                             group.setEffect(blend);
                         }
-                    }
                 });
 
                 gridPane.add(group, y+reach,x+reach);
