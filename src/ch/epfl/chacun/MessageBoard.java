@@ -127,9 +127,9 @@ public record MessageBoard(TextMaker textMaker, List<Message> messages) {
      * @param adjacentMeadow the meadow adjacent to the hunting trap
      * @return the message board with the message added
      */
-    public MessageBoard withScoredHuntingTrap(PlayerColor scorer, Area<Zone.Meadow> adjacentMeadow){
+    public MessageBoard withScoredHuntingTrap(PlayerColor scorer, Area<Zone.Meadow> adjacentMeadow, Set<Animal> cancelledDeer){
 
-        Set<Animal> animals = Area.animals(adjacentMeadow, new HashSet<>());
+        Set<Animal> animals = Area.animals(adjacentMeadow, cancelledDeer);
         Map<Animal.Kind, Integer> animalRepartition = animalsKindRepartition(animals);
 
         int points = gainedPoints(animalRepartition);

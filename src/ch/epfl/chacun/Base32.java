@@ -22,7 +22,7 @@ public class Base32 {
         int bits5 = bitString & ~(1<<5);
         int index = 0;
         for (int i = 4; i>=0;--i){
-            index += (bits5 & 1<<i)*(32^(i));
+            index += (bits5 & 1<<i)*(2^(i)); // y'avais marqué 32 je suppose que c'était une erreur.
         }
         return STR."\{ALPHABET.charAt(index)}";
     }
@@ -35,7 +35,6 @@ public class Base32 {
         return switch (string.length()) {
             case 1 -> ALPHABET.indexOf(string);
             case 2 -> ALPHABET.indexOf(string.charAt(0) << 5) | ALPHABET.indexOf(string.charAt(1));
-            //TODO check si bon
             default -> throw new IllegalArgumentException();
         };
     }
