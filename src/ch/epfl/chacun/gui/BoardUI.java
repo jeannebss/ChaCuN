@@ -5,6 +5,7 @@ package ch.epfl.chacun.gui;/*
 
 import ch.epfl.chacun.*;
 import javafx.beans.binding.Bindings;
+import javafx.beans.value.ObservableBooleanValue;
 import javafx.beans.value.ObservableValue;
 import javafx.scene.Group;
 import javafx.scene.Node;
@@ -15,8 +16,10 @@ import javafx.scene.effect.ColorInput;
 import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
 import javafx.scene.image.WritableImage;
+import javafx.scene.input.MouseButton;
 import javafx.scene.layout.GridPane;
 import javafx.scene.paint.Color;
+import javafx.scene.paint.Paint;
 import javafx.scene.shape.SVGPath;
 
 import java.util.*;
@@ -54,57 +57,71 @@ public class BoardUI {
             cache.put(i, ImageLoader.normalImageForTile(i));
 
 
-        for (int y= reach; y>=-reach; --y){
+        for (int y= -reach; y<=reach; ++y){
             for (int x= -reach; x<= reach; ++x){
 
                 Group group = new Group();
 
-                ImageView imageView = new ImageView(emptyTileImage);
-                group.getChildren().add(imageView);
-
                 int finalY = y;
                 int finalX = x;
-                ObservableValue<PlacedTile> observableTile = observableGameState.map(gameState -> gameState.board().tileAt(new Pos(finalX, finalY)));
+                ObservableBooleanValue isHover= group.hoverProperty();
+                Pos posOfTheTile = new Pos(finalX,finalY);
+                ObservableValue<PlacedTile> observableTile = observableGameState.map(gameState -> gameState.board().tileAt(posOfTheTile));
+
 
                 ObservableValue<CellData> observableData =
                         Bindings.createObjectBinding(()-> {
                             GameState gs = observableGameState.getValue();
+                            Set<Integer> tileIds = observableIds.getValue();
+                            Rotation rotation = observableRotation.getValue();
+                            PlacedTile tileOnPos = observableTile.getValue();
 
-                            if (gs.board().insertionPositions().contains(new Pos(finalX, finalY))
-                                    && observableGameState.getValue().nextAction().equals(GameState.Action.PLACE_TILE)) {
-                                Image imageData;
-                                if (group.isHover()) {
-                                    imageData = ImageLoader.normalImageForTile(observableGameState.getValue().tileToPlace().id());
+                            Image image;
+                            int rotationDegrees;
+                            Color veil;
 
+                            if (tileOnPos != null) {
+                                image = cache.get(tileOnPos.id());
+                                rotationDegrees = tileOnPos.rotation().degreesCW();
+                                veil = Color.TRANSPARENT;
+
+                            }else if (!tileIds.isEmpty() && !tileIds.contains(tileOnPos)) {
+                                    image = cache.get(tileOnPos.id());
+                                    rotationDegrees=Rotation.NONE.degreesCW();
+                                    veil = Color.BLACK;
+
+                            } else if (gs.board().insertionPositions().contains(posOfTheTile)
+                                    && gs.nextAction().equals(GameState.Action.PLACE_TILE)) {
+                                if (isHover.get()){
+                                    image = cache.get(gs.tileToPlace().id());
+                                    veil = gs.board().canAddTile(
+                                            new PlacedTile(gs.tileToPlace(),gs.currentPlayer(),rotation,posOfTheTile,null))
+                                            ? Color.TRANSPARENT : Color.WHITE;
                                 } else {
-                                    imageData = emptyTileImage;
+                                    image = emptyTileImage;
+                                    veil = ColorMap.fillColor(gs.currentPlayer());
                                 }
-                                return new CellData(
-                                        imageData,
-                                        observableRotation.getValue().degreesCW(),
-                                        ColorMap.fillColor(observableGameState.getValue().currentPlayer())
-                                );
+                                rotationDegrees = rotation.degreesCW();
                             }
-                            else if(observableTile != null){
-                                return new CellData(
-                                        ImageLoader.normalImageForTile(observableTile.getValue().id()),
-                                        observableRotation.getValue().degreesCW(),
-                                        ColorMap.fillColor(observableGameState.getValue().currentPlayer())
-                                );
+                            else {
+                                image = emptyTileImage;
+                                rotationDegrees = Rotation.NONE.degreesCW();
+                                veil = Color.TRANSPARENT;
                             }
-                            else
-                                return new CellData(
-                                        ImageLoader.largeImageForTile(observableGameState.getValue().board().tileAt(new Pos(finalX,finalY)).id()),
-                                        observableRotation.getValue().degreesCW(),
-                                        ColorMap.fillColor(observableGameState.getValue().currentPlayer()));
-                        }
+
+                            return new CellData(
+                                    image,
+                                    rotationDegrees,
+                                    veil
+                            );
+                            }
                         ,observableGameState
                         ,observableTile
                         ,observableRotation
+                        ,isHover
                 );
 
                 observableTile.addListener((o,oldTile,newTile) -> {
-                        imageView.setImage(cache.get(newTile.id()));
 
                         //ou observableGameState.getValue().tileToPlace().equals(newTile.tile())
                         for(Occupant potential : newTile.potentialOccupants()){
@@ -116,7 +133,7 @@ public class BoardUI {
                             tempPath.visibleProperty().bind(observableOccupants.map(occupant ->
                                     occupant.contains(potential)));
                             //TODO check si bonne rotation
-                            tempPath.setRotate(-group.getRotate());
+                            tempPath.setRotate(360-group.getRotate());
                             //tempPath.setRotate(newTile.rotation().negated().degreesCW());
                             tempPath.setOnMouseClicked(event -> occupantConsumer.accept(potential));
                             tempPath.setOnMouseClicked(event -> occupantConsumer.accept(potential));
@@ -132,38 +149,44 @@ public class BoardUI {
                                         gameState.board().cancelledAnimals().contains(animal)));
                                 group.getChildren().add(cancelled);
                             }
-
-                        if (!observableIds.getValue().isEmpty()){
-
-                            Blend blend = new Blend(BlendMode.SRC_OVER);
-                            ColorInput foreGroundImage = new ColorInput(finalX,finalY,imageView.getFitWidth(), imageView.getFitHeight(), Color.BLACK.deriveColor(0,1,1,0.5));
-
-                            if (observableIds.getValue().contains(newTile.id())){
-                                imageView.setOnMouseClicked(event -> {
-                                    if (event.isAltDown()) {
-                                        rotationConsume.accept(Rotation.RIGHT);
-                                        //group.setRotate(observableRotation.getValue().degreesCW());
-                                    } else {
-                                        rotationConsume.accept(Rotation.LEFT);
-                                        //group.setRotate(Rotation.LEFT.degreesCW());
-                                        }});
-                                imageView.setOnMouseEntered( event -> {
-                                    if (!observableGameState.getValue().board().canAddTile(newTile)) {
-                                        foreGroundImage.setPaint(Color.WHITE.deriveColor(0,1,1,0.5));
-                                    }
-                                });
-                                imageView.setOnMouseExited(event -> foreGroundImage.setPaint(ColorMap.fillColor(newTile.placer()).deriveColor(0,1,1,0.5)));
-                            } else  {
-                                foreGroundImage.setPaint(Color.BLACK.deriveColor(0,1,1,0.5));
-                            }
-                            blend.setTopInput(foreGroundImage);
-                            group.setEffect(blend);
-                        }
                 });
+                group.rotateProperty().bind(observableData.map(CellData::rotation));
+
+                ImageView imageView = new ImageView();
+                imageView.imageProperty().bind(observableData.map(CellData::dataImage));
+                imageView.setFitWidth(ImageLoader.NORMAL_TILE_FIT_SIZE);
+                imageView.setFitHeight(ImageLoader.NORMAL_TILE_FIT_SIZE);
+
+                group.getChildren().add(imageView);
+
+                Blend blend = new Blend(BlendMode.SRC_OVER);
+                blend.setOpacity(0.5);
+
+
+                ColorInput foreGroundImage = new ColorInput(finalX,finalY,imageView.getFitWidth(), imageView.getFitHeight(), null);
+                foreGroundImage.paintProperty().bind(observableData.map(CellData::veil));
+
+                blend.setTopInput(foreGroundImage);
+                group.setEffect(blend);
+
+
+                    group.setOnMouseClicked(event -> {
+
+                            if (observableGameState.getValue().board().canAddTile(
+                                    new PlacedTile(observableGameState.getValue().tileToPlace(),observableGameState.getValue().currentPlayer(),observableRotation.getValue(),posOfTheTile,null))
+                                    && event.getButton() == MouseButton.PRIMARY) {
+                                posConsumer.accept(posOfTheTile);
+                            }
+                            if (event.getButton() == MouseButton.SECONDARY) {
+                                if (event.isAltDown())
+                                    rotationConsume.accept(Rotation.RIGHT);
+                                else
+                                    rotationConsume.accept(Rotation.LEFT);
+                            }
+                        }
+                );
 
                 gridPane.add(group, y+reach,x+reach);
-                //gridPane.getChildren().add(group);
-                group.setRotate(observableRotation.getValue().degreesCW());
             }
         }
 

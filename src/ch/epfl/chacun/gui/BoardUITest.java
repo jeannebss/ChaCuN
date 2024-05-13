@@ -24,7 +24,7 @@ public final class BoardUITest extends Application {
         var playerColors = playerNames.keySet().stream()
                 .sorted()
                 .toList();
-        var tilesByKind = ch.epfl.chacun.tile.Tiles.TILES.stream()
+        var tilesByKind = ch.epfl.chacun.Tiles.TILES.stream()
                 .collect(Collectors.groupingBy(Tile::kind));
 
         var tileDecks = new TileDecks(tilesByKind.get(Tile.Kind.START),

@@ -152,7 +152,7 @@ public record GameState(List<PlayerColor> players, TileDecks tileDecks, Tile til
                 Set<Animal> animalToCancel = cancelAnimals(animals);
 
                 //animalsToCancel sera ici passé en argument
-                newMessageBoard = newMessageBoard.withScoredHuntingTrap(currentPlayer(),adjacentMeadow);
+                newMessageBoard = newMessageBoard.withScoredHuntingTrap(currentPlayer(),adjacentMeadow, animalToCancel);
 
                 newBoard = newBoard.withMoreCancelledAnimals(animals);
             }

@@ -14,7 +14,7 @@ import javafx.stage.Stage;
 
 import java.util.Map;
 import java.util.stream.Collectors;
-import ch.epfl.chacun.tile.Tiles;
+import ch.epfl.chacun.Tiles;
 
 public final class PlayersUITest extends Application {
     public static void main(String[] args) {
@@ -25,8 +25,8 @@ public final class PlayersUITest extends Application {
     public void start(Stage primaryStage) {
         var playerNames = Map.of(PlayerColor.RED, "Rose",
                 PlayerColor.BLUE, "Bernard",
-                PlayerColor.GREEN, "jte baise",
-                PlayerColor.YELLOW, "ta mère");
+                PlayerColor.GREEN, "Lucie",
+                PlayerColor.YELLOW, "Raymond");
 
         var playerColors = playerNames.keySet().stream()
                 .sorted()

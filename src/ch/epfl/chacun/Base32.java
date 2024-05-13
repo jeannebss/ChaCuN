@@ -22,7 +22,7 @@ public class Base32 {
         int bits5 = bitString & ~(1<<5);
         int index = 0;
         for (int i = 4; i>=0;--i){
-            index += (bits5 & 1<<i)*(2^(i)); // y'avais marqué 32 je suppose que c'était une erreur.
+            index += (bits5 & 1<<i)*(2^(i));
         }
         return STR."\{ALPHABET.charAt(index)}";
     }

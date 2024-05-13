@@ -13,7 +13,7 @@ import javafx.scene.Scene;
 import javafx.scene.control.ScrollPane;
 import javafx.scene.layout.BorderPane;
 import javafx.stage.Stage;
-import ch.epfl.chacun.tile.Tiles;
+import ch.epfl.chacun.Tiles;
 
 
 import java.util.*;
