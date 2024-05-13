@@ -2,11 +2,14 @@ package ch.epfl.chacun.gui;
 
 import ch.epfl.chacun.*;
 import javafx.application.Application;
+import javafx.beans.property.ObjectProperty;
 import javafx.beans.property.SimpleObjectProperty;
 import javafx.beans.value.ObservableValue;
 import javafx.scene.Node;
 import javafx.scene.Scene;
+import javafx.scene.layout.Border;
 import javafx.scene.layout.BorderPane;
+import javafx.scene.layout.VBox;
 import javafx.stage.Stage;
 
 import java.util.*;
@@ -18,7 +21,7 @@ import java.util.stream.Collectors;
 public class Main extends Application {
 
 
-    public void main(String[] args) {
+    public static void main(String[] args) {
         launch(args);
     }
 
@@ -30,16 +33,16 @@ public class Main extends Application {
         primaryStage.setHeight(1080);
 
         Parameters parameters = getParameters();
-        List<String> players = parameters.getUnnamed();
-        if (players.size() > 5 || players.size() < 2)
+        List<String> playersInGame = parameters.getUnnamed();
+        if (playersInGame.size() > 5 || playersInGame.size() < 2)
             throw new IllegalArgumentException();
 
 
-        Map<PlayerColor, String> playersMap = Map.of();
+        Map<PlayerColor, String> playersMap = new HashMap<>();
         //TODO c'est pas beau trouver autre chose
         int count = 0;
         List<PlayerColor> playerColors = new ArrayList<>();
-        for(String player : players) {
+        for(String player : playersInGame) {
             playersMap.put(PlayerColor.ALL.get(count), player);
             playerColors.add(PlayerColor.ALL.get(count));
         }
@@ -49,15 +52,12 @@ public class Main extends Application {
 
         if (!seedMap.isEmpty()) {
             long seed = Long.parseUnsignedLong(seedMap.get("seed"));
-            if (seed > (2 ^ 64 - 1)) {
-                throw new IllegalArgumentException();
-            }
             randomFactory = RandomGeneratorFactory.getDefault().create(seed);
         }else {
             randomFactory = RandomGeneratorFactory.getDefault().create();
         }
 
-        List<Tile> shuffledTiles = List.copyOf(Tiles.TILES);
+        List<Tile> shuffledTiles = new ArrayList<>(Tiles.TILES);
         Collections.shuffle(shuffledTiles, randomFactory);
         Map<Tile.Kind, List<Tile>> groups = shuffledTiles.stream().collect(Collectors.groupingBy(Tile::kind));
 
@@ -85,11 +85,36 @@ public class Main extends Application {
                 null));
         Consumer<Occupant> occupantConsumer = occupant -> observableOccupants.getValue().add(occupant);
 
+        BorderPane firstBorderPane = new BorderPane();
 
         Node board = BoardUI.create(12,observableGameState,observableRotation,observableOccupants,observableIds,rotationConsumer,posConsumer,occupantConsumer);
+        firstBorderPane.setCenter(board);
 
-        BorderPane firstBorderPane = new BorderPane();
-        firstBorderPane.getChildren().add(board);
+        BorderPane secondBorderPane = new BorderPane();
+        firstBorderPane.setRight(secondBorderPane);
+
+        Node players = PlayersUI.create(observableGameState,textMaker);
+        secondBorderPane.setTop(players);
+
+        ObservableValue<List<MessageBoard.Message>> observableMessages = new SimpleObjectProperty<>(List.of());
+        ObjectProperty<Set<Integer>> tilesToHighlight = new SimpleObjectProperty<>(Set.of());
+        Node messageBoard = MessageBoardUI.create(observableMessages,tilesToHighlight);
+        secondBorderPane.setCenter(messageBoard);
+
+        VBox vBox = new VBox();
+        secondBorderPane.setBottom(vBox);
+
+        ObservableValue<List<String>> observableListOfAllActions = new SimpleObjectProperty<>(List.of());
+        Consumer<String> stringConsumer = string -> ActionEncoder.decodeAndApply(observableGameState.getValue(),string);
+        Node actions = ActionsUI.create(observableListOfAllActions,stringConsumer);
+
+        ObservableValue<Tile> tileToPlace = new SimpleObjectProperty<>(null);
+        ObservableValue<Integer> remainingTilesNORMAL = new SimpleObjectProperty<>(normalTiles.size());
+        ObservableValue<Integer> remainingTilesMENHIR = new SimpleObjectProperty<>(menhirTiles.size());
+        ObservableValue<String> textToDisplay = new SimpleObjectProperty<>(null);
+        Consumer<Occupant> eventHandler = occupant -> observableGameState.getValue().withNewOccupant(occupant);
+        Node deck = DecksUI.create(tileToPlace,remainingTilesNORMAL,remainingTilesMENHIR,textToDisplay,eventHandler);
+        vBox.getChildren().addAll(actions,deck);
 
         Scene scene = new Scene(firstBorderPane);
         primaryStage.setScene(scene);
