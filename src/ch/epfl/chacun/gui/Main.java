@@ -1,8 +1,6 @@
 package ch.epfl.chacun.gui;
 
-import ch.epfl.chacun.Base32;
-import ch.epfl.chacun.Tile;
-import ch.epfl.chacun.Tiles;
+import ch.epfl.chacun.*;
 import javafx.application.Application;
 import javafx.scene.Scene;
 import javafx.scene.layout.BorderPane;
@@ -16,8 +14,6 @@ import java.util.stream.Collectors;
 public class Main extends Application {
 
 
-
-
     public void main(String[] args) {
         launch(args);
     }
@@ -27,28 +23,44 @@ public class Main extends Application {
 
         Parameters parameters = getParameters();
         List<String> players = parameters.getUnnamed();
+
+
+        Map<PlayerColor, String> playersMap = Map.of();
+        //TODO c'est pas beau trouver autre chose
+        int count = 0;
+        List<PlayerColor> playerColors = new ArrayList<>();
+        for(String player : players) {
+            playersMap.put(PlayerColor.ALL.get(count), player);
+            playerColors.add(PlayerColor.ALL.get(count));
+        }
+
         Map<String, String> seed = parameters.getNamed();
         long graine = Long.parseUnsignedLong(seed.get("seed"));
 
-        if(players.size() > 5 || players.size()<2 || graine > (1 << 64 -1))
+        if (players.size() > 5 || players.size() < 2 || graine > (1 << 64 - 1))
             throw new IllegalArgumentException();
 
-        RandomGenerator randomFactory = RandomGeneratorFactory.getDefault().create(graine);
+        RandomGenerator randomFactory;
+        if (seed.get("seed") == null)
+            randomFactory = RandomGeneratorFactory.getDefault().create();
+        else {
+            randomFactory = RandomGeneratorFactory.getDefault().create(graine);
 
-        List<Tile> shuffledTiles = List.copyOf(Tiles.TILES);
-        Collections.shuffle(shuffledTiles, randomFactory);
-        Map<Tile.Kind, List<Tile>> groups = shuffledTiles.stream().collect(Collectors.groupingBy(Tile::kind));
+            List<Tile> shuffledTiles = List.copyOf(Tiles.TILES);
+            Collections.shuffle(shuffledTiles, randomFactory);
+            Map<Tile.Kind, List<Tile>> groups = shuffledTiles.stream().collect(Collectors.groupingBy(Tile::kind));
 
-        List<Tile> normalTiles = groups.get(Tile.Kind.NORMAL);
-        List<Tile> menhirTiles = groups.get(Tile.Kind.MENHIR);
+            List<Tile> normalTiles = groups.get(Tile.Kind.NORMAL);
+            List<Tile> menhirTiles = groups.get(Tile.Kind.MENHIR);
+            List<Tile> startTiles = groups.get(Tile.Kind.START);
 
-
-
-
-
-
+            TileDecks decks = new TileDecks(startTiles, normalTiles, menhirTiles);
+            TextMakerFr textMaker = new TextMakerFr(playersMap);
 
 
+            GameState gameState = GameState.initial(playerColors, decks, textMaker);
 
+
+        }
     }
 }

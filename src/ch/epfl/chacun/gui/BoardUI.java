@@ -163,7 +163,11 @@ public class BoardUI {
                     group.setOnMouseClicked(event -> {
 
                             if (observableGameState.getValue().board().canAddTile(
-                                    new PlacedTile(observableGameState.getValue().tileToPlace(),observableGameState.getValue().currentPlayer(),observableRotation.getValue(),posOfTheTile,null))
+                                    new PlacedTile(observableGameState.getValue().tileToPlace(),
+                                            observableGameState.getValue().currentPlayer(),
+                                            observableRotation.getValue(),
+                                            posOfTheTile,
+                                            null))
                                     && event.getButton() == MouseButton.PRIMARY) {
                                 posConsumer.accept(posOfTheTile);
                             }
