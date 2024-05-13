@@ -2,11 +2,15 @@ package ch.epfl.chacun.gui;
 
 import ch.epfl.chacun.*;
 import javafx.application.Application;
+import javafx.beans.property.SimpleObjectProperty;
+import javafx.beans.value.ObservableValue;
+import javafx.scene.Node;
 import javafx.scene.Scene;
 import javafx.scene.layout.BorderPane;
 import javafx.stage.Stage;
 
 import java.util.*;
+import java.util.function.Consumer;
 import java.util.random.RandomGenerator;
 import java.util.random.RandomGeneratorFactory;
 import java.util.stream.Collectors;
@@ -63,11 +67,33 @@ public class Main extends Application {
 
         TileDecks decks = new TileDecks(startTiles, normalTiles, menhirTiles);
         TextMakerFr textMaker = new TextMakerFr(playersMap);
-
-
         GameState gameState = GameState.initial(playerColors, decks, textMaker);
+        ObservableValue<GameState> observableGameState = new SimpleObjectProperty<>(gameState);
+
+        ObservableValue<Set<Occupant>> observableOccupants = new SimpleObjectProperty<>(Set.of());
+
+        ObservableValue<Rotation> observableRotation = new SimpleObjectProperty<>(Rotation.NONE);
+
+        ObservableValue<Set<Integer>> observableIds = new SimpleObjectProperty<>(Set.of());
 
 
-        }
+        Consumer<Rotation> rotationConsumer = r -> observableRotation.getValue().add(r);
+        Consumer<Pos> posConsumer =  pos -> observableGameState.getValue().board().withNewTile(new PlacedTile(observableGameState.getValue().tileToPlace(),
+                observableGameState.getValue().currentPlayer(),
+                observableRotation.getValue(),
+                pos,
+                null));
+        Consumer<Occupant> occupantConsumer = occupant -> observableOccupants.getValue().add(occupant);
+
+
+        Node board = BoardUI.create(12,observableGameState,observableRotation,observableOccupants,observableIds,rotationConsumer,posConsumer,occupantConsumer);
+
+        BorderPane firstBorderPane = new BorderPane();
+        firstBorderPane.getChildren().add(board);
+
+        Scene scene = new Scene(firstBorderPane);
+        primaryStage.setScene(scene);
+        primaryStage.show();
+
     }
 }
