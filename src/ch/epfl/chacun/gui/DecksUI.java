@@ -15,7 +15,6 @@ import javafx.scene.text.Text;
 
 import java.util.function.Consumer;
 
-import static ch.epfl.chacun.gui.ImageLoader.LARGE_TILE_FIT_SIZE;
 import static ch.epfl.chacun.gui.ImageLoader.LARGE_TILE_PIXEL_SIZE;
 
 public class DecksUI {

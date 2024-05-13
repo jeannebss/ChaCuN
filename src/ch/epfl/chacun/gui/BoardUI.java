@@ -62,10 +62,8 @@ public class BoardUI {
 
                 Group group = new Group();
 
-                int finalY = y;
-                int finalX = x;
                 ObservableBooleanValue isHover= group.hoverProperty();
-                Pos posOfTheTile = new Pos(finalX,finalY);
+                Pos posOfTheTile = new Pos(x, y);
                 ObservableValue<PlacedTile> observableTile = observableGameState.map(gameState -> gameState.board().tileAt(posOfTheTile));
 
 
@@ -83,13 +81,7 @@ public class BoardUI {
                             if (tileOnPos != null) {
                                 image = cache.get(tileOnPos.id());
                                 rotationDegrees = tileOnPos.rotation().degreesCW();
-                                veil = Color.TRANSPARENT;
-
-                            }else if (!tileIds.isEmpty() && !tileIds.contains(tileOnPos)) {
-                                    image = cache.get(tileOnPos.id());
-                                    rotationDegrees=Rotation.NONE.degreesCW();
-                                    veil = Color.BLACK;
-
+                                veil = !tileIds.isEmpty() && !tileIds.contains(tileOnPos.id()) ? Color.BLACK : Color.TRANSPARENT;
                             } else if (gs.board().insertionPositions().contains(posOfTheTile)
                                     && gs.nextAction().equals(GameState.Action.PLACE_TILE)) {
                                 if (isHover.get()){
@@ -123,8 +115,7 @@ public class BoardUI {
 
                 observableTile.addListener((o,oldTile,newTile) -> {
 
-                        //ou observableGameState.getValue().tileToPlace().equals(newTile.tile())
-                        for(Occupant potential : newTile.potentialOccupants()){
+                    for(Occupant potential : newTile.potentialOccupants()){
                             SVGPath tempPath = (SVGPath) new Icon().newFor(observableGameState.getValue().currentPlayer(), potential.kind());
                             if(potential.kind().equals(Occupant.Kind.PAWN))
                                 tempPath.setId(STR. "pawn_\{potential.zoneId()}");
@@ -135,7 +126,6 @@ public class BoardUI {
                             //TODO check si bonne rotation
                             tempPath.setRotate(360-group.getRotate());
                             //tempPath.setRotate(newTile.rotation().negated().degreesCW());
-                            tempPath.setOnMouseClicked(event -> occupantConsumer.accept(potential));
                             tempPath.setOnMouseClicked(event -> occupantConsumer.accept(potential));
                             group.getChildren().add(tempPath);
                         }
@@ -163,7 +153,7 @@ public class BoardUI {
                 blend.setOpacity(0.5);
 
 
-                ColorInput foreGroundImage = new ColorInput(finalX,finalY,imageView.getFitWidth(), imageView.getFitHeight(), null);
+                ColorInput foreGroundImage = new ColorInput(x, y,imageView.getFitWidth(), imageView.getFitHeight(), null);
                 foreGroundImage.paintProperty().bind(observableData.map(CellData::veil));
 
                 blend.setTopInput(foreGroundImage);
@@ -186,14 +176,12 @@ public class BoardUI {
                         }
                 );
 
-                gridPane.add(group, y+reach,x+reach);
+                gridPane.add(group, x+reach,y+reach);
             }
         }
 
         return scrollPane;
     }
-
-    //.bind(cellData.map(cs-> cs.image ))
 
     private record CellData(Image dataImage, int rotation, Color veil) {
     }
