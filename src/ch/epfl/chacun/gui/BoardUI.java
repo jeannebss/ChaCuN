@@ -117,7 +117,7 @@ public class BoardUI {
                 observableTile.addListener((o,oldTile,newTile) -> {
 
                     for(Occupant potential : newTile.potentialOccupants()){
-                            SVGPath tempPath = (SVGPath) new Icon().newFor(observableGameState.getValue().currentPlayer(), potential.kind());
+                            SVGPath tempPath = (SVGPath) new Icon().newFor(newTile.placer(), potential.kind());
                             if(potential.kind().equals(Occupant.Kind.PAWN))
                                 tempPath.setId(STR. "pawn_\{potential.zoneId()}");
                             else

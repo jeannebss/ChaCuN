@@ -1,10 +1,11 @@
-package ch.epfl.chacun.gui;/*
+package ch.epfl.chacun.gui.tests;/*
  *	Author:      Jeanne
  *	Date:        23/04/2024
  */
 
 
 import ch.epfl.chacun.*;
+import ch.epfl.chacun.gui.PlayersUI;
 import javafx.application.Application;
 import javafx.beans.property.SimpleObjectProperty;
 import javafx.scene.Scene;

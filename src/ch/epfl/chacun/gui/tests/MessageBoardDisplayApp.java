@@ -1,5 +1,7 @@
-package ch.epfl.chacun;
+package ch.epfl.chacun.gui.tests;
 
+import ch.epfl.chacun.MessageBoard;
+import ch.epfl.chacun.PlayerColor;
 import ch.epfl.chacun.gui.MessageBoardUI;
 import javafx.application.Application;
 import javafx.stage.Stage;
