@@ -29,7 +29,8 @@ public class MessageBoardUI {
 
         ScrollPane messageScrollPane = new ScrollPane();
         vbox.getChildren().add(messageScrollPane);
-        runLater(() -> messageScrollPane.setVvalue(1));
+        messageScrollPane.layout();
+        messageScrollPane.setVvalue(1);
         messageScrollPane.setId("message-board");
         messageScrollPane.getStylesheets().add("message-board.css");
 

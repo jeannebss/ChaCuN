@@ -36,9 +36,7 @@ public class PlayersUI {
 
 
 
-        for (PlayerColor playerColor : PlayerColor.ALL){
-            if (textMaker.playerName(playerColor) != null){
-
+        for (PlayerColor playerColor : observableGameState.getValue().players()){
                 TextFlow textFlow = new TextFlow();
                 textFlow.getStyleClass().add("player");
 
@@ -95,7 +93,6 @@ public class PlayersUI {
 
                 vbox.getChildren().add(textFlow);
             }
-        }
         return vbox;
     }
 }

@@ -54,8 +54,7 @@ public class BoardUI {
 
         //cache
         Map<Integer, Image> cache = new HashMap<>();
-        for(int i=0; i<95;++i)
-            cache.put(i, ImageLoader.normalImageForTile(i));
+
 
 
         for (int y= -reach; y<=reach; ++y){
@@ -80,13 +79,13 @@ public class BoardUI {
                             Color veil;
 
                             if (tileOnPos != null) {
-                                image = cache.get(tileOnPos.id());
+                                image = cache.computeIfAbsent(tileOnPos.id(), ImageLoader::normalImageForTile);
                                 rotationDegrees = tileOnPos.rotation().degreesCW();
                                 veil = !tileIds.isEmpty() && !tileIds.contains(tileOnPos.id()) ? Color.BLACK : Color.TRANSPARENT;
                             } else if (gs.board().insertionPositions().contains(posOfTheTile)
                                     && gs.nextAction().equals(GameState.Action.PLACE_TILE)) {
                                 if (isHover.get()){
-                                    image = cache.get(gs.tileToPlace().id());
+                                    image = cache.computeIfAbsent(gs.tileToPlace().id(), ImageLoader::normalImageForTile);
                                     veil = gs.board().canAddTile(
                                             new PlacedTile(gs.tileToPlace(),gs.currentPlayer(),rotation,posOfTheTile,null))
                                             ? Color.TRANSPARENT : Color.WHITE;
@@ -115,31 +114,35 @@ public class BoardUI {
                 );
 
                 observableTile.addListener((o,oldTile,newTile) -> {
-
-                    for(Occupant potential : newTile.potentialOccupants()){
+                    if (oldTile==null) {
+                        for (Occupant potential : newTile.potentialOccupants()) {
                             SVGPath tempPath = (SVGPath) new Icon().newFor(newTile.placer(), potential.kind());
-                            if(potential.kind().equals(Occupant.Kind.PAWN))
-                                tempPath.setId(STR. "pawn_\{potential.zoneId()}");
+                            if (potential.kind().equals(Occupant.Kind.PAWN))
+                                tempPath.setId(STR."pawn_\{potential.zoneId()}");
                             else
-                                tempPath.setId(STR. "hut_\{potential.zoneId()}");
+                                tempPath.setId(STR."hut_\{potential.zoneId()}");
                             tempPath.visibleProperty().bind(observableOccupants.map(occupant ->
                                     occupant.contains(potential)));
                             //TODO check si bonne rotation
-                            tempPath.setRotate(360-group.getRotate());
+                            tempPath.setRotate(360 - group.getRotate());
                             //tempPath.setRotate(newTile.rotation().negated().degreesCW());
-                            tempPath.setOnMouseClicked(event -> occupantConsumer.accept(potential));
+                            tempPath.setOnMouseClicked(event -> {
+                                if (event.isStillSincePress())
+                                    occupantConsumer.accept(potential);
+                            });
                             group.getChildren().add(tempPath);
                         }
 
                         for (Zone.Meadow meadowZone : newTile.meadowZones())
-                            for (Animal animal : meadowZone.animals()){
+                            for (Animal animal : meadowZone.animals()) {
                                 ImageView cancelled = new ImageView("marker.png");
-                                cancelled.setId(STR. "marker_\{animal.id()}");
+                                cancelled.setId(STR."marker_\{animal.id()}");
                                 cancelled.getStyleClass().add("marker");
                                 cancelled.visibleProperty().bind(observableGameState.map(gameState ->
                                         gameState.board().cancelledAnimals().contains(animal)));
                                 group.getChildren().add(cancelled);
                             }
+                    }
                 });
                 group.rotateProperty().bind(observableData.map(CellData::rotation));
 
@@ -169,10 +172,12 @@ public class BoardUI {
                                             observableRotation.getValue(),
                                             posOfTheTile,
                                             null))
-                                    && event.getButton() == MouseButton.PRIMARY) {
+                                    && event.getButton() == MouseButton.PRIMARY
+                                    && event.isStillSincePress()) {
                                 posConsumer.accept(posOfTheTile);
                             }
-                            if (event.getButton() == MouseButton.SECONDARY) {
+                            if (event.getButton() == MouseButton.SECONDARY
+                                && event.isStillSincePress()) {
                                 if (event.isAltDown())
                                     rotationConsume.accept(Rotation.RIGHT);
                                 else
@@ -184,7 +189,8 @@ public class BoardUI {
                 gridPane.add(group, x+reach,y+reach);
             }
         }
-
+        scrollPane.setHvalue(0.5);
+        scrollPane.setVvalue(0.5);
         return scrollPane;
     }
 

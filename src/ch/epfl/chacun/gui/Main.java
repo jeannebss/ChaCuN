@@ -145,8 +145,6 @@ public class Main extends Application {
         Scene scene = new Scene(firstBorderPane);
         primaryStage.setScene(scene);
         primaryStage.show();
-
     }
-
 }
 
