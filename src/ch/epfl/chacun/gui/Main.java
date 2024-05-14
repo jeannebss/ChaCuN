@@ -17,11 +17,12 @@ import java.util.function.Consumer;
 import java.util.random.RandomGenerator;
 import java.util.random.RandomGeneratorFactory;
 import java.util.stream.Collectors;
+import java.util.stream.IntStream;
 
 public class Main extends Application {
 
 
-    public void main(String[] args) {
+    public static void main(String[] args) {
         launch(args);
     }
 
@@ -34,33 +35,41 @@ public class Main extends Application {
 
         Parameters parameters = getParameters();
         List<String> players = parameters.getUnnamed();
-        if (players.size() > 5 || players.size() < 2)
-            throw new IllegalArgumentException();
+        if (players.size() > 5 || players.size() < 2) throw new IllegalArgumentException();
 
 
-        Map<PlayerColor, String> playersMap = Map.of();
-        //TODO c'est pas beau trouver autre chose
-        int count = 0;
+        Map<PlayerColor, String> playersMap = new HashMap<>();
         List<PlayerColor> playerColors = new ArrayList<>();
         for(String player : players) {
-            playersMap.put(PlayerColor.ALL.get(count), player);
-            playerColors.add(PlayerColor.ALL.get(count));
+            PlayerColor colorOfPlayer = PlayerColor.ALL.get(players.indexOf(player));
+            playersMap.put(colorOfPlayer, player);
+            playerColors.add(colorOfPlayer);
         }
+        //TODO voir si c'est mieux ?
+        /**
+        Map<PlayerColor, String> playersMap = IntStream.range(0, players.size())
+                .boxed()
+                .collect(Collectors.toMap(
+                        index -> PlayerColor.ALL.get(index),
+                        players::get
+                ));
+
+        List<PlayerColor> playerColors = PlayerColor.ALL.stream()
+                .limit(players.size())
+                .collect(Collectors.toList());
+        **/
 
         Map<String, String> seedMap = parameters.getNamed();
         RandomGenerator randomFactory;
 
         if (!seedMap.isEmpty()) {
             long seed = Long.parseUnsignedLong(seedMap.get("seed"));
-            if (seed > (2 ^ 64 - 1)) {
-                throw new IllegalArgumentException();
-            }
             randomFactory = RandomGeneratorFactory.getDefault().create(seed);
         }else {
             randomFactory = RandomGeneratorFactory.getDefault().create();
         }
 
-        List<Tile> shuffledTiles = List.copyOf(Tiles.TILES);
+        List<Tile> shuffledTiles = new ArrayList<>(Tiles.TILES);
         Collections.shuffle(shuffledTiles, randomFactory);
         Map<Tile.Kind, List<Tile>> groups = shuffledTiles.stream().collect(Collectors.groupingBy(Tile::kind));
 
@@ -126,10 +135,10 @@ public class Main extends Application {
 
         Node actions = ActionsUI.create(observableListOfAllActions, stringConsumer);
 
-        ObservableValue<Tile> tileToPlace = new SimpleObjectProperty<>(null);
+        ObservableValue<Tile> tileToPlace = new SimpleObjectProperty<>(gameState.tileDecks().topTile(Tile.Kind.NORMAL));
         ObservableValue<Integer> remainingTilesNORMAL = new SimpleObjectProperty<>(normalTiles.size());
         ObservableValue<Integer> remainingTilesMENHIR = new SimpleObjectProperty<>(menhirTiles.size());
-        ObservableValue<String> textToDisplay = new SimpleObjectProperty<>(null);
+        ObservableValue<String> textToDisplay = new SimpleObjectProperty<>("");
 
         Node deck = DecksUI.create(tileToPlace,remainingTilesNORMAL,remainingTilesMENHIR,textToDisplay,eventHandler);
         vBox.getChildren().addAll(actions,deck);

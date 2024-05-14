@@ -41,9 +41,10 @@ public class BoardUI {
         GridPane gridPane= new GridPane();
         gridPane.setId("board-grid");
 
-        ScrollPane scrollPane = new ScrollPane(gridPane);
+        ScrollPane scrollPane = new ScrollPane();
         scrollPane.setId("board-scroll-pane");
         scrollPane.getStylesheets().add("board.css");
+        scrollPane.setContent(gridPane);
 
 
         WritableImage emptyTileImage = new WritableImage(1, 1);

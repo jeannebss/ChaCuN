@@ -7,6 +7,7 @@ import ch.epfl.chacun.Occupant;
 import ch.epfl.chacun.Tile;
 import javafx.beans.value.ObservableValue;
 import javafx.scene.Node;
+import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.StackPane;
@@ -15,7 +16,7 @@ import javafx.scene.text.Text;
 
 import java.util.function.Consumer;
 
-import static ch.epfl.chacun.gui.ImageLoader.LARGE_TILE_PIXEL_SIZE;
+import static ch.epfl.chacun.gui.ImageLoader.*;
 
 public class DecksUI {
 
@@ -33,9 +34,11 @@ public class DecksUI {
         StackPane stackPaneTileToPlace = new StackPane();
         stackPaneTileToPlace.setId("next-tile");
 
-        ImageView imageView = new ImageView(ImageLoader.largeImageForTile(tileToPlace.getValue().id()));
-        imageView.setFitHeight(LARGE_TILE_PIXEL_SIZE);
-        imageView.setFitWidth(LARGE_TILE_PIXEL_SIZE);
+        ImageView imageView = new ImageView();
+        ObservableValue< Image> imageFound = tileToPlace.map(tile -> ImageLoader.largeImageForTile(tile.id()));
+        imageView.imageProperty().bind(imageFound);
+        imageView.setFitHeight(LARGE_TILE_FIT_SIZE);
+        imageView.setFitWidth(LARGE_TILE_FIT_SIZE);
 
         Text text = new Text();
         text.textProperty().bind(textToDisplay);
@@ -60,6 +63,8 @@ public class DecksUI {
         StackPane stackPaneNORMALTiles = new StackPane();
         ImageView imageViewNORMALTiles = new ImageView("/256/NORMAL.jpg");
         imageViewNORMALTiles.setId("NORMAL");
+        imageViewNORMALTiles.setFitWidth(NORMAL_TILE_FIT_SIZE);
+        imageViewNORMALTiles.setFitHeight(NORMAL_TILE_FIT_SIZE);
 
         Text textNORMALTilesLeft = new Text(remainingTilesNORMAL.getValue().toString());
         stackPaneNORMALTiles.getChildren().addAll(imageViewNORMALTiles,textNORMALTilesLeft);
@@ -68,6 +73,8 @@ public class DecksUI {
         StackPane stackPaneMENHIRTiles = new StackPane();
         ImageView imageViewMENHIRTiles = new ImageView("/256/MENHIR.jpg");
         imageViewMENHIRTiles.setId("MENHIR");
+        imageViewMENHIRTiles.setFitWidth(NORMAL_TILE_FIT_SIZE);
+        imageViewMENHIRTiles.setFitHeight(NORMAL_TILE_FIT_SIZE);
 
         Text textMENHIRTilesLeft = new Text(remainingTilesMENHIR.getValue().toString());
         stackPaneMENHIRTiles.getChildren().addAll(imageViewMENHIRTiles,textMENHIRTilesLeft);

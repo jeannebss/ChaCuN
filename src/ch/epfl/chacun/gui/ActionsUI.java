@@ -26,7 +26,7 @@ public class ActionsUI {
         hBox.getStylesheets().add("actions.css");
 
         ObservableValue<String> textToDisplay = observableListOfAllActions.map(action -> {
-            List<String> newList = action.subList(action.size() - 4, action.size());
+            List<String> newList = action.size()>4 ? action.subList(action.size() - 4, action.size()) : action;
             StringBuilder stringToDisplay = new StringBuilder();
             for (String string : newList){
                 int indexOfTheString = observableListOfAllActions.getValue().indexOf(string);
