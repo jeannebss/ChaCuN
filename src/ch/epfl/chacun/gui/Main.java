@@ -78,6 +78,20 @@ public class Main extends Application {
         SimpleObjectProperty<Set<Integer>> observableIds = new SimpleObjectProperty<>(Set.of());
 
         SimpleObjectProperty<List<MessageBoard.Message>> observableMessages = new SimpleObjectProperty<>(List.of());
+        observableGameState.addListener((o,old,newOne)-> {
+            if (newOne.nextAction()== GameState.Action.RETAKE_PAWN){
+                List<MessageBoard.Message> temp = observableMessages.getValue();
+                temp.add(new MessageBoard.Message(
+                        textMaker.clickToUnoccupy(),
+                        0,
+                        Set.of(newOne.currentPlayer()),
+                        Set.of(old.tileToPlace().id())
+                ));
+                observableMessages.setValue(temp);
+
+
+            }
+        });
 
         SimpleObjectProperty<Set<Integer>> tilesToHighlight = new SimpleObjectProperty<>(Set.of());
 

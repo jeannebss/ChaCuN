@@ -123,7 +123,6 @@ public class BoardUI {
                                 tempPath.setId(STR."hut_\{potential.zoneId()}");
                             tempPath.visibleProperty().bind(observableOccupants.map(occupant ->
                                     occupant.contains(potential)));
-                            //TODO check si bonne rotation
                             tempPath.setRotate(360 - group.getRotate());
                             //tempPath.setRotate(newTile.rotation().negated().degreesCW());
                             tempPath.setOnMouseClicked(event -> {
