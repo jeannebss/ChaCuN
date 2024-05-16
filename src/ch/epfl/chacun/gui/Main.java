@@ -75,25 +75,25 @@ public class Main extends Application {
 
         SimpleObjectProperty<Rotation> observableRotation = new SimpleObjectProperty<>(Rotation.NONE);
 
-        SimpleObjectProperty<Set<Integer>> observableIds = new SimpleObjectProperty<>(Set.of());
+        //SimpleObjectProperty<Set<Integer>> observableIds = new SimpleObjectProperty<>(Set.of());
 
         SimpleObjectProperty<List<MessageBoard.Message>> observableMessages = new SimpleObjectProperty<>(List.of());
+        observableMessages.bind(observableGameState.map(gameStates -> gameStates.messageBoard().messages()));
+
         observableGameState.addListener((o,old,newOne)-> {
             if (newOne.nextAction()== GameState.Action.RETAKE_PAWN){
                 List<MessageBoard.Message> temp = observableMessages.getValue();
                 temp.add(new MessageBoard.Message(
                         textMaker.clickToUnoccupy(),
                         0,
-                        Set.of(newOne.currentPlayer()),
+                        Set.of(Objects.requireNonNull(newOne.currentPlayer())),
                         Set.of(old.tileToPlace().id())
                 ));
                 observableMessages.setValue(temp);
-
-
             }
         });
 
-        SimpleObjectProperty<Set<Integer>> tilesToHighlight = new SimpleObjectProperty<>(Set.of());
+        ObjectProperty<Set<Integer>> tilesToHighlight = new SimpleObjectProperty<>(Set.of());
 
         SimpleObjectProperty<List<String>> observableListOfAllActions = new SimpleObjectProperty<>(List.of());
 
@@ -118,19 +118,27 @@ public class Main extends Application {
         Consumer<Occupant> occupantConsumer = occupant -> {
             if(observableGameState.getValue().nextAction() == GameState.Action.OCCUPY_TILE)
                 observableGameState.setValue(observableGameState.getValue().withNewOccupant(occupant));
-            else
+            else if (observableGameState.getValue().nextAction()== GameState.Action.RETAKE_PAWN)
                 observableGameState.setValue(observableGameState.getValue().withOccupantRemoved(occupant));
             observableOccupants.setValue(observableGameState.getValue().board().occupants());
         };
 
-        Consumer<String> stringConsumer = string -> ActionEncoder.decodeAndApply(observableGameState.getValue(),string);
+        Consumer<String> stringConsumer = string -> {
+            ActionEncoder.StateAction stateAction = ActionEncoder.decodeAndApply(observableGameState.getValue(), string);
+            if (stateAction!=null){
+                observableGameState.setValue(stateAction.gameState());
+                List<String > temp = new ArrayList<>(observableListOfAllActions.getValue());
+                temp.add(stateAction.base32());
+                observableListOfAllActions.setValue(temp);
+            }
+        };
 
 
 
 
         BorderPane firstBorderPane = new BorderPane();
 
-        Node board = BoardUI.create(12,observableGameState,observableRotation,observableOccupants,observableIds,rotationConsumer,posConsumer,occupantConsumer);
+        Node board = BoardUI.create(12,observableGameState,observableRotation,observableOccupants,tilesToHighlight,rotationConsumer,posConsumer,occupantConsumer);
         firstBorderPane.setCenter(board);
 
         BorderPane secondBorderPane = new BorderPane();
@@ -148,10 +156,18 @@ public class Main extends Application {
 
         Node actions = ActionsUI.create(observableListOfAllActions, stringConsumer);
 
-        ObservableValue<Tile> tileToPlace = new SimpleObjectProperty<>(gameState.tileDecks().topTile(Tile.Kind.NORMAL));
-        ObservableValue<Integer> remainingTilesNORMAL = new SimpleObjectProperty<>(normalTiles.size());
-        ObservableValue<Integer> remainingTilesMENHIR = new SimpleObjectProperty<>(menhirTiles.size());
-        ObservableValue<String> textToDisplay = new SimpleObjectProperty<>("");
+        SimpleObjectProperty<Tile> tileToPlace = new SimpleObjectProperty<>();
+        tileToPlace.bind(observableGameState.map(GameState::tileToPlace));
+
+        SimpleObjectProperty<Integer> remainingTilesNORMAL = new SimpleObjectProperty<>();
+        remainingTilesNORMAL.bind(observableGameState.map(gs-> gs.tileDecks().deckSize(Tile.Kind.NORMAL)));
+
+        SimpleObjectProperty<Integer> remainingTilesMENHIR = new SimpleObjectProperty<>(menhirTiles.size());
+        remainingTilesMENHIR.bind(observableGameState.map(gs-> gs.tileDecks().deckSize(Tile.Kind.MENHIR)));
+
+        SimpleObjectProperty<String> textToDisplay = new SimpleObjectProperty<>("");
+        //textToDisplay.bind(observableGameState.map(gs-> gs.))
+
 
         Node deck = DecksUI.create(tileToPlace,remainingTilesNORMAL,remainingTilesMENHIR,textToDisplay,occupantConsumer);
         vBox.getChildren().addAll(actions,deck);

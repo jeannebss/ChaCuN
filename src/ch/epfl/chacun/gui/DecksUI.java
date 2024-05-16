@@ -5,6 +5,7 @@ package ch.epfl.chacun.gui;/*
 
 import ch.epfl.chacun.Occupant;
 import ch.epfl.chacun.Tile;
+import javafx.beans.property.SimpleObjectProperty;
 import javafx.beans.value.ObservableValue;
 import javafx.scene.Node;
 import javafx.scene.image.Image;
@@ -47,7 +48,7 @@ public class DecksUI {
         imageView.visibleProperty().bind(textToDisplay.map(String::isEmpty));
 
 
-        text.setWrappingWidth( 0.8 * LARGE_TILE_PIXEL_SIZE);
+        text.setWrappingWidth( 0.8 * LARGE_TILE_FIT_SIZE);
 
 
 
@@ -66,7 +67,8 @@ public class DecksUI {
         imageViewNORMALTiles.setFitWidth(NORMAL_TILE_FIT_SIZE);
         imageViewNORMALTiles.setFitHeight(NORMAL_TILE_FIT_SIZE);
 
-        Text textNORMALTilesLeft = new Text(remainingTilesNORMAL.getValue().toString());
+        Text textNORMALTilesLeft = new Text();
+        textNORMALTilesLeft.textProperty().bind(remainingTilesNORMAL.map(Object::toString));
         stackPaneNORMALTiles.getChildren().addAll(imageViewNORMALTiles,textNORMALTilesLeft);
 
 
@@ -76,7 +78,8 @@ public class DecksUI {
         imageViewMENHIRTiles.setFitWidth(NORMAL_TILE_FIT_SIZE);
         imageViewMENHIRTiles.setFitHeight(NORMAL_TILE_FIT_SIZE);
 
-        Text textMENHIRTilesLeft = new Text(remainingTilesMENHIR.getValue().toString());
+        Text textMENHIRTilesLeft = new Text();
+        textMENHIRTilesLeft.textProperty().bind(remainingTilesMENHIR.map(Object::toString));
         stackPaneMENHIRTiles.getChildren().addAll(imageViewMENHIRTiles,textMENHIRTilesLeft);
 
         hbox.getChildren().addAll(stackPaneNORMALTiles, stackPaneMENHIRTiles);

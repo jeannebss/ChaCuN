@@ -91,7 +91,7 @@ public class BoardUI {
                                             ? Color.TRANSPARENT : Color.WHITE;
                                 } else {
                                     image = emptyTileImage;
-                                    veil = ColorMap.fillColor(gs.currentPlayer());
+                                    veil = ColorMap.fillColor(Objects.requireNonNull(gs.currentPlayer()));
                                 }
                                 rotationDegrees = rotation.degreesCW();
                             }
@@ -135,6 +135,8 @@ public class BoardUI {
                         for (Zone.Meadow meadowZone : newTile.meadowZones())
                             for (Animal animal : meadowZone.animals()) {
                                 ImageView cancelled = new ImageView("marker.png");
+                                cancelled.setFitHeight(ImageLoader.MARKER_FIT_SIZE);
+                                cancelled.setFitWidth(ImageLoader.MARKER_FIT_SIZE);
                                 cancelled.setId(STR."marker_\{animal.id()}");
                                 cancelled.getStyleClass().add("marker");
                                 cancelled.visibleProperty().bind(observableGameState.map(gameState ->
@@ -165,7 +167,8 @@ public class BoardUI {
 
                     group.setOnMouseClicked(event -> {
 
-                            if (observableGameState.getValue().board().canAddTile(
+                            if (observableGameState.getValue().nextAction()== GameState.Action.PLACE_TILE
+                                && observableGameState.getValue().board().canAddTile(
                                     new PlacedTile(observableGameState.getValue().tileToPlace(),
                                             observableGameState.getValue().currentPlayer(),
                                             observableRotation.getValue(),

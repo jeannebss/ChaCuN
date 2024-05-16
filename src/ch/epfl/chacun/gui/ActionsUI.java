@@ -13,7 +13,9 @@ import javafx.scene.layout.HBox;
 import javafx.scene.text.Text;
 
 import java.util.List;
+import java.util.Locale;
 import java.util.function.Consumer;
+import java.util.stream.Collectors;
 
 public class ActionsUI {
 
@@ -41,10 +43,12 @@ public class ActionsUI {
         TextField textField = new TextField();
         textField.setId("action-field");
         textField.setTextFormatter(new TextFormatter<>(change -> {
-            change.setText(change.getText().chars().filter(character -> Base32.ALPHABET.contains(STR."\{(char) character}")).toString());
-            change.setText(change.getText().toUpperCase());
+            String newText = change.getText().toUpperCase();
+            change.setText(newText);
+            change.setText(change.getText().toUpperCase().chars().mapToObj(integer -> String.valueOf((char) integer)).filter(Base32.ALPHABET::contains).collect(Collectors.joining()));
             return change;
         }));
+
         textField.setOnAction(event -> {
             stringConsumer.accept(textField.getText());
             textField.clear();

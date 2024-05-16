@@ -231,12 +231,9 @@ public record GameState(List<PlayerColor> players, TileDecks tileDecks, Tile til
         boolean secondTurn = false;
         for (Area<Zone.Forest> area : newBoard.forestsClosedByLastTile()) {
             newMessageBoard=newMessageBoard.withScoredForest(area);
-            for (Zone.Forest forest : area.zones()) {
-                if (forest.kind()==Zone.Forest.Kind.WITH_MENHIR) {
-                    newMessageBoard = newMessageBoard.withClosedForestWithMenhir(currentPlayer(), area);
-                    secondTurn = newBoard.lastPlacedTile().kind().equals(Tile.Kind.NORMAL);
-                }
-            }
+            if (area.zones().stream().map(Zone.Forest::kind).anyMatch(kind -> kind== Zone.Forest.Kind.WITH_MENHIR))
+                newMessageBoard = newMessageBoard.withClosedForestWithMenhir(currentPlayer(), area);
+                secondTurn = newBoard.lastPlacedTile().kind().equals(Tile.Kind.NORMAL);
         }
         for (Area<Zone.River> area : newBoard.riversClosedByLastTile()) {
             newMessageBoard = newMessageBoard.withScoredRiver(area);

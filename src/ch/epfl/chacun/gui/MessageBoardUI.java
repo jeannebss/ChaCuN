@@ -34,6 +34,7 @@ public class MessageBoardUI {
         messageScrollPane.setId("message-board");
         messageScrollPane.getStylesheets().add("message-board.css");
 
+
         observableMessages.addListener((o,oldList,newList) -> {
             List<MessageBoard.Message> mutableOldList = new ArrayList<>(oldList);
             List<MessageBoard.Message> mutableNewList = new ArrayList<>(newList);

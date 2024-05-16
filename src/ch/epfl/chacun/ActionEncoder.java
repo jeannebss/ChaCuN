@@ -12,8 +12,9 @@ public class ActionEncoder {
     private ActionEncoder(){}
 
     public static StateAction withPlacedTile(GameState actualGameState, PlacedTile placedTile){
-        int indexOfPos = actualGameState.board().insertionPositions().stream().toList().indexOf(placedTile.pos());
+        int indexOfPos = actualGameState.board().insertionPositions().stream().sorted(Comparator.comparing(Pos::x).thenComparing(Pos::y)).toList().indexOf(placedTile.pos());
         int indexOfRotation = placedTile.rotation().ordinal();
+        System.out.println( Base32.encodeBits10(indexOfPos<<2|indexOfRotation));
         return new StateAction(actualGameState.withPlacedTile(placedTile),
                 Base32.encodeBits10(indexOfPos<<2|indexOfRotation));
     }
@@ -43,16 +44,15 @@ public class ActionEncoder {
 
         switch (gameState.nextAction()) {
             case GameState.Action.PLACE_TILE: {
-                int rotationIndex = decodedNumber & ~(1 << 2);
+                int rotationIndex = decodedNumber & ((1 << 2) -1);
                 int positionIndex = decodedNumber >> 2;
-                Pos posOfTheTileToPlace = gameState.board().insertionPositions().stream().toList().get(positionIndex);
-                PlacedTile tileToPlace = new PlacedTile(gameState.tileToPlace(), gameState.currentPlayer(), Rotation.ALL.get(rotationIndex), posOfTheTileToPlace, null);
-
+                Pos posOfTheTileToPlace = gameState.board().insertionPositions().stream().sorted(Comparator.comparing(Pos::x).thenComparing(Pos::y)).toList().get(positionIndex);
+                PlacedTile tileToPlace = new PlacedTile(gameState.tileToPlace(), gameState.currentPlayer(), Rotation.ALL.get(rotationIndex), posOfTheTileToPlace);
                 return withPlacedTile(gameState,tileToPlace);
             }
             case GameState.Action.OCCUPY_TILE: {
                 Occupant.Kind kindOfTheOccupantToPlace = (decodedNumber>>4==0) ? Occupant.Kind.PAWN : Occupant.Kind.HUT;
-                int idOfZoneOccupiedBy = decodedNumber & ~(1<<4);
+                int idOfZoneOccupiedBy = decodedNumber & ((1<<4)-1);
                 Occupant occupantToPlace = new Occupant(kindOfTheOccupantToPlace,idOfZoneOccupiedBy);
 
                 return withNewOccupant(gameState,occupantToPlace);
@@ -66,6 +66,6 @@ public class ActionEncoder {
         }
     }
 
-    private record StateAction(GameState gameState, String base32){
+    public record StateAction(GameState gameState, String base32){
     }
 }

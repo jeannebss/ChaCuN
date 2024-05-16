@@ -19,7 +19,7 @@ public class Base32 {
     }
 
     public static String encodeBits5(int bitString ){
-        int bits5 = bitString & ~(1<<5);
+        int bits5 = bitString & ((1<<5)-1);
         int index = 0;
         for (int i = 4; i>=0;--i){
             index += (bits5 & 1<<i)*(2^(i));
@@ -34,7 +34,7 @@ public class Base32 {
     public static int decode (String string){
         return switch (string.length()) {
             case 1 -> ALPHABET.indexOf(string);
-            case 2 -> ALPHABET.indexOf(string.charAt(0) << 5) | ALPHABET.indexOf(string.charAt(1));
+            case 2 -> ALPHABET.indexOf(string.charAt(0)) << 5 | ALPHABET.indexOf(string.charAt(1));
             default -> throw new IllegalArgumentException();
         };
     }
