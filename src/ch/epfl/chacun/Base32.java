@@ -22,13 +22,13 @@ public class Base32 {
         int bits5 = bitString & ((1<<5)-1);
         int index = 0;
         for (int i = 4; i>=0;--i){
-            index += (bits5 & 1<<i)*(2^(i));
+            index += (bits5 & 1<<i);
         }
         return STR."\{ALPHABET.charAt(index)}";
     }
 
     public static String encodeBits10(int bitString){
-        return STR."\{encodeBits5(bitString>>5)+encodeBits5(bitString)} ";
+        return STR."\{encodeBits5(bitString>>5)+encodeBits5(bitString)}";
     }
 
     public static int decode (String string){

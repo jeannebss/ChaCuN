@@ -81,7 +81,8 @@ public class Main extends Application {
         observableMessages.bind(observableGameState.map(gameStates -> gameStates.messageBoard().messages()));
 
         observableGameState.addListener((o,old,newOne)-> {
-            if (newOne.nextAction()== GameState.Action.RETAKE_PAWN){
+            observableOccupants.setValue(observableGameState.getValue().board().occupants());
+            if (newOne.nextAction() == GameState.Action.RETAKE_PAWN) {
                 List<MessageBoard.Message> temp = observableMessages.getValue();
                 temp.add(new MessageBoard.Message(
                         textMaker.clickToUnoccupy(),
@@ -90,7 +91,12 @@ public class Main extends Application {
                         Set.of(old.tileToPlace().id())
                 ));
                 observableMessages.setValue(temp);
+            } else if (newOne.nextAction() == GameState.Action.OCCUPY_TILE) {
+                Set<Occupant> newVisibleOccupants = observableGameState.getValue().board().occupants();
+                newVisibleOccupants.addAll(observableGameState.getValue().lastTilePotentialOccupants());
+                observableOccupants.setValue(newVisibleOccupants);
             }
+
         });
 
         ObjectProperty<Set<Integer>> tilesToHighlight = new SimpleObjectProperty<>(Set.of());
@@ -108,26 +114,19 @@ public class Main extends Application {
                     tempGameState.currentPlayer(),
                     observableRotation.getValue(),
                     pos)));
-
-            if(observableGameState.getValue().nextAction() == GameState.Action.OCCUPY_TILE){
-                Set<Occupant> newVisibleOccupants = observableGameState.getValue().board().occupants();
-                newVisibleOccupants.addAll(observableGameState.getValue().lastTilePotentialOccupants());
-                observableOccupants.setValue(newVisibleOccupants);
-            }
         };
         Consumer<Occupant> occupantConsumer = occupant -> {
             if(observableGameState.getValue().nextAction() == GameState.Action.OCCUPY_TILE)
                 observableGameState.setValue(observableGameState.getValue().withNewOccupant(occupant));
             else if (observableGameState.getValue().nextAction()== GameState.Action.RETAKE_PAWN)
                 observableGameState.setValue(observableGameState.getValue().withOccupantRemoved(occupant));
-            observableOccupants.setValue(observableGameState.getValue().board().occupants());
         };
 
         Consumer<String> stringConsumer = string -> {
             ActionEncoder.StateAction stateAction = ActionEncoder.decodeAndApply(observableGameState.getValue(), string);
             if (stateAction!=null){
                 observableGameState.setValue(stateAction.gameState());
-                List<String > temp = new ArrayList<>(observableListOfAllActions.getValue());
+                List<String> temp = new ArrayList<>(observableListOfAllActions.getValue());
                 temp.add(stateAction.base32());
                 observableListOfAllActions.setValue(temp);
             }

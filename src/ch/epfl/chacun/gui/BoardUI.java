@@ -52,11 +52,6 @@ public class BoardUI {
                 .getPixelWriter()
                 .setColor(0, 0, Color.gray(0.98));
 
-        //cache
-        Map<Integer, Image> cache = new HashMap<>();
-
-
-
         for (int y= -reach; y<=reach; ++y){
             for (int x= -reach; x<= reach; ++x){
 
@@ -79,13 +74,13 @@ public class BoardUI {
                             Color veil;
 
                             if (tileOnPos != null) {
-                                image = cache.computeIfAbsent(tileOnPos.id(), ImageLoader::normalImageForTile);
+                                image = CellData.cache.computeIfAbsent(tileOnPos.id(), ImageLoader::normalImageForTile);
                                 rotationDegrees = tileOnPos.rotation().degreesCW();
                                 veil = !tileIds.isEmpty() && !tileIds.contains(tileOnPos.id()) ? Color.BLACK : Color.TRANSPARENT;
                             } else if (gs.board().insertionPositions().contains(posOfTheTile)
                                     && gs.nextAction().equals(GameState.Action.PLACE_TILE)) {
                                 if (isHover.get()){
-                                    image = cache.computeIfAbsent(gs.tileToPlace().id(), ImageLoader::normalImageForTile);
+                                    image = CellData.cache.computeIfAbsent(gs.tileToPlace().id(), ImageLoader::normalImageForTile);
                                     veil = gs.board().canAddTile(
                                             new PlacedTile(gs.tileToPlace(),gs.currentPlayer(),rotation,posOfTheTile,null))
                                             ? Color.TRANSPARENT : Color.WHITE;
@@ -123,11 +118,12 @@ public class BoardUI {
                                 tempPath.setId(STR."hut_\{potential.zoneId()}");
                             tempPath.visibleProperty().bind(observableOccupants.map(occupant ->
                                     occupant.contains(potential)));
-                            tempPath.setRotate(360 - group.getRotate());
-                            //tempPath.setRotate(newTile.rotation().negated().degreesCW());
+                            //tempPath.setRotate(360 - group.getRotate());
+                            tempPath.setRotate(newTile.rotation().negated().degreesCW());
                             tempPath.setOnMouseClicked(event -> {
-                                if (event.isStillSincePress())
+                                if (event.isStillSincePress()) {
                                     occupantConsumer.accept(potential);
+                                }
                             });
                             group.getChildren().add(tempPath);
                         }
@@ -197,5 +193,6 @@ public class BoardUI {
     }
 
     private record CellData(Image dataImage, int rotation, Color veil) {
+        public static Map<Integer, Image> cache = new HashMap<>();
     }
 }
