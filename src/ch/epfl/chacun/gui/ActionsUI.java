@@ -30,9 +30,9 @@ public class ActionsUI {
         ObservableValue<String> textToDisplay = observableListOfAllActions.map(action -> {
             List<String> newList = action.size()>4 ? action.subList(action.size() - 4, action.size()) : action;
             StringBuilder stringToDisplay = new StringBuilder();
-            for (String string : newList){
-                int indexOfTheString = observableListOfAllActions.getValue().indexOf(string);
-                stringToDisplay.append(STR. " \{indexOfTheString+1}:\{string}\{indexOfTheString==observableListOfAllActions.getValue().size()-1?"":","}");
+            for (int i = 0; i<newList.size() ; ++ i){
+                int indexOfTheString = action.size()-newList.size()+i+1;
+                stringToDisplay.append(STR. " \{indexOfTheString}:\{newList.get(i)}\{indexOfTheString==observableListOfAllActions.getValue().size()-1?"":","}");
             }
             return stringToDisplay.toString();
         });

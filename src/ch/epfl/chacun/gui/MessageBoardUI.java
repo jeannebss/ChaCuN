@@ -43,7 +43,9 @@ public class MessageBoardUI {
             for (MessageBoard.Message message : mutableNewList){
                 Text text = new Text(message.text());
                 text.setWrappingWidth(LARGE_TILE_FIT_SIZE);
-                text.setOnMouseEntered(event -> tilesToHighlight.setValue(message.tileIds()));
+                text.setOnMouseEntered(event -> {
+                    tilesToHighlight.setValue(message.tileIds());
+                });
                 text.setOnMouseExited(event -> tilesToHighlight.setValue(new HashSet<>()));
                 vbox.getChildren().add(text);
             }

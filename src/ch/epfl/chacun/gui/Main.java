@@ -12,6 +12,7 @@ import javafx.scene.layout.BorderPane;
 import javafx.scene.layout.VBox;
 import javafx.stage.Stage;
 
+import java.awt.event.ItemListener;
 import java.util.*;
 import java.util.function.Consumer;
 import java.util.random.RandomGenerator;
@@ -99,8 +100,7 @@ public class Main extends Application {
 
         });
 
-        ObjectProperty<Set<Integer>> tilesToHighlight = new SimpleObjectProperty<>(Set.of());
-
+        SimpleObjectProperty<Set<Integer>> tilesToHighlight = new SimpleObjectProperty<>(Set.of());
         SimpleObjectProperty<List<String>> observableListOfAllActions = new SimpleObjectProperty<>(List.of());
 
 
@@ -110,30 +110,39 @@ public class Main extends Application {
 
         Consumer<Pos> posConsumer =  pos -> {
             GameState tempGameState = observableGameState.getValue();
+            ActionEncoder.StateAction stateAction = ActionEncoder.withPlacedTile(tempGameState,new PlacedTile(tempGameState.tileToPlace(),
+                            tempGameState.currentPlayer(),
+                            observableRotation.getValue(),
+                            pos));
+            setGameAndAction(observableGameState, observableListOfAllActions, stateAction);
+            /**
             observableGameState.setValue(tempGameState.withPlacedTile(new PlacedTile(tempGameState.tileToPlace(),
                     tempGameState.currentPlayer(),
                     observableRotation.getValue(),
                     pos)));
+             **/
         };
         Consumer<Occupant> occupantConsumer = occupant -> {
-            if(observableGameState.getValue().nextAction() == GameState.Action.OCCUPY_TILE)
-                observableGameState.setValue(observableGameState.getValue().withNewOccupant(occupant));
-            else if (observableGameState.getValue().nextAction()== GameState.Action.RETAKE_PAWN)
-                observableGameState.setValue(observableGameState.getValue().withOccupantRemoved(occupant));
+            GameState tempGameSate = observableGameState.getValue();
+            ActionEncoder.StateAction stateAction;
+            switch (tempGameSate.nextAction()){
+                case OCCUPY_TILE -> {
+                    stateAction = ActionEncoder.withNewOccupant(tempGameSate,occupant);
+                    setGameAndAction(observableGameState, observableListOfAllActions, stateAction);
+                }
+                case RETAKE_PAWN -> {
+                    stateAction = ActionEncoder.withOccupantRemoved(tempGameSate,occupant);
+                    setGameAndAction(observableGameState, observableListOfAllActions, stateAction);
+                }
+            }
         };
 
         Consumer<String> stringConsumer = string -> {
             ActionEncoder.StateAction stateAction = ActionEncoder.decodeAndApply(observableGameState.getValue(), string);
             if (stateAction!=null){
-                observableGameState.setValue(stateAction.gameState());
-                List<String> temp = new ArrayList<>(observableListOfAllActions.getValue());
-                temp.add(stateAction.base32());
-                observableListOfAllActions.setValue(temp);
+                setGameAndAction(observableGameState, observableListOfAllActions, stateAction);
             }
         };
-
-
-
 
         BorderPane firstBorderPane = new BorderPane();
 
@@ -173,7 +182,17 @@ public class Main extends Application {
 
         Scene scene = new Scene(firstBorderPane);
         primaryStage.setScene(scene);
+
+        //TODO a ne pas mettre pour le rendu
+        primaryStage.setFullScreen(true);
         primaryStage.show();
+    }
+
+    private static void setGameAndAction(SimpleObjectProperty<GameState> observableGameState, SimpleObjectProperty<List<String>> observableListOfAllActions, ActionEncoder.StateAction stateAction) {
+        observableGameState.setValue(stateAction.gameState());
+        List<String> temp = new ArrayList<>(observableListOfAllActions.getValue());
+        temp.add(stateAction.base32());
+        observableListOfAllActions.setValue(temp);
     }
 }
 
