@@ -81,21 +81,20 @@ public class Main extends Application {
         SimpleObjectProperty<List<MessageBoard.Message>> observableMessages = new SimpleObjectProperty<>(List.of());
         observableMessages.bind(observableGameState.map(gameStates -> gameStates.messageBoard().messages()));
 
+        SimpleObjectProperty<String> textToDisplay = new SimpleObjectProperty<>("");
+
+
         observableGameState.addListener((o,old,newOne)-> {
             observableOccupants.setValue(observableGameState.getValue().board().occupants());
             if (newOne.nextAction() == GameState.Action.RETAKE_PAWN) {
-                List<MessageBoard.Message> temp = observableMessages.getValue();
-                temp.add(new MessageBoard.Message(
-                        textMaker.clickToUnoccupy(),
-                        0,
-                        Set.of(Objects.requireNonNull(newOne.currentPlayer())),
-                        Set.of(old.tileToPlace().id())
-                ));
-                observableMessages.setValue(temp);
+                textToDisplay.setValue(textMaker.clickToOccupy());
             } else if (newOne.nextAction() == GameState.Action.OCCUPY_TILE) {
+                textToDisplay.setValue(textMaker.clickToOccupy());
                 Set<Occupant> newVisibleOccupants = observableGameState.getValue().board().occupants();
                 newVisibleOccupants.addAll(observableGameState.getValue().lastTilePotentialOccupants());
                 observableOccupants.setValue(newVisibleOccupants);
+            } else {
+                textToDisplay.setValue("");
             }
 
         });
@@ -173,8 +172,6 @@ public class Main extends Application {
         SimpleObjectProperty<Integer> remainingTilesMENHIR = new SimpleObjectProperty<>(menhirTiles.size());
         remainingTilesMENHIR.bind(observableGameState.map(gs-> gs.tileDecks().deckSize(Tile.Kind.MENHIR)));
 
-        SimpleObjectProperty<String> textToDisplay = new SimpleObjectProperty<>("");
-        //textToDisplay.bind(observableGameState.map(gs-> gs.))
 
 
         Node deck = DecksUI.create(tileToPlace,remainingTilesNORMAL,remainingTilesMENHIR,textToDisplay,occupantConsumer);

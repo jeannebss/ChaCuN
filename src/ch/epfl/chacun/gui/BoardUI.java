@@ -76,7 +76,6 @@ public class BoardUI {
                             if (tileOnPos != null) {
                                 image = CellData.cache.computeIfAbsent(tileOnPos.id(), ImageLoader::normalImageForTile);
                                 rotationDegrees = tileOnPos.rotation().degreesCW();
-                                System.out.println(observableIds.getValue().isEmpty());
                                 veil = !tileIds.isEmpty() && !tileIds.contains(tileOnPos.id()) ? Color.BLACK : Color.TRANSPARENT;
                             } else if (gs.board().insertionPositions().contains(posOfTheTile)
                                     && gs.nextAction().equals(GameState.Action.PLACE_TILE)) {

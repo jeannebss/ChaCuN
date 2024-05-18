@@ -32,7 +32,7 @@ public class ActionsUI {
             StringBuilder stringToDisplay = new StringBuilder();
             for (int i = 0; i<newList.size() ; ++ i){
                 int indexOfTheString = action.size()-newList.size()+i+1;
-                stringToDisplay.append(STR. " \{indexOfTheString}:\{newList.get(i)}\{indexOfTheString==observableListOfAllActions.getValue().size()-1?"":","}");
+                stringToDisplay.append(STR. " \{indexOfTheString}:\{newList.get(i)}\{indexOfTheString==observableListOfAllActions.getValue().size()?"":","}");
             }
             return stringToDisplay.toString();
         });

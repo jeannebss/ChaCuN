@@ -18,10 +18,16 @@ public class ActionEncoder {
                 Base32.encodeBits10(indexOfPos<<2|indexOfRotation));
     }
     public static StateAction withNewOccupant(GameState actualGameState, Occupant occupant){
-        int indexOfOccupant = occupant.kind().ordinal();
-        int occupiedZoneNumber = occupant.zoneId();
+        int code;
+        if (occupant==null){
+            code = 0b11111;
+        } else {
+            int indexOfOccupant = occupant.kind().ordinal();
+            int occupiedZoneNumber = occupant.zoneId();
+            code = indexOfOccupant<<4|Zone.localId(occupiedZoneNumber);
+        }
         return new StateAction(actualGameState.withNewOccupant(occupant),
-                Base32.encodeBits5(indexOfOccupant<<4|Zone.localId(occupiedZoneNumber)));
+                Base32.encodeBits5(code));
     }
     public static StateAction withOccupantRemoved(GameState actualGameState, Occupant occupant){
         int indexOfOccupant = actualGameState.board().occupants().stream().sorted(Comparator.comparingInt(Occupant::zoneId)).toList().indexOf(occupant);
@@ -50,6 +56,9 @@ public class ActionEncoder {
                 return withPlacedTile(gameState,tileToPlace);
             }
             case GameState.Action.OCCUPY_TILE: {
+                if (decodedNumber==0b11111){
+                    return withNewOccupant(gameState,null);
+                }
                 Occupant.Kind kindOfTheOccupantToPlace = (decodedNumber>>4==0) ? Occupant.Kind.PAWN : Occupant.Kind.HUT;
                 int numberOfZoneOccupiedBy = decodedNumber & ((1<<4)-1);
                 int idOfZoneOccupiedBy = gameState.board().lastPlacedTile().id()*10 + numberOfZoneOccupiedBy;
