@@ -155,7 +155,8 @@ public class BoardUI {
                 blend.setOpacity(0.5);
 
 
-                ColorInput foreGroundImage = new ColorInput(x, y,imageView.getFitWidth(), imageView.getFitHeight(), null);
+                ColorInput foreGroundImage = new ColorInput(0, 0,ImageLoader.NORMAL_TILE_FIT_SIZE, ImageLoader.NORMAL_TILE_FIT_SIZE, null);
+
                 foreGroundImage.paintProperty().bind(observableData.map(CellData::veil));
 
                 blend.setTopInput(foreGroundImage);

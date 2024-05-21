@@ -36,6 +36,7 @@ public class MessageBoardUI {
 
 
         observableMessages.addListener((o,oldList,newList) -> {
+            //TODO a remove
             List<MessageBoard.Message> mutableOldList = new ArrayList<>(oldList);
             List<MessageBoard.Message> mutableNewList = new ArrayList<>(newList);
 

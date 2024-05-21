@@ -79,19 +79,20 @@ public class Main extends Application {
         //SimpleObjectProperty<Set<Integer>> observableIds = new SimpleObjectProperty<>(Set.of());
 
         SimpleObjectProperty<List<MessageBoard.Message>> observableMessages = new SimpleObjectProperty<>(List.of());
-        observableMessages.bind(observableGameState.map(gameStates -> gameStates.messageBoard().messages()));
+        //observableMessages.bind(observableGameState.map(gameStates -> gameStates.messageBoard().messages()));
 
         SimpleObjectProperty<String> textToDisplay = new SimpleObjectProperty<>("");
 
 
         observableGameState.addListener((o,old,newOne)-> {
-            observableOccupants.setValue(observableGameState.getValue().board().occupants());
+            observableMessages.setValue(newOne.messageBoard().messages());
+            observableOccupants.setValue(newOne.board().occupants());
             if (newOne.nextAction() == GameState.Action.RETAKE_PAWN) {
                 textToDisplay.setValue(textMaker.clickToOccupy());
             } else if (newOne.nextAction() == GameState.Action.OCCUPY_TILE) {
                 textToDisplay.setValue(textMaker.clickToOccupy());
-                Set<Occupant> newVisibleOccupants = observableGameState.getValue().board().occupants();
-                newVisibleOccupants.addAll(observableGameState.getValue().lastTilePotentialOccupants());
+                Set<Occupant> newVisibleOccupants = newOne.board().occupants();
+                newVisibleOccupants.addAll(newOne.lastTilePotentialOccupants());
                 observableOccupants.setValue(newVisibleOccupants);
             } else {
                 textToDisplay.setValue("");
@@ -192,4 +193,3 @@ public class Main extends Application {
         observableListOfAllActions.setValue(temp);
     }
 }
-
