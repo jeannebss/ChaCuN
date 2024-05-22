@@ -4,7 +4,9 @@ package ch.epfl.chacun.gui;/*
  */
 
 import ch.epfl.chacun.*;
+import javafx.beans.Observable;
 import javafx.beans.binding.Bindings;
+import javafx.beans.property.SimpleObjectProperty;
 import javafx.beans.value.ObservableBooleanValue;
 import javafx.beans.value.ObservableValue;
 import javafx.scene.Group;
@@ -57,13 +59,21 @@ public class BoardUI {
 
                 Group group = new Group();
 
-                ObservableBooleanValue isHover= group.hoverProperty();
+                ObservableBooleanValue isHover = group.hoverProperty();
                 Pos posOfTheTile = new Pos(x, y);
-                ObservableValue<PlacedTile> observableTile = observableGameState.map(gameState -> gameState.board().tileAt(posOfTheTile));
+                ObservableValue<PlacedTile> observableTile = observableGameState
+                        .map(gameState -> gameState.board().tileAt(posOfTheTile));
+
+
+
+
+
+
 
 
                 ObservableValue<CellData> observableData =
                         Bindings.createObjectBinding(()-> {
+
                             GameState gs = observableGameState.getValue();
                             Set<Integer> tileIds = observableIds.getValue();
                             Rotation rotation = observableRotation.getValue();
@@ -81,6 +91,8 @@ public class BoardUI {
                                     && gs.nextAction().equals(GameState.Action.PLACE_TILE)) {
                                 if (isHover.get()){
                                     image = CellData.cache.computeIfAbsent(gs.tileToPlace().id(), ImageLoader::normalImageForTile);
+
+
                                     veil = gs.board().canAddTile(
                                             new PlacedTile(gs.tileToPlace(),gs.currentPlayer(),rotation,posOfTheTile,null))
                                             ? Color.TRANSPARENT : Color.WHITE;
@@ -175,6 +187,9 @@ public class BoardUI {
                                     && event.getButton() == MouseButton.PRIMARY
                                     && event.isStillSincePress()) {
                                 posConsumer.accept(posOfTheTile);
+                                //TODO revoir si on peut pas faire mieux mais ca marche
+                                while(observableRotation.getValue() != Rotation.NONE)
+                                    rotationConsume.accept(Rotation.RIGHT);
                             }
                             if (event.getButton() == MouseButton.SECONDARY
                                 && event.isStillSincePress()) {
@@ -186,13 +201,18 @@ public class BoardUI {
                         }
                 );
 
+
                 gridPane.add(group, x+reach,y+reach);
+
+
             }
         }
         scrollPane.setHvalue(0.5);
         scrollPane.setVvalue(0.5);
         return scrollPane;
     }
+
+
 
     private record CellData(Image dataImage, int rotation, Color veil) {
         public static Map<Integer, Image> cache = new HashMap<>();

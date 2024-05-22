@@ -16,6 +16,7 @@ public class ImageLoader {
     public static final int MARKER_PIXEL_SIZE = 96;
     public static final int MARKER_FIT_SIZE = 48;
 
+    //
 
     public static Image normalImageForTile(int id){
         return new Image(STR."/256/\{id<10? "0":""}\{id}.jpg");

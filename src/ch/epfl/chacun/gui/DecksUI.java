@@ -1,5 +1,5 @@
 package ch.epfl.chacun.gui;/*
- *	Author:      Jeanne
+ *	Author:      Jeanne, Guillaume
  *	Date:        24/04/2024
  */
 
@@ -36,26 +36,21 @@ public class DecksUI {
         stackPaneTileToPlace.setId("next-tile");
 
         ImageView imageView = new ImageView();
-        ObservableValue< Image> imageFound = tileToPlace.map(tile -> ImageLoader.largeImageForTile(tile.id()));
-        imageView.imageProperty().bind(imageFound);
+        ObservableValue<Image> currentImage = tileToPlace.map(tile -> ImageLoader.largeImageForTile(tile.id()));
+        imageView.imageProperty().bind(currentImage);
         imageView.setFitHeight(LARGE_TILE_FIT_SIZE);
         imageView.setFitWidth(LARGE_TILE_FIT_SIZE);
 
+
         Text text = new Text();
         text.textProperty().bind(textToDisplay);
-
         text.visibleProperty().bind(textToDisplay.map(textToDisplayValue -> !textToDisplayValue.isEmpty()));
-        imageView.visibleProperty().bind(textToDisplay.map(String::isEmpty));
-
-
         text.setWrappingWidth( 0.8 * LARGE_TILE_FIT_SIZE);
-
-
-
         text.setOnMouseClicked(event -> eventHandler.accept(null));
 
-        stackPaneTileToPlace.getChildren().addAll(imageView,text);
+        imageView.visibleProperty().bind(textToDisplay.map(String::isEmpty));
 
+        stackPaneTileToPlace.getChildren().addAll(imageView,text);
 
 
         HBox hbox = new HBox();
