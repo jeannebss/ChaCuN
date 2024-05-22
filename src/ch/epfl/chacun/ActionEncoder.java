@@ -30,7 +30,13 @@ public class ActionEncoder {
                 Base32.encodeBits5(code));
     }
     public static StateAction withOccupantRemoved(GameState actualGameState, Occupant occupant){
-        int indexOfOccupant = actualGameState.board().occupants().stream().sorted(Comparator.comparingInt(Occupant::zoneId)).toList().indexOf(occupant);
+        int indexOfOccupant;
+        if (occupant==null){
+            indexOfOccupant = 0b11111;
+        } else {
+            indexOfOccupant = actualGameState.board().occupants().stream().filter((occupantKind -> occupantKind.kind()== Occupant.Kind.PAWN)).sorted(Comparator.comparingInt(Occupant::zoneId)).toList().indexOf(occupant);
+        }
+
         return new StateAction(actualGameState.withOccupantRemoved(occupant),
                 Base32.encodeBits5(indexOfOccupant));
     }
@@ -49,25 +55,43 @@ public class ActionEncoder {
 
         switch (gameState.nextAction()) {
             case GameState.Action.PLACE_TILE: {
+                if (encodedString.length()!=2){
+                    throw new IllegalArgumentException();
+                }
                 int rotationIndex = decodedNumber & ((1 << 2) -1);
                 int positionIndex = decodedNumber >> 2;
                 Pos posOfTheTileToPlace = gameState.board().insertionPositions().stream().sorted(Comparator.comparing(Pos::x).thenComparing(Pos::y)).toList().get(positionIndex);
                 PlacedTile tileToPlace = new PlacedTile(gameState.tileToPlace(), gameState.currentPlayer(), Rotation.ALL.get(rotationIndex), posOfTheTileToPlace);
-                return withPlacedTile(gameState,tileToPlace);
+                return withPlacedTile(gameState, tileToPlace);
             }
             case GameState.Action.OCCUPY_TILE: {
+                Occupant occupantToPlace;
                 if (decodedNumber==0b11111){
-                    return withNewOccupant(gameState,null);
+                    occupantToPlace=null;
+                } else {
+                    Occupant.Kind kindOfTheOccupantToPlace = (decodedNumber >> 4 == 0) ? Occupant.Kind.PAWN : Occupant.Kind.HUT;
+                    int numberOfZoneOccupiedBy = decodedNumber & ((1 << 4) - 1);
+                    int idOfZoneOccupiedBy = gameState.board().lastPlacedTile().id() * 10 + numberOfZoneOccupiedBy;
+                    //occupantToPlace = gameState.board().l
+                    occupantToPlace = new Occupant(kindOfTheOccupantToPlace, idOfZoneOccupiedBy);
                 }
-                Occupant.Kind kindOfTheOccupantToPlace = (decodedNumber>>4==0) ? Occupant.Kind.PAWN : Occupant.Kind.HUT;
-                int numberOfZoneOccupiedBy = decodedNumber & ((1<<4)-1);
-                int idOfZoneOccupiedBy = gameState.board().lastPlacedTile().id()*10 + numberOfZoneOccupiedBy;
-                Occupant occupantToPlace = new Occupant(kindOfTheOccupantToPlace,idOfZoneOccupiedBy);
-                return withNewOccupant(gameState,occupantToPlace);
+                System.out.println(occupantToPlace);
+                if (gameState.board().lastPlacedTile() != null)
+                    return withNewOccupant(gameState,occupantToPlace);
+
             }
             case RETAKE_PAWN : {
-                Occupant occupantToRemove = gameState.board().occupants().stream().sorted(Comparator.comparingInt(Occupant::zoneId)).toList().get(decodedNumber);
-                return withOccupantRemoved(gameState,occupantToRemove);
+                Occupant occupantToRemove;
+                if (decodedNumber==0b11111 ){
+                    occupantToRemove=null;
+                } else {
+                    occupantToRemove = gameState.board().occupants().stream().filter((occupant -> occupant.kind()== Occupant.Kind.PAWN)).sorted(Comparator.comparingInt(Occupant::zoneId)).toList().get(decodedNumber);
+                }
+                if (gameState.board().tileWithId(Zone.tileId(occupantToRemove.zoneId())).placer()!=gameState.currentPlayer()){
+                    throw new IllegalArgumentException();
+                } else {
+                    return withOccupantRemoved(gameState, occupantToRemove);
+                }
             }
             case null, default:
                 throw new Exception();

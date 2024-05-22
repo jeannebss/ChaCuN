@@ -79,7 +79,8 @@ public class Main extends Application {
         //SimpleObjectProperty<Set<Integer>> observableIds = new SimpleObjectProperty<>(Set.of());
 
         SimpleObjectProperty<List<MessageBoard.Message>> observableMessages = new SimpleObjectProperty<>(List.of());
-        //observableMessages.bind(observableGameState.map(gameStates -> gameStates.messageBoard().messages()));
+        //SimpleObjectProperty<List<MessageBoard.Message>> observableMessages = new SimpleObjectProperty<>(List.of());
+        //observableMessages.bind(otbservableGameStae.map(gameStates -> gameStates.messageBoard().messages()));
 
         SimpleObjectProperty<String> textToDisplay = new SimpleObjectProperty<>("");
 
@@ -156,7 +157,9 @@ public class Main extends Application {
         secondBorderPane.setTop(playersUi);
 
 
+        //Node messageBoard = MessageBoardUI.create(observableMessages,tilesToHighlight);
         Node messageBoard = MessageBoardUI.create(observableMessages,tilesToHighlight);
+
         secondBorderPane.setCenter(messageBoard);
 
         VBox vBox = new VBox();
@@ -190,6 +193,6 @@ public class Main extends Application {
         observableGameState.setValue(stateAction.gameState());
         List<String> temp = new ArrayList<>(observableListOfAllActions.getValue());
         temp.add(stateAction.base32());
-        observableListOfAllActions.setValue(temp);
+        observableListOfAllActions.setValue(List.copyOf(temp));
     }
 }

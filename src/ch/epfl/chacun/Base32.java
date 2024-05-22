@@ -10,33 +10,39 @@ public class Base32 {
     private Base32(){}
 
     public static boolean isValid(String string){
-        for (char character : string.toUpperCase().toCharArray()){
-            if (!ALPHABET.contains(STR."\{character}")){
-                return false;
+        if (string != null){
+            for (char character : string.toCharArray()){
+                if (!ALPHABET.contains(STR."\{character}")){
+                    return false;
+                }
             }
+            return true;
         }
-        return true;
+        return false;
     }
 
     public static String encodeBits5(int bitString ){
-        int bits5 = bitString & ((1<<5)-1);
+        if (bitString<0 || bitString>=32)
+            throw new IllegalArgumentException();
         int index = 0;
         for (int i = 4; i>=0;--i){
-            index += (bits5 & 1<<i);
+            index += (bitString & 1<<i);
         }
         return STR."\{ALPHABET.charAt(index)}";
     }
 
     public static String encodeBits10(int bitString){
-        return STR."\{encodeBits5(bitString>>5)+encodeBits5(bitString)}";
+        return STR."\{encodeBits5(bitString>>5)+encodeBits5(bitString & ((1<<5)-1))}";
     }
 
     public static int decode (String string){
-        return switch (string.length()) {
-            case 1 -> ALPHABET.indexOf(string);
-            case 2 -> ALPHABET.indexOf(string.charAt(0)) << 5 | ALPHABET.indexOf(string.charAt(1));
-            default -> throw new IllegalArgumentException();
-        };
+        if (isValid(string) && (string.length()==1||string.length()==2)) {
+            if (string.length()==1)
+                return ALPHABET.indexOf(string);
+            else
+                return ALPHABET.indexOf(string.charAt(0)) << 5 | ALPHABET.indexOf(string.charAt(1));
+        }
+        throw new IllegalArgumentException();
     }
 
 }
