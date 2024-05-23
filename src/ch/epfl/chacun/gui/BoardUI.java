@@ -129,8 +129,7 @@ public class BoardUI {
                                 tempPath.setId(STR."pawn_\{potential.zoneId()}");
                             else
                                 tempPath.setId(STR."hut_\{potential.zoneId()}");
-                            tempPath.visibleProperty().bind(observableOccupants.map(occupant ->
-                                    occupant.contains(potential)));
+                            tempPath.visibleProperty().bind(observableOccupants.map(occupant -> occupant.contains(potential)));
                             //tempPath.setRotate(360 - group.getRotate());
                             tempPath.setRotate(newTile.rotation().negated().degreesCW());
                             tempPath.setOnMouseClicked(event -> {
@@ -187,9 +186,6 @@ public class BoardUI {
                                     && event.getButton() == MouseButton.PRIMARY
                                     && event.isStillSincePress()) {
                                 posConsumer.accept(posOfTheTile);
-                                //TODO revoir si on peut pas faire mieux mais ca marche
-                                while(observableRotation.getValue() != Rotation.NONE)
-                                    rotationConsume.accept(Rotation.RIGHT);
                             }
                             if (event.getButton() == MouseButton.SECONDARY
                                 && event.isStillSincePress()) {

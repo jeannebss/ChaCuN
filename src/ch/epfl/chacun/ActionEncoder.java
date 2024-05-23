@@ -6,6 +6,7 @@ package ch.epfl.chacun;/*
 import javafx.util.Pair;
 
 import java.util.Comparator;
+import java.util.Set;
 
 public class ActionEncoder {
 
@@ -72,11 +73,8 @@ public class ActionEncoder {
                     Occupant.Kind kindOfTheOccupantToPlace = (decodedNumber >> 4 == 0) ? Occupant.Kind.PAWN : Occupant.Kind.HUT;
                     int numberOfZoneOccupiedBy = decodedNumber & ((1 << 4) - 1);
                     int idOfZoneOccupiedBy = gameState.board().lastPlacedTile().id() * 10 + numberOfZoneOccupiedBy;
-                    //occupantToPlace = gameState.board().l
                     occupantToPlace = new Occupant(kindOfTheOccupantToPlace, idOfZoneOccupiedBy);
                 }
-                System.out.println(occupantToPlace);
-                if (gameState.board().lastPlacedTile() != null)
                     return withNewOccupant(gameState,occupantToPlace);
 
             }

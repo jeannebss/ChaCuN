@@ -78,7 +78,7 @@ public class Main extends Application {
 
         //SimpleObjectProperty<Set<Integer>> observableIds = new SimpleObjectProperty<>(Set.of());
 
-        SimpleObjectProperty<List<MessageBoard.Message>> observableMessages = new SimpleObjectProperty<>(List.of());
+        ObservableValue<List<MessageBoard.Message>> observableMessages = observableGameState.map(gs-> gs.messageBoard().messages());
         //SimpleObjectProperty<List<MessageBoard.Message>> observableMessages = new SimpleObjectProperty<>(List.of());
         //observableMessages.bind(otbservableGameStae.map(gameStates -> gameStates.messageBoard().messages()));
 
@@ -86,10 +86,10 @@ public class Main extends Application {
 
 
         observableGameState.addListener((o,old,newOne)-> {
-            observableMessages.setValue(newOne.messageBoard().messages());
+            //observableMessages.setValue(newOne.messageBoard().messages());
             observableOccupants.setValue(newOne.board().occupants());
             if (newOne.nextAction() == GameState.Action.RETAKE_PAWN) {
-                textToDisplay.setValue(textMaker.clickToOccupy());
+                textToDisplay.setValue(textMaker.clickToUnoccupy());
             } else if (newOne.nextAction() == GameState.Action.OCCUPY_TILE) {
                 textToDisplay.setValue(textMaker.clickToOccupy());
                 Set<Occupant> newVisibleOccupants = newOne.board().occupants();
@@ -116,6 +116,7 @@ public class Main extends Application {
                             observableRotation.getValue(),
                             pos));
             setGameAndAction(observableGameState, observableListOfAllActions, stateAction);
+            observableRotation.set(Rotation.NONE);
             /**
             observableGameState.setValue(tempGameState.withPlacedTile(new PlacedTile(tempGameState.tileToPlace(),
                     tempGameState.currentPlayer(),

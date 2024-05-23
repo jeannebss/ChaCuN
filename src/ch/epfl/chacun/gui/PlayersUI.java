@@ -82,6 +82,9 @@ public class PlayersUI {
 
                 ObservableValue<PlayerColor> currentPlayerO = observableGameState.map(GameState::currentPlayer);
 
+            if (playerColor==observableGameState.getValue().currentPlayer()){
+                textFlow.getStyleClass().add("current");
+            }
                 currentPlayerO.addListener((o, oldPlayer, newPlayer) -> {
                         if (playerColor == newPlayer){
                             textFlow.getStyleClass().add("current");}
