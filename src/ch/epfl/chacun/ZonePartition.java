@@ -121,10 +121,10 @@ public record ZonePartition<Z extends Zone>(Set<Area<Z>> areas) {
         public void union(Z zone1, Z zone2){
             Area<Z> area1 = searchForArea(zone1);
             Area<Z> area2 = searchForArea(zone2);
-            Area<Z> mergedAreas = area1.connectTo(area2);
-            areaPartition.remove(area1);
-            areaPartition.remove(area2);
-            areaPartition.add(mergedAreas);
+                Area<Z> mergedAreas = area1.connectTo(area2);
+                areaPartition.remove(area1);
+                areaPartition.remove(area2);
+                areaPartition.add(mergedAreas);
         }
 
         /** Returns the area containing the given zone

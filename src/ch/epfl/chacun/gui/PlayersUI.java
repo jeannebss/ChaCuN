@@ -7,9 +7,6 @@ import ch.epfl.chacun.GameState;
 import ch.epfl.chacun.Occupant;
 import ch.epfl.chacun.PlayerColor;
 import ch.epfl.chacun.TextMaker;
-import javafx.beans.Observable;
-import javafx.beans.property.ObjectProperty;
-import javafx.beans.property.SimpleObjectProperty;
 import javafx.beans.value.ObservableValue;
 import javafx.scene.Node;
 import javafx.scene.layout.VBox;
@@ -32,8 +29,6 @@ public class PlayersUI {
 
         // Valeur observable contenant les points des joueurs
         ObservableValue<Map<PlayerColor, Integer>> playersPoints = observableGameState.map(gameState -> gameState.messageBoard().points());
-
-
 
 
         for (PlayerColor playerColor : observableGameState.getValue().players()){

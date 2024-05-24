@@ -4,9 +4,7 @@ package ch.epfl.chacun.gui;/*
  */
 
 import ch.epfl.chacun.*;
-import javafx.beans.Observable;
 import javafx.beans.binding.Bindings;
-import javafx.beans.property.SimpleObjectProperty;
 import javafx.beans.value.ObservableBooleanValue;
 import javafx.beans.value.ObservableValue;
 import javafx.scene.Group;
@@ -21,7 +19,6 @@ import javafx.scene.image.WritableImage;
 import javafx.scene.input.MouseButton;
 import javafx.scene.layout.GridPane;
 import javafx.scene.paint.Color;
-import javafx.scene.paint.Paint;
 import javafx.scene.shape.SVGPath;
 
 import java.util.*;
@@ -130,7 +127,6 @@ public class BoardUI {
                             else
                                 tempPath.setId(STR."hut_\{potential.zoneId()}");
                             tempPath.visibleProperty().bind(observableOccupants.map(occupant -> occupant.contains(potential)));
-                            //tempPath.setRotate(360 - group.getRotate());
                             tempPath.setRotate(newTile.rotation().negated().degreesCW());
                             tempPath.setOnMouseClicked(event -> {
                                 if (event.isStillSincePress()) {

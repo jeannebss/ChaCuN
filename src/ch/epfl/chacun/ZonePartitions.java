@@ -56,7 +56,6 @@ public record ZonePartitions(ZonePartition<Zone.Forest> forests, ZonePartition<Z
                 }
             }
 
-
             // essayer un stream()
 
             for(Zone zone : tile.zones()){
@@ -73,7 +72,8 @@ public record ZonePartitions(ZonePartition<Zone.Forest> forests, ZonePartition<Z
                         if(!river.hasLake()){
                             riversBuilder.addSingleton(river, connections[zone.localId()]);
                         } else{
-                            riversBuilder.addSingleton(river, connections[zone.localId()]-1);
+                            riversBuilder.addSingleton(river, --connections[zone.localId()]);
+                            //System.out.println(connections[zone.localId()]);
                         }
                     }
                     case Zone.Lake lake ->

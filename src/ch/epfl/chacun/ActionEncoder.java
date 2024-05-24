@@ -3,10 +3,7 @@ package ch.epfl.chacun;/*
  *	Date:        08/05/2024
  */
 
-import javafx.util.Pair;
-
 import java.util.Comparator;
-import java.util.Set;
 
 public class ActionEncoder {
 
@@ -75,21 +72,17 @@ public class ActionEncoder {
                     int idOfZoneOccupiedBy = gameState.board().lastPlacedTile().id() * 10 + numberOfZoneOccupiedBy;
                     occupantToPlace = new Occupant(kindOfTheOccupantToPlace, idOfZoneOccupiedBy);
                 }
-                    return withNewOccupant(gameState,occupantToPlace);
+                return withNewOccupant(gameState,occupantToPlace);
 
             }
             case RETAKE_PAWN : {
                 Occupant occupantToRemove;
-                if (decodedNumber==0b11111 ){
-                    occupantToRemove=null;
+                if (decodedNumber == 0b11111) {
+                    occupantToRemove = null;
                 } else {
-                    occupantToRemove = gameState.board().occupants().stream().filter((occupant -> occupant.kind()== Occupant.Kind.PAWN)).sorted(Comparator.comparingInt(Occupant::zoneId)).toList().get(decodedNumber);
+                    occupantToRemove = gameState.board().occupants().stream().filter((occupant -> occupant.kind() == Occupant.Kind.PAWN)).sorted(Comparator.comparingInt(Occupant::zoneId)).toList().get(decodedNumber);
                 }
-                if (gameState.board().tileWithId(Zone.tileId(occupantToRemove.zoneId())).placer()!=gameState.currentPlayer()){
-                    throw new IllegalArgumentException();
-                } else {
-                    return withOccupantRemoved(gameState, occupantToRemove);
-                }
+                return withOccupantRemoved(gameState, occupantToRemove);
             }
             case null, default:
                 throw new Exception();

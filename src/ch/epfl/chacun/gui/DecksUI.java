@@ -5,7 +5,6 @@ package ch.epfl.chacun.gui;/*
 
 import ch.epfl.chacun.Occupant;
 import ch.epfl.chacun.Tile;
-import javafx.beans.property.SimpleObjectProperty;
 import javafx.beans.value.ObservableValue;
 import javafx.scene.Node;
 import javafx.scene.image.Image;

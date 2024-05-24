@@ -142,21 +142,20 @@ public record GameState(List<PlayerColor> players, TileDecks tileDecks, Tile til
                         action = Action.RETAKE_PAWN;
                     }
             }
-            case Zone.Lake lake when lake.specialPower() == Zone.SpecialPower.LOGBOAT ->
-                newMessageBoard = newMessageBoard.withScoredLogboat(currentPlayer(), newBoard.riverSystemArea((Zone.Water) lastPlacedTile.specialPowerZone()));
-
+            case Zone.Lake lake when lake.specialPower() == Zone.SpecialPower.LOGBOAT -> {
+                newMessageBoard = newMessageBoard.withScoredLogboat(currentPlayer(), newBoard.riverSystemArea((Zone.Water) tile.specialPowerZone()));
+            }
             case Zone.Meadow meadow when meadow.specialPower() == Zone.SpecialPower.HUNTING_TRAP -> {
-                Area<Zone.Meadow> adjacentMeadow = newBoard.adjacentMeadow(lastPlacedTile.pos(), (Zone.Meadow) lastPlacedTile.specialPowerZone());
+                Area<Zone.Meadow> adjacentMeadow = newBoard.adjacentMeadow(tile.pos(), (Zone.Meadow) tile.specialPowerZone());
 
                 Set<Animal> animals = Area.animals(adjacentMeadow, newBoard.cancelledAnimals());
                 Set<Animal> animalToCancel = cancelAnimals(animals);
 
-                //animalsToCancel sera ici passé en argument
                 newMessageBoard = newMessageBoard.withScoredHuntingTrap(currentPlayer(),adjacentMeadow, animalToCancel);
 
                 newBoard = newBoard.withMoreCancelledAnimals(animals);
             }
-            case null, default -> { }
+            case null, default -> {}
         }
         GameState gameState = new GameState(players, tileDecks,null,newBoard,action,newMessageBoard);
         return gameState.withTurnFinishedIfOccupationImpossible();
@@ -223,6 +222,7 @@ public record GameState(List<PlayerColor> players, TileDecks tileDecks, Tile til
      * @return a new game state with the current turn finished
      */
     private GameState withTurnFinished(){
+
         Board newBoard = board;
         TileDecks newTileDecks = tileDecks;
         MessageBoard newMessageBoard = messageBoard;
@@ -230,7 +230,7 @@ public record GameState(List<PlayerColor> players, TileDecks tileDecks, Tile til
 
         boolean secondTurn = false;
         for (Area<Zone.Forest> area : newBoard.forestsClosedByLastTile()) {
-            newMessageBoard=newMessageBoard.withScoredForest(area);
+            newMessageBoard=newMessageBoard.withScoredForest(area   );
             if (area.zones().stream().map(Zone.Forest::kind).anyMatch(kind -> kind== Zone.Forest.Kind.WITH_MENHIR))
                 newMessageBoard = newMessageBoard.withClosedForestWithMenhir(currentPlayer(), area);
                 secondTurn = newBoard.lastPlacedTile().kind().equals(Tile.Kind.NORMAL);
@@ -243,14 +243,17 @@ public record GameState(List<PlayerColor> players, TileDecks tileDecks, Tile til
         if (secondTurn && newTileDecks.menhirTiles()!=null && !newTileDecks.menhirTiles().isEmpty()) {
             newTileDecks = newTileDecks.withTopTileDrawnUntil(Tile.Kind.MENHIR, newBoard::couldPlaceTile);
             tileToPlace = newTileDecks.topTile(Tile.Kind.MENHIR);
+            //TODO a enlever
+            //newTileDecks = newTileDecks.withTopTileDrawn(Tile.Kind.MENHIR);
         } else if (newTileDecks.normalTiles()!=null && !(newTileDecks.normalTiles().isEmpty())) {
             newTileDecks = newTileDecks.withTopTileDrawnUntil(Tile.Kind.NORMAL, newBoard::couldPlaceTile);
             tileToPlace = newTileDecks.topTile(Tile.Kind.NORMAL);
+            //TODO a enlever
+            //newTileDecks = newTileDecks.withTopTileDrawn(Tile.Kind.NORMAL);        }
         }
-
         if (tileToPlace != null) {
             newTileDecks = newTileDecks.withTopTileDrawn(tileToPlace.kind());
-            return new GameState(tileToPlace.kind()==Tile.Kind.NORMAL && !secondTurn? changePlayer() : players, newTileDecks, tileToPlace, newBoard, Action.PLACE_TILE, newMessageBoard);
+            return new GameState(!secondTurn ? changePlayer() : players, newTileDecks, tileToPlace, newBoard, Action.PLACE_TILE, newMessageBoard);
         }
         GameState gameState = new GameState(players, newTileDecks, null, newBoard, Action.END_GAME, newMessageBoard);
         return gameState.withFinalPointsCounted();
