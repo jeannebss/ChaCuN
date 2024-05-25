@@ -5,6 +5,8 @@ package ch.epfl.chacun.gui;/*
 
 import javafx.scene.image.Image;
 
+import static java.lang.StringTemplate.STR;
+
 public class ImageLoader {
 
     private ImageLoader(){}

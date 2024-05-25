@@ -423,6 +423,7 @@ public final class Board {
         Set<Animal> newSetOfCanceledAnimals = new HashSet<>(canceledAnimals);
         newSetOfCanceledAnimals.addAll(newlyCancelledAnimals);
 
+
         return new Board(placedTiles, tilesIndex, boardZones, newSetOfCanceledAnimals);
     }
 

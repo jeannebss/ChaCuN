@@ -154,6 +154,7 @@ public record GameState(List<PlayerColor> players, TileDecks tileDecks, Tile til
                 newMessageBoard = newMessageBoard.withScoredHuntingTrap(currentPlayer(),adjacentMeadow, animalToCancel);
 
                 newBoard = newBoard.withMoreCancelledAnimals(animals);
+
             }
             case null, default -> {}
         }

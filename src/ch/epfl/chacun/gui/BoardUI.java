@@ -24,6 +24,8 @@ import javafx.scene.shape.SVGPath;
 import java.util.*;
 import java.util.function.Consumer;
 
+import static java.lang.StringTemplate.STR;
+
 public class BoardUI {
 
     private BoardUI(){}
@@ -60,11 +62,6 @@ public class BoardUI {
                 Pos posOfTheTile = new Pos(x, y);
                 ObservableValue<PlacedTile> observableTile = observableGameState
                         .map(gameState -> gameState.board().tileAt(posOfTheTile));
-
-
-
-
-
 
 
 
