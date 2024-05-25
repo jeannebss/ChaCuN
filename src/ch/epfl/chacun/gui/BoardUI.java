@@ -119,10 +119,11 @@ public class BoardUI {
                     if (oldTile==null) {
                         for (Occupant potential : newTile.potentialOccupants()) {
                             SVGPath tempPath = (SVGPath) new Icon().newFor(newTile.placer(), potential.kind());
-                            if (potential.kind().equals(Occupant.Kind.PAWN))
-                                tempPath.setId(STR."pawn_\{potential.zoneId()}");
-                            else
-                                tempPath.setId(STR."hut_\{potential.zoneId()}");
+                            // TODO regarder sur git la modif et dis ce que t'en penses
+                            tempPath.setId(potential.kind().equals(Occupant.Kind.PAWN) ?
+                                    (STR."pawn_\{potential.zoneId()}") :
+                                    (STR."hut_\{potential.zoneId()}"));
+
                             tempPath.visibleProperty().bind(observableOccupants.map(occupant -> occupant.contains(potential)));
                             tempPath.setRotate(newTile.rotation().negated().degreesCW());
                             tempPath.setOnMouseClicked(event -> {
