@@ -1,5 +1,5 @@
 package ch.epfl.chacun.gui;/*
- *	Author:      Jeanne
+ *	Author:      Jeanne, Guillaume
  *	Date:        24/04/2024
  */
 
@@ -26,10 +26,33 @@ import java.util.function.Consumer;
 
 import static java.lang.StringTemplate.STR;
 
+/**Classe de l'interface utilisateur du plateau de jeux.
+ * @author Jeanne
+ * @author Guillaume
+ */
+
 public class BoardUI {
 
     private BoardUI(){}
 
+    /**
+     * @author Jeanne
+     * @author Guillaume
+     * @param reach la taille du tableau en partant du centre vers les extrémités
+     * @param observableGameState l'état actuel du jeu en valeur observable.
+     * @param observableRotation la rotation a appliquer à la tuile à poser.
+     * @param observableOccupants l'ensemble observable des occupants placés sur le plateau
+     * @param observableIds l'ensemble observablen des identifiants des tuiles placées sur le plateau
+     * @param rotationConsume gestionnaire prenant une valeur de type Rotation appelé lorsque le joueur
+     *                        désire appliquer une rotation à la tuile à placer.
+     * @param posConsumer gestionnaire prenant une valeur de type Pos appelé lorsque le joueur désire placer
+     *                    la tuile à placer
+     * @param occupantConsumer gestionnaire prenant une valeur de type Occupant appelé lorsque le joueur actuel
+     *                         place un occupant sur la tuile posée.
+     *
+     * @return un Node de type scrollPane qui est le plateau de jeu. Il est découpé en cases sur lesquelles sont
+     *          placées les tuiles et les occupants ou non.
+     */
     public static Node create(int reach,
                               ObservableValue<GameState> observableGameState,
                               ObservableValue<Rotation> observableRotation,
@@ -119,7 +142,7 @@ public class BoardUI {
                     if (oldTile==null) {
                         for (Occupant potential : newTile.potentialOccupants()) {
                             SVGPath tempPath = (SVGPath) new Icon().newFor(newTile.placer(), potential.kind());
-                            // TODO regarder sur git la modif et dis ce que t'en penses
+
                             tempPath.setId(potential.kind().equals(Occupant.Kind.PAWN) ?
                                     (STR."pawn_\{potential.zoneId()}") :
                                     (STR."hut_\{potential.zoneId()}"));

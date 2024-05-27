@@ -1,10 +1,21 @@
 package ch.epfl.chacun.gui;
 
+
 import ch.epfl.chacun.PlayerColor;
 import javafx.scene.paint.Color;
 
+/** Classe de la couleur des joueurs et de leurs pions
+ * @author Jeanne
+ * @author Guillaume
+ */
+
 public class ColorMap {
 
+    /**
+     *
+     * @param color la couleur d'un Joueur
+     * @return la couleur associée au joueur
+     */
     public static Color fillColor(PlayerColor color){
         return switch(color) {
             case PlayerColor.RED  -> Color.RED;
@@ -15,6 +26,12 @@ public class ColorMap {
         };
     }
 
+    /**
+     *
+     * @param color la couleur d'un joueur
+     * @return la couleur associée au joueur qui va entourer les zones de couleur principales de la
+     *          méthode ci-dessus.
+     */
     public static Color strokeColor(PlayerColor color){
         return switch(color){
             case PlayerColor.RED  ->

@@ -1,5 +1,5 @@
 package ch.epfl.chacun.gui;/*
- *	Author:      Jeanne
+ *	Author:      Jeanne, Guillaume
  *	Date:        23/04/2024
  */
 

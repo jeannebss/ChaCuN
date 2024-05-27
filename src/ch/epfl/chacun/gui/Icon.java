@@ -6,8 +6,19 @@ import javafx.scene.Node;
 import javafx.scene.paint.Color;
 import javafx.scene.shape.SVGPath;
 
+/** Classe des éléments JavaFX des différents occupants des joueurs.
+ * @author Jeanne
+ * @author Guillaume
+ */
+
 public class Icon {
 
+    /**
+     *
+     * @param color la couleur du joueur possédant l'occupant.
+     * @param kind le type de l'occupant du joueur.
+     * @return SVG représentant l'image du pion du joueur avec sa couleur.
+     */
     public Node newFor(PlayerColor color, Occupant.Kind kind){
 
         SVGPath svg = new SVGPath();

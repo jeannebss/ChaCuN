@@ -18,9 +18,29 @@ import java.util.function.Consumer;
 
 import static ch.epfl.chacun.gui.ImageLoader.*;
 
+/** Classe de l'interface utilisateur représentant les decks de cartes et la carte à jouer
+ * @author Jeanne
+ * @author Guillaume
+ */
 public class DecksUI {
 
     private DecksUI(){}
+
+    /**
+     *
+     * @param tileToPlace la valeur observable de la prochaine tuile à placer
+     * @param remainingTilesNORMAL la valeur observable du nombre de tuiles Normales restant dans le deck
+     * @param remainingTilesMENHIR la valeur observable du nombre de tuiles Menhir restant dans le deck
+     * @param textToDisplay la valeur observable du texte à afficher dans la case de la prochaine tuile
+     *                      à placer lorsqu'on a le choix entre placer un pion ou non.
+     * @param eventHandler gestionnaire d'événement destiné à être appelé lorsque le joueur courant signale
+     *                     qu'il ne désire pas poser ou reprendre un occupant
+     *
+     * @return un Node de type VBox avec une zone pour chaque tas de tuiles superposé par le nombre de tuile
+     *          restant dans le tas et une autre pour la tuile à placer ou le message à afficher. Toutes ces
+     *          valeurs se mettent automatiquement à jour grâce à des Bindings et des map.
+     *
+     */
 
     public static Node create(ObservableValue<Tile> tileToPlace,
                               ObservableValue<Integer> remainingTilesNORMAL,
