@@ -1,14 +1,29 @@
 package ch.epfl.chacun;/*
- *	Author:      Jeanne
+ *	Author:      Jeanne, Guillaume
  *	Date:        08/05/2024
  */
 
+
+/** Classe de l'encodage des actions
+ * @author Jeanne
+ * @author Guillaume
+ *
+ */
 public class Base32 {
 
+    /**
+     * Un alphabet permetant de base dans laquelle doivent se trouver tous les caractères des mots
+     *
+     */
     public static final String ALPHABET = "ABCDEFGHIJKLMNOPQRSTUVWXYZ234567";
 
     private Base32(){}
 
+    /**
+     *
+     * @param string sur lequel est réalisé le test de validité
+     * @return si les caractères appartiennent tous à l'alphabet
+     */
     public static boolean isValid(String string){
         if (string != null){
             for (char character : string.toCharArray()){
@@ -21,6 +36,11 @@ public class Base32 {
         return false;
     }
 
+    /**
+     *
+     * @param bitString un mot en bits
+     * @return la valeur encodée de bitString selon l'alphabet
+     */
     public static String encodeBits5(int bitString ){
         if (bitString<0 || bitString>=32)
             throw new IllegalArgumentException();
@@ -31,10 +51,21 @@ public class Base32 {
         return STR."\{ALPHABET.charAt(index)}";
     }
 
+    /**
+     *
+     * @param bitString un mot en bits
+     * @return la valeur encodée de bitString selon l'alphabet
+     */
     public static String encodeBits10(int bitString){
-        return STR."\{encodeBits5(bitString>>5)+encodeBits5(bitString & ((1<<5)-1))}";
+        return STR."\{encodeBits5(bitString>>5)
+                + encodeBits5(bitString & ((1<<5)-1))}";
     }
 
+    /**
+     *
+     * @param string le mot à décoder
+     * @return la valeur décodée de string selon l'alphabet
+     */
     public static int decode (String string){
         if (isValid(string) && (string.length()==1||string.length()==2)) {
             if (string.length()==1)
