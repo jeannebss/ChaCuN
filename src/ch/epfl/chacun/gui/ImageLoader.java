@@ -7,7 +7,13 @@ import javafx.scene.image.Image;
 
 import static java.lang.StringTemplate.STR;
 
+/** Classe qui donne l'image de tuile
+ *
+ * @author Jeanne
+ * @author Guillaume
+ */
 public class ImageLoader {
+
 
     private ImageLoader(){}
 
@@ -20,10 +26,20 @@ public class ImageLoader {
 
     //
 
+    /**
+     *
+     * @param id identifiant de la tuile
+     * @return l'image de taille normale de la tuille associée à id
+     */
     public static Image normalImageForTile(int id){
         return new Image(STR."/256/\{id<10? "0":""}\{id}.jpg");
     }
 
+    /**
+     *
+     * @param id identifiant de la tuile
+     * @return l'image de grande taille de la tuille associée à id
+     */
     public static Image largeImageForTile(int id){
         return new Image(STR."/512/\{id<10? "0":""}\{id}.jpg");
     }

@@ -19,11 +19,25 @@ import java.util.Set;
 import static ch.epfl.chacun.gui.ImageLoader.LARGE_TILE_FIT_SIZE;
 import static javafx.application.Platform.runLater;
 
+/** Classe de l'interface utilisateur des Messages du jeu
+ * @author Jeanne
+ * @author Guillaume
+ */
 public class MessageBoardUI {
 
     private MessageBoardUI(){}
 
-    public static Node create(ObservableValue<List<MessageBoard.Message>> observableMessages, ObjectProperty<Set<Integer>> tilesToHighlight){
+    /**
+     *
+     * @param observableMessages version observable des messages affichés sur le tableau d'affichage
+     * @param tilesToHighlight une propriété JavaFX contenant l'ensemble des identités des tuiles à
+     *                         mettre en évidence sur le plateau,
+     * @return un Node de type VBox qui contient tous les messages du jeu. Le Node se met à jour automatiquement
+     *          pour ajouter les messages récents. Ces messages sont interactifs et mettent en évidence les tuiles
+     *          concernées par le message sur le Board lorsque l'on passe dessus.
+     */
+    public static Node create(ObservableValue<List<MessageBoard.Message>> observableMessages,
+                              ObjectProperty<Set<Integer>> tilesToHighlight){
 
         VBox vbox = new VBox();
 

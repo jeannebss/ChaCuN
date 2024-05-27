@@ -17,10 +17,22 @@ import javafx.scene.text.TextFlow;
 
 import java.util.*;
 
+/** Class de l'interface utilisateur qui représente les joueurs et leurs occupands disponibles
+ * @author Jeanne
+ * @author Guillaume
+ */
 public class PlayersUI {
 
     private PlayersUI(){}
 
+    /**
+     *
+     * @param observableGameState version observable de l'état actuel de la partie
+     * @param textMaker générateur de text.
+     *
+     * @return un Node de type VBox qui affiche les La couleur des joueurs, leur nom, leurs points ainsi que les occupants
+     *          disponibles. Les points se mettent automatiquement à jour et les occupants restants aussi.
+     */
     public static Node create(ObservableValue<GameState> observableGameState, TextMaker textMaker){
 
         VBox vbox = new VBox();
