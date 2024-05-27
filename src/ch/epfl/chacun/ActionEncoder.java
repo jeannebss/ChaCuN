@@ -72,8 +72,10 @@ public class ActionEncoder {
                     int idOfZoneOccupiedBy = gameState.board().lastPlacedTile().id() * 10 + numberOfZoneOccupiedBy;
                     occupantToPlace = new Occupant(kindOfTheOccupantToPlace, idOfZoneOccupiedBy);
                 }
+                if (occupantToPlace !=null && !gameState.lastTilePotentialOccupants().contains(occupantToPlace)) {
+                    throw new IllegalArgumentException();
+                }
                 return withNewOccupant(gameState,occupantToPlace);
-
             }
             case RETAKE_PAWN : {
                 Occupant occupantToRemove;
@@ -81,6 +83,9 @@ public class ActionEncoder {
                     occupantToRemove = null;
                 } else {
                     occupantToRemove = gameState.board().occupants().stream().filter((occupant -> occupant.kind() == Occupant.Kind.PAWN)).sorted(Comparator.comparingInt(Occupant::zoneId)).toList().get(decodedNumber);
+                }
+                if (occupantToRemove!=null && !(occupantToRemove.kind()== Occupant.Kind.PAWN && gameState.board().tileWithId(Zone.tileId(occupantToRemove.zoneId())).placer() == gameState.currentPlayer())) {
+                    throw new IllegalArgumentException();
                 }
                 return withOccupantRemoved(gameState, occupantToRemove);
             }

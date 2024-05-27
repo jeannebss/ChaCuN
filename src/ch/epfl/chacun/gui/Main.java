@@ -16,6 +16,8 @@ import java.util.random.RandomGenerator;
 import java.util.random.RandomGeneratorFactory;
 import java.util.stream.Collectors;
 
+import static ch.epfl.chacun.GameState.Action.RETAKE_PAWN;
+
 public class Main extends Application {
 
 
@@ -93,7 +95,7 @@ public class Main extends Application {
         /*TileDecks decks = new TileDecks(
                 List.of(Tiles.TILES.get(56)),
                 List.of(Tiles.TILES.get(61), Tiles.TILES.get(62), Tiles.TILES.get(15), Tiles.TILES.get(35), Tiles.TILES.get(16), Tiles.TILES.get(36),  Tiles.TILES.get(37), Tiles.TILES.get(76), Tiles.TILES.get(64), Tiles.TILES.get(68), Tiles.TILES.get(1)),
-                List.of(Tiles.TILES.get(92)));*/
+                List.of(Tiles.TILES.get(92)));
 
 //        //Pit trap tiger et PitFire
         TileDecks decks = new TileDecks(
@@ -108,15 +110,17 @@ public class Main extends Application {
 //                List.of(Tiles.TILES.get(91)));
 
 
-        /*List<Tile> shuffledTiles = new ArrayList<>(Tiles.TILES);
+        */
+        List<Tile> shuffledTiles = new ArrayList<>(Tiles.TILES);
+
         Collections.shuffle(shuffledTiles, randomFactory);
         Map<Tile.Kind, List<Tile>> groups = shuffledTiles.stream().collect(Collectors.groupingBy(Tile::kind));
 
-        List<Tile> normalTiles = groups.get(Tile.Kind.NORMAL);
+        List<Tile>  normalTiles = groups.get(Tile.Kind.NORMAL);
         List<Tile> menhirTiles = groups.get(Tile.Kind.MENHIR);
         List<Tile> startTiles = groups.get(Tile.Kind.START);
 
-        TileDecks decks = new TileDecks(startTiles, normalTiles, menhirTiles);*/
+        TileDecks decks = new TileDecks(startTiles, normalTiles, menhirTiles);
         TextMakerFr textMaker = new TextMakerFr(playersMap);
         GameState gameState = GameState.initial(playerColors, decks, textMaker);
 
@@ -136,7 +140,7 @@ public class Main extends Application {
         ObservableValue<List<MessageBoard.Message>> observableMessages = observableGameState.map(gs -> gs.messageBoard().messages());
 
         ObservableValue<String> textToDisplay = observableGameState.map(gs -> {
-            if (gs.nextAction() == GameState.Action.RETAKE_PAWN) {
+            if (gs.nextAction() == RETAKE_PAWN) {
                 return textMaker.clickToUnoccupy();
             } else if (gs.nextAction() == GameState.Action.OCCUPY_TILE) {
                 return textMaker.clickToOccupy();
@@ -162,20 +166,17 @@ public class Main extends Application {
         };
         Consumer<Occupant> occupantConsumer = occupant -> {
             GameState tempGameSate = observableGameState.getValue();
-            ActionEncoder.StateAction stateAction;
+            ActionEncoder.StateAction stateAction = null;
             switch (tempGameSate.nextAction()) {
                 case OCCUPY_TILE -> {
-                    if (occupant ==null || observableGameState.getValue().lastTilePotentialOccupants().contains(occupant)) {
-                        stateAction = ActionEncoder.withNewOccupant(tempGameSate, occupant);
-                        setGameAndAction(observableGameState, observableListOfAllActions, stateAction);
-                    }
+                    stateAction = ActionEncoder.withNewOccupant(tempGameSate, occupant);
                 }
                 case RETAKE_PAWN -> {
-                    if (occupant==null || (occupant.kind()== Occupant.Kind.PAWN && observableGameState.getValue().board().tileWithId(Zone.tileId(occupant.zoneId())).placer() == observableGameState.getValue().currentPlayer())) {
-                        stateAction = ActionEncoder.withOccupantRemoved(tempGameSate, occupant);
-                        setGameAndAction(observableGameState, observableListOfAllActions, stateAction);
-                    }
+                    stateAction = ActionEncoder.withOccupantRemoved(tempGameSate, occupant);
                 }
+            }
+            if (stateAction!=null) {
+                setGameAndAction(observableGameState, observableListOfAllActions, stateAction);
             }
         };
 

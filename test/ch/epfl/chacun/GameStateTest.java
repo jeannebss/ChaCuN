@@ -202,6 +202,7 @@ class GameStateTest {
         var state = initialGameState(List.of(1, 37, 0), List.of());
 
         assert state.tileToPlace().id() == 1;
+
         var placedTile1 = new PlacedTile(state.tileToPlace(), PlayerColor.RED, Rotation.NONE, new Pos(-1, 0));
         state = state
                 .withPlacedTile(placedTile1)
@@ -218,6 +219,7 @@ class GameStateTest {
                 4,
                 Set.of(PlayerColor.RED),
                 Set.of(37, 1));
+
         assertEquals(expectedForestMessage, state.messageBoard().messages().getLast());
         assertEquals(5, state.freeOccupantsCount(PlayerColor.RED, Occupant.Kind.PAWN));
 
