@@ -46,12 +46,12 @@ public class ActionUI {
         hBox.getStylesheets().add("actions.css");
 
         ObservableValue<String> textToDisplay = observableListOfAllActions.map(action -> {
-            List<String> newList = action.size()>4 ? action.subList(action.size() - 4, action.size()) : action;
+            List<String> newList = action.size() >4 ? action.subList(action.size() - 4, action.size()) : action;
             StringBuilder stringToDisplay = new StringBuilder();
-            for (int i = 0; i<newList.size() ; ++ i){
-                int indexOfTheString = action.size()-newList.size()+i+1;
+            for (int i = 0; i < newList.size() ; ++i){
+                int indexOfTheString = action.size() - newList.size() + i + 1;
                 stringToDisplay.append(STR.
-                        " \{indexOfTheString}:\{newList.get(i)}\{indexOfTheString==observableListOfAllActions.getValue().size()?"":","}");
+                        " \{indexOfTheString}:\{newList.get(i)}\{indexOfTheString == observableListOfAllActions.getValue().size()?"":","}");
             }
             return stringToDisplay.toString();
         });
