@@ -76,8 +76,8 @@ public class BoardUI {
                 .getPixelWriter()
                 .setColor(0, 0, Color.gray(0.98));
 
-        for (int y= -reach; y<=reach; ++y){
-            for (int x= -reach; x<= reach; ++x){
+        for (int y = -reach; y <= reach; ++y){
+            for (int x = -reach; x <= reach; ++x){
 
                 Group group = new Group();
 
@@ -125,21 +125,20 @@ public class BoardUI {
                                 veil = Color.TRANSPARENT;
                             }
 
-                            return new CellData(
-                                    image,
-                                    rotationDegrees,
-                                    veil
+                            return new CellData(image,
+                                                rotationDegrees,
+                                                veil
                             );
                             }
                         ,observableGameState
-                        , observableIds
+                        ,observableIds
                         ,observableTile
                         ,observableRotation
                         ,isHover
                 );
 
                 observableTile.addListener((o,oldTile,newTile) -> {
-                    if (oldTile==null) {
+                    if (oldTile == null) {
                         for (Occupant potential : newTile.potentialOccupants()) {
                             SVGPath tempPath = (SVGPath) new Icon().newFor(newTile.placer(), potential.kind());
 

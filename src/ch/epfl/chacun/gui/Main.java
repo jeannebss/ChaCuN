@@ -164,6 +164,7 @@ public class Main extends Application {
             setGameAndAction(observableGameState, observableListOfAllActions, stateAction);
             observableRotation.set(Rotation.NONE);
         };
+
         Consumer<Occupant> occupantConsumer = occupant -> {
             GameState tempGameSate = observableGameState.getValue();
             ActionEncoder.StateAction stateAction = null;
@@ -240,7 +241,9 @@ public class Main extends Application {
         primaryStage.show();
     }
 
-    private static void setGameAndAction(SimpleObjectProperty<GameState> observableGameState, SimpleObjectProperty<List<String>> observableListOfAllActions, ActionEncoder.StateAction stateAction) {
+    private static void setGameAndAction(SimpleObjectProperty<GameState> observableGameState,
+                                         SimpleObjectProperty<List<String>> observableListOfAllActions,
+                                         ActionEncoder.StateAction stateAction) {
         observableGameState.setValue(stateAction.gameState());
         List<String> temp = new ArrayList<>(observableListOfAllActions.getValue());
         temp.add(stateAction.base32());
