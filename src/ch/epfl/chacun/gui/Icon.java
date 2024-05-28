@@ -19,7 +19,7 @@ public class Icon {
      * @param kind le type de l'occupant du joueur.
      * @return SVG représentant l'image du pion du joueur avec sa couleur.
      */
-    public Node newFor(PlayerColor color, Occupant.Kind kind){
+    public static Node newFor(PlayerColor color, Occupant.Kind kind){
 
         SVGPath svg = new SVGPath();
         if(kind == Occupant.Kind.PAWN){

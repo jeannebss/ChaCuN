@@ -141,7 +141,7 @@ public class BoardUI {
                 observableTile.addListener((o,oldTile,newTile) -> {
                     if (oldTile==null) {
                         for (Occupant potential : newTile.potentialOccupants()) {
-                            SVGPath tempPath = (SVGPath) new Icon().newFor(newTile.placer(), potential.kind());
+                            Node tempPath = Icon.newFor(newTile.placer(), potential.kind());
 
                             tempPath.setId(potential.kind().equals(Occupant.Kind.PAWN) ?
                                     (STR."pawn_\{potential.zoneId()}") :
