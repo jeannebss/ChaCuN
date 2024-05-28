@@ -47,8 +47,6 @@ public record TileDecks(List<Tile> startTiles, List<Tile> normalTiles, List<Tile
     public Tile topTile(Tile.Kind kind) {
         List<Tile> deck = getDeckByKind(kind);
         return deck.isEmpty() ? null : deck.getFirst();
-        //TODO check lequel est le mieux
-        //return (deckSize(kind) != 0) ? getDeckByKind(kind).getFirst() : null;
     }
 
     /**
