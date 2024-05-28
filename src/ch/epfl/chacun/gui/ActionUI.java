@@ -22,9 +22,9 @@ import java.util.stream.Collectors;
  * @author Jeanne
  */
 
-public class ActionsUI {
+public class ActionUI {
 
-    private ActionsUI(){}
+    private ActionUI(){}
 
     /**
      * @author Jeanne

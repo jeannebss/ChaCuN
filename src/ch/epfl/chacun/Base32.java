@@ -67,13 +67,13 @@ public class Base32 {
      * @return la valeur décodée de string selon l'alphabet
      */
     public static int decode (String string){
-        if (isValid(string) && (string.length()==1||string.length()==2)) {
-            if (string.length()==1)
-                return ALPHABET.indexOf(string);
-            else
-                return ALPHABET.indexOf(string.charAt(0)) << 5 | ALPHABET.indexOf(string.charAt(1));
-        }
-        throw new IllegalArgumentException();
+        Preconditions.checkArgument(canBeDecoded(string));
+        if (string.length()==1)
+            return ALPHABET.indexOf(string);
+        else
+            return ALPHABET.indexOf(string.charAt(0)) << 5 | ALPHABET.indexOf(string.charAt(1));
     }
-
+    public static boolean canBeDecoded(String string){
+        return isValid(string) && (string.length()==1||string.length()==2);
+    }
 }

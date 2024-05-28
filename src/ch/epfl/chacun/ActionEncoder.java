@@ -91,7 +91,7 @@ public class ActionEncoder {
     public static StateAction decodeAndApply(GameState gameState, String encodedString){
         try {
             return decode(gameState,encodedString);
-        } catch (Exception e){
+        } catch (DecoderException e){
             return null;
         }
     }
@@ -104,19 +104,18 @@ public class ActionEncoder {
      * @return une instance de StateAction avec une valeur décodée du string associé à l'action encodée
      *
      *
-     * @throws Exception dans le cas ou la prochaine action n'est ni placeTile, ni occupyTile ni retake Pawn
+     * @throws DecoderException dans le cas ou la prochaine action n'est ni placeTile, ni occupyTile ni retake Pawn
      *
      *
      */
     //TODO voir si tous les cas d'exceptions sont gérés.
-    private static StateAction decode(GameState gameState, String encodedString) throws Exception{
+    private static StateAction decode(GameState gameState, String encodedString) throws DecoderException{
+        checkArgument(Base32.canBeDecoded(encodedString));
         int decodedNumber = Base32.decode(encodedString);
 
         switch (gameState.nextAction()) {
             case GameState.Action.PLACE_TILE: {
-                if (encodedString.length()!=2){
-                    throw new IllegalArgumentException();
-                }
+                checkArgument(encodedString.length()==2);
                 int rotationIndex = decodedNumber & ((1 << 2) -1);
                 int positionIndex = decodedNumber >> 2;
 
@@ -147,9 +146,7 @@ public class ActionEncoder {
                     int idOfZoneOccupiedBy = gameState.board().lastPlacedTile().id() * 10 + numberOfZoneOccupiedBy;
                     occupantToPlace = new Occupant(kindOfTheOccupantToPlace, idOfZoneOccupiedBy);
                 }
-                if (occupantToPlace !=null && !gameState.lastTilePotentialOccupants().contains(occupantToPlace)) {
-                    throw new IllegalArgumentException();
-                }
+                checkArgument(occupantToPlace ==null || gameState.lastTilePotentialOccupants().contains(occupantToPlace));
                 return withNewOccupant(gameState,occupantToPlace);
             }
             case RETAKE_PAWN : {
@@ -165,19 +162,21 @@ public class ActionEncoder {
                             .toList()
                             .get(decodedNumber);
                 }
-                if (occupantToRemove!=null
-                        && !(occupantToRemove.kind() == Occupant.Kind.PAWN
-                            && gameState.board()
-                                .tileWithId(Zone.tileId(occupantToRemove.zoneId())).placer() == gameState.currentPlayer())) {
-                    throw new IllegalArgumentException();
-                }
+                checkArgument(occupantToRemove==null ||
+                        gameState.board().tileWithId(Zone.tileId(occupantToRemove.zoneId())).placer()==gameState.currentPlayer());
                 return withOccupantRemoved(gameState, occupantToRemove);
             }
             case null, default:
-                throw new Exception();
+                throw new DecoderException();
         }
     }
 
     public record StateAction(GameState gameState, String base32){
+    }
+
+    private static class DecoderException extends Exception{}
+
+    private static void checkArgument(boolean shouldBeTrue) throws DecoderException {
+        if (!shouldBeTrue) throw new DecoderException();
     }
 }

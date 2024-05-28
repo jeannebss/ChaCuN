@@ -217,7 +217,7 @@ public class Main extends Application {
         VBox vBox = new VBox();
         secondBorderPane.setBottom(vBox);
 
-        Node actions = ActionsUI.create(observableListOfAllActions, stringConsumer);
+        Node actions = ActionUI.create(observableListOfAllActions, stringConsumer);
 
         SimpleObjectProperty<Tile> tileToPlace = new SimpleObjectProperty<>();
         tileToPlace.bind(observableGameState.map(GameState::tileToPlace));
