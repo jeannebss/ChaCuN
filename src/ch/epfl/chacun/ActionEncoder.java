@@ -43,7 +43,7 @@ public class ActionEncoder {
      */
     public static StateAction withNewOccupant(GameState actualGameState, Occupant occupant){
         int code;
-        if (occupant==null){
+        if (occupant == null){
             code = 0b11111;
         } else {
             int indexOfOccupant = occupant.kind().ordinal();
@@ -115,7 +115,7 @@ public class ActionEncoder {
 
         switch (gameState.nextAction()) {
             case GameState.Action.PLACE_TILE: {
-                checkArgument(encodedString.length()==2);
+                checkArgument(encodedString.length() == 2);
                 int rotationIndex = decodedNumber & ((1 << 2) -1);
                 int positionIndex = decodedNumber >> 2;
 
@@ -138,15 +138,15 @@ public class ActionEncoder {
             }
             case GameState.Action.OCCUPY_TILE: {
                 Occupant occupantToPlace;
-                if (decodedNumber==0b11111){
-                    occupantToPlace=null;
+                if (decodedNumber == 0b11111){
+                    occupantToPlace = null;
                 } else {
                     Occupant.Kind kindOfTheOccupantToPlace = (decodedNumber >> 4 == 0) ? Occupant.Kind.PAWN : Occupant.Kind.HUT;
                     int numberOfZoneOccupiedBy = decodedNumber & ((1 << 4) - 1);
                     int idOfZoneOccupiedBy = gameState.board().lastPlacedTile().id() * 10 + numberOfZoneOccupiedBy;
                     occupantToPlace = new Occupant(kindOfTheOccupantToPlace, idOfZoneOccupiedBy);
                 }
-                checkArgument(occupantToPlace ==null || gameState.lastTilePotentialOccupants().contains(occupantToPlace));
+                checkArgument(occupantToPlace == null || gameState.lastTilePotentialOccupants().contains(occupantToPlace));
                 return withNewOccupant(gameState,occupantToPlace);
             }
             case RETAKE_PAWN : {
@@ -162,8 +162,8 @@ public class ActionEncoder {
                             .toList()
                             .get(decodedNumber);
                 }
-                checkArgument(occupantToRemove==null ||
-                        gameState.board().tileWithId(Zone.tileId(occupantToRemove.zoneId())).placer()==gameState.currentPlayer());
+                checkArgument(occupantToRemove == null ||
+                        gameState.board().tileWithId(Zone.tileId(occupantToRemove.zoneId())).placer() == gameState.currentPlayer());
                 return withOccupantRemoved(gameState, occupantToRemove);
             }
             case null, default:
