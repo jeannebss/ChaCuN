@@ -170,10 +170,12 @@ public class Main extends Application {
             ActionEncoder.StateAction stateAction = null;
             switch (tempGameSate.nextAction()) {
                 case OCCUPY_TILE -> {
-                    stateAction = ActionEncoder.withNewOccupant(tempGameSate, occupant);
+                    if (occupant ==null || observableGameState.getValue().lastTilePotentialOccupants().contains(occupant))
+                        stateAction = ActionEncoder.withNewOccupant(tempGameSate, occupant);
                 }
                 case RETAKE_PAWN -> {
-                    stateAction = ActionEncoder.withOccupantRemoved(tempGameSate, occupant);
+                    if (occupant==null || (occupant.kind()== Occupant.Kind.PAWN && observableGameState.getValue().board().tileWithId(Zone.tileId(occupant.zoneId())).placer() == observableGameState.getValue().currentPlayer()))
+                        stateAction = ActionEncoder.withOccupantRemoved(tempGameSate, occupant);
                 }
             }
             if (stateAction!=null) {
