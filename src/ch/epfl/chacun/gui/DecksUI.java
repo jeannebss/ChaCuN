@@ -1,7 +1,4 @@
-package ch.epfl.chacun.gui;/*
- *	Author:      Jeanne, Guillaume
- *	Date:        24/04/2024
- */
+package ch.epfl.chacun.gui;
 
 import ch.epfl.chacun.Occupant;
 import ch.epfl.chacun.Tile;
