@@ -5,6 +5,4 @@ module ChaCuN {
     requires jdk.xml.dom;
 
     exports ch.epfl.chacun;
-    exports ch.epfl.chacun.gui;
-    exports ch.epfl.chacun.gui.tests;
-}
+    exports ch.epfl.chacun.gui;}
