@@ -73,7 +73,7 @@ public final class PlayersUI {
                  pawn1Property.set(hut1);
                  pawn1Property.addListener((o,oldHut,newHut) -> hut1.);
                  */
-
+                //TODO peut etre faire une méthode qui permet d'éviter la duplication des deux boules for au dessus et en dessous
                 Text spaceText = new Text("   ");
                 textFlow.getChildren().add(spaceText);
 
@@ -89,7 +89,7 @@ public final class PlayersUI {
 
                 ObservableValue<PlayerColor> currentPlayerO = observableGameState.map(GameState::currentPlayer);
 
-            if (playerColor==observableGameState.getValue().currentPlayer()){
+            if (playerColor == observableGameState.getValue().currentPlayer()){
                 textFlow.getStyleClass().add("current");
             }
                 currentPlayerO.addListener((o, oldPlayer, newPlayer) -> {

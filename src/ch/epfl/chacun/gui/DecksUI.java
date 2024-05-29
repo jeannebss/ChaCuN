@@ -61,6 +61,7 @@ public final class DecksUI {
         imageView.setFitWidth(LARGE_TILE_FIT_SIZE);
 
 
+
         Text text = new Text();
         text.textProperty().bind(textToDisplay);
         text.visibleProperty().bind(textToDisplay.map(textToDisplayValue -> !textToDisplayValue.isEmpty()));
