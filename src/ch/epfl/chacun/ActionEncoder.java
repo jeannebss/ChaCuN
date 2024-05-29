@@ -4,6 +4,7 @@ package ch.epfl.chacun;
  *	Date:        08/05/2024
  */
 
+import javax.xml.validation.SchemaFactoryLoader;
 import java.util.Comparator;
 
 /** Classe des actions du jeu encodées
@@ -119,6 +120,7 @@ public final class ActionEncoder {
                 checkArgument(encodedString.length() == 2);
                 int rotationIndex = decodedNumber & ((1 << 2) -1);
                 int positionIndex = decodedNumber >> 2;
+                checkArgument(positionIndex< gameState.board().insertionPositions().size() && rotationIndex < Rotation.ALL.size());
 
                 Pos posOfTheTileToPlace
                         = gameState.board()
@@ -135,6 +137,7 @@ public final class ActionEncoder {
                                             Rotation.ALL.get(rotationIndex),
                                             posOfTheTileToPlace);
 
+                checkArgument(gameState.board().canAddTile(tileToPlace));
                 return withPlacedTile(gameState, tileToPlace);
             }
             case GameState.Action.OCCUPY_TILE: {

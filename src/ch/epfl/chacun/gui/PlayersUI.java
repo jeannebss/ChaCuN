@@ -24,12 +24,12 @@ public final class PlayersUI {
     // Private constructor to prevent instantiation
     private PlayersUI(){}
 
-    /**
+    /** Creates a Node of type VBox representing the players' colors, their names, their points as well
+     * as the available occupants. The points and the remaining occupants are automatically updated.
+     *
      * @param observableGameState observable value of the game state.
      * @param textMaker text maker.
-     *
-     * @return Node of type VBox that displays the players' colors, their names, their points as well
-     * as the available occupants. The points and the remaining occupants are automatically updated.
+     * @return Node of type VBox
      */
     public static Node create(ObservableValue<GameState> observableGameState, TextMaker textMaker){
 

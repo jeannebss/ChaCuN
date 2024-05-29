@@ -1,7 +1,4 @@
-package ch.epfl.chacun.gui;/*
- *	Author:      Jeanne, Guillaume
- *	Date:        24/04/2024
- */
+package ch.epfl.chacun.gui;
 
 import ch.epfl.chacun.*;
 import javafx.beans.binding.Bindings;
@@ -19,14 +16,11 @@ import javafx.scene.image.WritableImage;
 import javafx.scene.input.MouseButton;
 import javafx.scene.layout.GridPane;
 import javafx.scene.paint.Color;
-import javafx.scene.shape.SVGPath;
-
 import java.util.*;
 import java.util.function.Consumer;
 
-import static java.lang.StringTemplate.STR;
-
-/**Classe de l'interface utilisateur du plateau de jeux.
+/**
+ * Finale class of the user interface of the game board.
  * @author Jeanne
  * @author Guillaume
  */
