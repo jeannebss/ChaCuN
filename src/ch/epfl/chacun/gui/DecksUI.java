@@ -18,16 +18,17 @@ import java.util.function.Consumer;
 
 import static ch.epfl.chacun.gui.ImageLoader.*;
 
-/** Classe de l'interface utilisateur représentant les decks de cartes et la carte à jouer
+/** Final class that creates the decks UI
+ *
  * @author Jeanne
  * @author Guillaume
  */
 public final class DecksUI {
 
+    // Private constructor to prevent instantiation
     private DecksUI(){}
 
     /**
-     *
      * @param tileToPlace la valeur observable de la prochaine tuile à placer
      * @param remainingTilesNORMAL la valeur observable du nombre de tuiles Normales restant dans le deck
      * @param remainingTilesMENHIR la valeur observable du nombre de tuiles Menhir restant dans le deck
@@ -58,41 +59,31 @@ public final class DecksUI {
         ObservableValue<Image> currentImage = tileToPlace.map(tile -> ImageLoader.largeImageForTile(tile.id()));
         imageView.imageProperty().bind(currentImage);
 
-
-
         Text text = new Text();
         text.textProperty().bind(textToDisplay);
-        //text.visibleProperty().bind(textToDisplay.map(textToDisplayValue -> !textToDisplayValue.isEmpty()));
         text.setWrappingWidth(0.8 * LARGE_TILE_FIT_SIZE);
         text.setOnMouseClicked(event -> eventHandler.accept(null));
 
-        //imageView.visibleProperty().bind(textToDisplay.map(String::isEmpty));
-
         stackPaneTileToPlace.getChildren().addAll(imageView,text);
-
 
         HBox hbox = new HBox();
         hbox.setId("decks");
 
-        StackPane stackPaneNORMALTiles = new StackPane();
-        ImageView imageViewNORMALTiles = createAndFit(NORMAL_TILE_FIT_SIZE);
-        imageViewNORMALTiles.setId("NORMAL");
-
-        Text textNORMALTilesLeft = new Text();
-        textNORMALTilesLeft.textProperty().bind(remainingTilesNORMAL.map(Object::toString));
-        stackPaneNORMALTiles.getChildren().addAll(imageViewNORMALTiles,textNORMALTilesLeft);
-
-
-        StackPane stackPaneMENHIRTiles = new StackPane();
-        ImageView imageViewMENHIRTiles = createAndFit(NORMAL_TILE_FIT_SIZE);
-        imageViewMENHIRTiles.setId("MENHIR");
-        Text textMENHIRTilesLeft = new Text();
-        textMENHIRTilesLeft.textProperty().bind(remainingTilesMENHIR.map(Object::toString));
-        stackPaneMENHIRTiles.getChildren().addAll(imageViewMENHIRTiles,textMENHIRTilesLeft);
-
+        StackPane stackPaneNORMALTiles = createStackPane("NORMAL", remainingTilesNORMAL);
+        StackPane stackPaneMENHIRTiles = createStackPane("MENHIR", remainingTilesMENHIR);
         hbox.getChildren().addAll(stackPaneNORMALTiles, stackPaneMENHIRTiles);
 
         vbox.getChildren().addAll(hbox, stackPaneTileToPlace);
         return vbox;
+    }
+
+    private static StackPane createStackPane(String id, ObservableValue<Integer> remainingTiles){
+        StackPane stackPane = new StackPane();
+        ImageView imageView = createAndFit(NORMAL_TILE_FIT_SIZE);
+        imageView.setId(id);
+        Text text = new Text();
+        text.textProperty().bind(remainingTiles.map(Object::toString));
+        stackPane.getChildren().addAll(imageView,text);
+        return stackPane;
     }
 }
