@@ -31,7 +31,7 @@ import static java.lang.StringTemplate.STR;
  * @author Guillaume
  */
 
-public class BoardUI {
+public final class BoardUI {
 
     private BoardUI(){}
 

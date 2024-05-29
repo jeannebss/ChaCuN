@@ -11,7 +11,7 @@ import javafx.scene.shape.SVGPath;
  * @author Guillaume
  */
 
-public class Icon {
+public final class Icon {
 
     /**
      *

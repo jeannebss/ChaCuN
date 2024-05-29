@@ -9,7 +9,7 @@ import java.util.Comparator;
  * @author Jeanne
  * @author Guillaume
  */
-public class ActionEncoder {
+public final class ActionEncoder {
 
     private ActionEncoder(){}
 
@@ -174,7 +174,9 @@ public class ActionEncoder {
     public record StateAction(GameState gameState, String base32){
     }
 
-    private static class DecoderException extends Exception{}
+    private static class DecoderException extends Exception{
+        private DecoderException(){};
+    }
 
     private static void checkArgument(boolean shouldBeTrue) throws DecoderException {
         if (!shouldBeTrue) throw new DecoderException();

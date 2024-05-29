@@ -22,7 +22,7 @@ import static ch.epfl.chacun.gui.ImageLoader.*;
  * @author Jeanne
  * @author Guillaume
  */
-public class DecksUI {
+public final class DecksUI {
 
     private DecksUI(){}
 

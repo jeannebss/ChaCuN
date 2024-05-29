@@ -21,7 +21,7 @@ import java.util.*;
  * @author Jeanne
  * @author Guillaume
  */
-public class PlayersUI {
+public final class PlayersUI {
 
     private PlayersUI(){}
 

@@ -23,7 +23,7 @@ import static javafx.application.Platform.runLater;
  * @author Jeanne
  * @author Guillaume
  */
-public class MessageBoardUI {
+public final class MessageBoardUI {
 
     private MessageBoardUI(){}
 

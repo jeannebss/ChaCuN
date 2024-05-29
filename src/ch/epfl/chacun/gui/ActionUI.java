@@ -22,7 +22,7 @@ import java.util.stream.Collectors;
  * @author Jeanne
  */
 
-public class ActionUI {
+public final class ActionUI {
 
     private ActionUI(){}
 
@@ -62,8 +62,6 @@ public class ActionUI {
         TextField textField = new TextField();
         textField.setId("action-field");
         textField.setTextFormatter(new TextFormatter<>(change -> {
-            String newText = change.getText().toUpperCase();
-            change.setText(newText);
             change.setText(change.getText().toUpperCase().chars().mapToObj(integer ->
                     String.valueOf((char) integer)).filter(Base32.ALPHABET::contains).collect(Collectors.joining()));
             return change;

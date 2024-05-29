@@ -9,7 +9,7 @@ import javafx.scene.paint.Color;
  * @author Guillaume
  */
 
-public class ColorMap {
+public final class ColorMap {
 
     /**
      *

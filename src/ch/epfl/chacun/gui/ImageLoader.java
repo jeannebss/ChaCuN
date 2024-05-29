@@ -12,7 +12,7 @@ import static java.lang.StringTemplate.STR;
  * @author Jeanne
  * @author Guillaume
  */
-public class ImageLoader {
+public final class ImageLoader {
 
 
     private ImageLoader(){}

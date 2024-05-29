@@ -18,7 +18,7 @@ import java.util.stream.Collectors;
 
 import static ch.epfl.chacun.GameState.Action.RETAKE_PAWN;
 
-public class Main extends Application {
+public final class Main extends Application {
 
 
     public static void main(String[] args) {

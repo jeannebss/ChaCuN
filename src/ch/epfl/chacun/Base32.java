@@ -9,7 +9,7 @@ package ch.epfl.chacun;/*
  * @author Guillaume
  *
  */
-public class Base32 {
+public final class Base32 {
 
     /**
      * Un alphabet permetant de base dans laquelle doivent se trouver tous les caractères des mots
