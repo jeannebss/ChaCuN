@@ -25,19 +25,16 @@ public final class DecksUI {
     // Private constructor to prevent instantiation
     private DecksUI(){}
 
-    /**
-     * @param tileToPlace la valeur observable de la prochaine tuile à placer
-     * @param remainingTilesNORMAL la valeur observable du nombre de tuiles Normales restant dans le deck
-     * @param remainingTilesMENHIR la valeur observable du nombre de tuiles Menhir restant dans le deck
-     * @param textToDisplay la valeur observable du texte à afficher dans la case de la prochaine tuile
-     *                      à placer lorsqu'on a le choix entre placer un pion ou non.
-     * @param eventHandler gestionnaire d'événement destiné à être appelé lorsque le joueur courant signale
-     *                     qu'il ne désire pas poser ou reprendre un occupant
+    /** Creates the Node that represents the decks UI
+     * It is a VBox with two HBox, one for the two decks of tiles and the other for the tile to place
      *
-     * @return un Node de type VBox avec une zone pour chaque tas de tuiles superposé par le nombre de tuile
-     *          restant dans le tas et une autre pour la tuile à placer ou le message à afficher. Toutes ces
-     *          valeurs se mettent automatiquement à jour grâce à des Bindings et des map.
-     *
+     * @param tileToPlace the observable value of the tile to place
+     * @param remainingTilesNORMAL the observable value of the number of normal tiles remaining in the deck
+     * @param remainingTilesMENHIR the observable value of the number of menhir tiles remaining in the deck
+     * @param textToDisplay the observable value of the text to display, when the player does not want to
+     * place or pick up an occupant
+     * @param eventHandler the event handler to handle the event when the player clicks on the text to display
+     * @return the Node corresponding to the decks UI
      */
 
     public static Node create(ObservableValue<Tile> tileToPlace,
@@ -46,16 +43,20 @@ public final class DecksUI {
                               ObservableValue<String> textToDisplay,
                               Consumer<Occupant> eventHandler){
 
+        //create the VBox
         VBox vbox = new VBox();
         vbox.getStylesheets().add("decks.css");
 
+        //create the stack pane for the tile to place
         StackPane stackPaneTileToPlace = new StackPane();
         stackPaneTileToPlace.setId("next-tile");
 
+        //create the image view for the tile to place and bind it to the observable value of the tile to place
         ImageView imageView = createAndFit(LARGE_TILE_FIT_SIZE);
         ObservableValue<Image> currentImage = tileToPlace.map(tile -> ImageLoader.largeImageForTile(tile.id()));
         imageView.imageProperty().bind(currentImage);
 
+        //create the text to display and bind it to the observable value of the text to display
         Text text = new Text();
         text.textProperty().bind(textToDisplay);
         text.setWrappingWidth(0.8 * LARGE_TILE_FIT_SIZE);
@@ -63,9 +64,11 @@ public final class DecksUI {
 
         stackPaneTileToPlace.getChildren().addAll(imageView,text);
 
+        //create the HBox for the two decks of tiles
         HBox hbox = new HBox();
         hbox.setId("decks");
 
+        //create the two stack panes for the two decks of tiles
         StackPane stackPaneNORMALTiles = createStackPane("NORMAL", remainingTilesNORMAL);
         StackPane stackPaneMENHIRTiles = createStackPane("MENHIR", remainingTilesMENHIR);
         hbox.getChildren().addAll(stackPaneNORMALTiles, stackPaneMENHIRTiles);
@@ -74,6 +77,12 @@ public final class DecksUI {
         return vbox;
     }
 
+    /** Creates a stack pane with an image view and a text
+     *
+     * @param id the id of the stack pane
+     * @param remainingTiles the observable value of the number of tiles remaining in the deck
+     * @return the stack pane
+     */
     private static StackPane createStackPane(String id, ObservableValue<Integer> remainingTiles){
         StackPane stackPane = new StackPane();
         ImageView imageView = createAndFit(NORMAL_TILE_FIT_SIZE);
