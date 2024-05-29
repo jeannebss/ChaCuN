@@ -54,11 +54,9 @@ public final class DecksUI {
         StackPane stackPaneTileToPlace = new StackPane();
         stackPaneTileToPlace.setId("next-tile");
 
-        ImageView imageView = new ImageView();
+        ImageView imageView = createAndFit(LARGE_TILE_FIT_SIZE);
         ObservableValue<Image> currentImage = tileToPlace.map(tile -> ImageLoader.largeImageForTile(tile.id()));
         imageView.imageProperty().bind(currentImage);
-        imageView.setFitHeight(LARGE_TILE_FIT_SIZE);
-        imageView.setFitWidth(LARGE_TILE_FIT_SIZE);
 
 
 
@@ -77,10 +75,8 @@ public final class DecksUI {
         hbox.setId("decks");
 
         StackPane stackPaneNORMALTiles = new StackPane();
-        ImageView imageViewNORMALTiles = new ImageView("/256/NORMAL.jpg");
+        ImageView imageViewNORMALTiles = createAndFit(NORMAL_TILE_FIT_SIZE);
         imageViewNORMALTiles.setId("NORMAL");
-        imageViewNORMALTiles.setFitWidth(NORMAL_TILE_FIT_SIZE);
-        imageViewNORMALTiles.setFitHeight(NORMAL_TILE_FIT_SIZE);
 
         Text textNORMALTilesLeft = new Text();
         textNORMALTilesLeft.textProperty().bind(remainingTilesNORMAL.map(Object::toString));
@@ -88,11 +84,8 @@ public final class DecksUI {
 
 
         StackPane stackPaneMENHIRTiles = new StackPane();
-        ImageView imageViewMENHIRTiles = new ImageView("/256/MENHIR.jpg");
+        ImageView imageViewMENHIRTiles = createAndFit(NORMAL_TILE_FIT_SIZE);
         imageViewMENHIRTiles.setId("MENHIR");
-        imageViewMENHIRTiles.setFitWidth(NORMAL_TILE_FIT_SIZE);
-        imageViewMENHIRTiles.setFitHeight(NORMAL_TILE_FIT_SIZE);
-
         Text textMENHIRTilesLeft = new Text();
         textMENHIRTilesLeft.textProperty().bind(remainingTilesMENHIR.map(Object::toString));
         stackPaneMENHIRTiles.getChildren().addAll(imageViewMENHIRTiles,textMENHIRTilesLeft);

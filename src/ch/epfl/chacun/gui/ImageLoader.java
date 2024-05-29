@@ -4,6 +4,7 @@ package ch.epfl.chacun.gui;/*
  */
 
 import javafx.scene.image.Image;
+import javafx.scene.image.ImageView;
 
 import static java.lang.StringTemplate.STR;
 
@@ -27,7 +28,6 @@ public final class ImageLoader {
     public static final int MARKER_PIXEL_SIZE = 96;
     public static final int MARKER_FIT_SIZE = 48;
 
-    //
 
     /**
      *
@@ -45,5 +45,12 @@ public final class ImageLoader {
      */
     public static Image largeImageForTile(int id){
         return new Image(STR."/512/\{id < 10 ? "0" : ""}\{id}.jpg");
+    }
+
+    public static ImageView createAndFit(int constant){
+        ImageView imageView = new ImageView();
+        imageView.setFitHeight(constant);
+        imageView.setFitWidth(constant);
+        return imageView;
     }
 }

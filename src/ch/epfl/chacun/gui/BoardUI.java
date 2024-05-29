@@ -18,32 +18,33 @@ import javafx.scene.layout.GridPane;
 import javafx.scene.paint.Color;
 import java.util.*;
 import java.util.function.Consumer;
+import static ch.epfl.chacun.GameState.Action.PLACE_TILE;
+import static ch.epfl.chacun.gui.ImageLoader.*;
 
 /**
  * Finale class of the user interface of the game board.
+ * It creates the board of the game, with the tiles and the occupants.
  * @author Jeanne
  * @author Guillaume
  */
 
 public final class BoardUI {
 
+    // Private constructor to prevent instantiation
     private BoardUI(){}
 
     /**
-     * @author Jeanne
-     * @author Guillaume
-     * @param reach la taille du tableau en partant du centre vers les extrémités
-     * @param observableGameState l'état actuel du jeu en valeur observable.
-     * @param observableRotation la rotation a appliquer à la tuile à poser.
-     * @param observableOccupants l'ensemble observable des occupants placés sur le plateau
-     * @param observableIds l'ensemble observablen des identifiants des tuiles placées sur le plateau
-     * @param rotationConsume gestionnaire prenant une valeur de type Rotation appelé lorsque le joueur
-     *                        désire appliquer une rotation à la tuile à placer.
-     * @param posConsumer gestionnaire prenant une valeur de type Pos appelé lorsque le joueur désire placer
-     *                    la tuile à placer
-     * @param occupantConsumer gestionnaire prenant une valeur de type Occupant appelé lorsque le joueur actuel
-     *                         place un occupant sur la tuile posée.
+     * Creates the board of the game.
+     * Iterates over the board and creates a group for each cell.
      *
+     * @param reach the distance from the center of the board to the edge.
+     * @param observableGameState the observable value of the current game state.
+     * @param observableRotation the observable value of the current rotation.
+     * @param observableOccupants the observable value of the current occupants.
+     * @param observableIds the observable value of the current ids.
+     * @param rotationConsume consumer taking a value of type Rotation called when the player wants to rotate
+     * @param posConsumer consumer taking a value of type Pos called when the player wants to place a tile.
+     * @param occupantConsumer consumer taking a value of type Occupant called when the player wants to place an occupant.
      * @return un Node de type scrollPane qui est le plateau de jeu. Il est découpé en cases sur lesquelles sont
      *          placées les tuiles et les occupants ou non.
      */
@@ -56,6 +57,7 @@ public final class BoardUI {
                               Consumer<Pos> posConsumer,
                               Consumer<Occupant> occupantConsumer){
 
+        // Creation of the gridPane and the scrollPane
         GridPane gridPane= new GridPane();
         gridPane.setId("board-grid");
 
@@ -64,27 +66,29 @@ public final class BoardUI {
         scrollPane.getStylesheets().add("board.css");
         scrollPane.setContent(gridPane);
 
-
+        // Creation of the empty tile image
         WritableImage emptyTileImage = new WritableImage(1, 1);
         emptyTileImage
                 .getPixelWriter()
                 .setColor(0, 0, Color.gray(0.98));
 
+        // Iteration over the board
         for (int y = -reach; y <= reach; ++y){
             for (int x = -reach; x <= reach; ++x){
 
+                // Creation of the group
                 Group group = new Group();
 
-                ObservableBooleanValue isHover = group.hoverProperty();
                 Pos posOfTheTile = new Pos(x, y);
+
+                // Creation of the observable values
+                ObservableBooleanValue isHover = group.hoverProperty();
                 ObservableValue<PlacedTile> observableTile = observableGameState
                         .map(gameState -> gameState.board().tileAt(posOfTheTile));
-
-
-
                 ObservableValue<CellData> observableData =
                         Bindings.createObjectBinding(()-> {
 
+                            //get the values of the observable values
                             GameState gs = observableGameState.getValue();
                             Set<Integer> tileIds = observableIds.getValue();
                             Rotation rotation = observableRotation.getValue();
@@ -94,25 +98,32 @@ public final class BoardUI {
                             int rotationDegrees;
                             Color veil;
 
+                            //case when the tile is on the position
                             if (tileOnPos != null) {
-                                image = CellData.cache.computeIfAbsent(tileOnPos.id(), ImageLoader::normalImageForTile);
+                                image = CellData
+                                        .cache
+                                        .computeIfAbsent(tileOnPos.id(), ImageLoader::normalImageForTile);
                                 rotationDegrees = tileOnPos.rotation().degreesCW();
-                                veil = !tileIds.isEmpty() && !tileIds.contains(tileOnPos.id()) ? Color.BLACK : Color.TRANSPARENT;
-                            } else if (gs.board().insertionPositions().contains(posOfTheTile)
-                                    && gs.nextAction().equals(GameState.Action.PLACE_TILE)) {
+                                veil = !tileIds.isEmpty() && !tileIds.contains(tileOnPos.id()) ?
+                                        Color.BLACK : Color.TRANSPARENT;
+                            }
+                            //case when the tile is in the hand of the player
+                            else if (gs.board().insertionPositions().contains(posOfTheTile)
+                                    && gs.nextAction().equals(PLACE_TILE)) {
                                 if (isHover.get()){
-                                    image = CellData.cache.computeIfAbsent(gs.tileToPlace().id(), ImageLoader::normalImageForTile);
-
-
-                                    veil = gs.board().canAddTile(
-                                            new PlacedTile(gs.tileToPlace(),gs.currentPlayer(),rotation,posOfTheTile,null))
-                                            ? Color.TRANSPARENT : Color.WHITE;
+                                    image = CellData
+                                            .cache
+                                            .computeIfAbsent(gs.tileToPlace().id(), ImageLoader::normalImageForTile);
+                                    veil = gs.board().canAddTile(new PlacedTile(gs.tileToPlace(),
+                                            gs.currentPlayer(),rotation,posOfTheTile))
+                                    ? Color.TRANSPARENT : Color.WHITE;
                                 } else {
                                     image = emptyTileImage;
                                     veil = ColorMap.fillColor(Objects.requireNonNull(gs.currentPlayer()));
                                 }
                                 rotationDegrees = rotation.degreesCW();
                             }
+                            // default case
                             else {
                                 image = emptyTileImage;
                                 rotationDegrees = Rotation.NONE.degreesCW();
@@ -123,7 +134,7 @@ public final class BoardUI {
                                                 rotationDegrees,
                                                 veil
                             );
-                            }
+                        }
                         ,observableGameState
                         ,observableIds
                         ,observableTile
@@ -131,8 +142,15 @@ public final class BoardUI {
                         ,isHover
                 );
 
+                // Listener to update the group when the tile changes
                 observableTile.addListener((o,oldTile,newTile) -> {
                     if (oldTile == null) {
+
+                        /** Creation of the potential occupants of the new tile
+                         * Set the id and bind the visible property to the observable occupants
+                         * Set the rotation of the potential occupants by negating the rotation of the tile
+                         * Call the consumer when the player clicks on the potential occupant
+                         * */
                         for (Occupant potential : newTile.potentialOccupants()) {
                             Node tempPath = Icon.newFor(newTile.placer(), potential.kind());
 
@@ -140,8 +158,11 @@ public final class BoardUI {
                                     (STR."pawn_\{potential.zoneId()}") :
                                     (STR."hut_\{potential.zoneId()}"));
 
-                            tempPath.visibleProperty().bind(observableOccupants.map(occupant -> occupant.contains(potential)));
+                            tempPath.visibleProperty().bind(observableOccupants
+                                    .map(occupant -> occupant.contains(potential)));
+
                             tempPath.setRotate(newTile.rotation().negated().degreesCW());
+
                             tempPath.setOnMouseClicked(event -> {
                                 if (event.isStillSincePress()) {
                                     occupantConsumer.accept(potential);
@@ -150,77 +171,85 @@ public final class BoardUI {
                             group.getChildren().add(tempPath);
                         }
 
+                        /** Creation of the markers of the new tile
+                         * Set the id, and bind the visible property to the cancelled animals on the board
+                         * */
                         for (Zone.Meadow meadowZone : newTile.meadowZones())
+
                             for (Animal animal : meadowZone.animals()) {
-                                ImageView cancelled = new ImageView("marker.png");
-                                cancelled.setFitHeight(ImageLoader.MARKER_FIT_SIZE);
-                                cancelled.setFitWidth(ImageLoader.MARKER_FIT_SIZE);
+                                ImageView cancelled = createAndFit(MARKER_FIT_SIZE);
                                 cancelled.setId(STR."marker_\{animal.id()}");
                                 cancelled.getStyleClass().add("marker");
-                                cancelled.visibleProperty().bind(observableGameState.map(gameState ->
-                                        gameState.board().cancelledAnimals().contains(animal)));
+                                cancelled.visibleProperty().bind(observableGameState
+                                        .map(gameState -> gameState.board().cancelledAnimals().contains(animal)));
                                 group.getChildren().add(cancelled);
                             }
                     }
                 });
+                // Bind the rotation of the group to the rotation of the CellData
                 group.rotateProperty().bind(observableData.map(CellData::rotation));
 
-                ImageView imageView = new ImageView();
+                //Create the image view, bind its property to the CellData and add it to the group
+                ImageView imageView = createAndFit(NORMAL_TILE_FIT_SIZE);
                 imageView.imageProperty().bind(observableData.map(CellData::dataImage));
-                imageView.setFitWidth(ImageLoader.NORMAL_TILE_FIT_SIZE);
-                imageView.setFitHeight(ImageLoader.NORMAL_TILE_FIT_SIZE);
-
                 group.getChildren().add(imageView);
 
+                //Create the blend and set the opacity
                 Blend blend = new Blend(BlendMode.SRC_OVER);
                 blend.setOpacity(0.5);
 
-
-                ColorInput foreGroundImage = new ColorInput(0, 0,ImageLoader.NORMAL_TILE_FIT_SIZE, ImageLoader.NORMAL_TILE_FIT_SIZE, null);
-
+                //Create the color input, set its size and bind its property to the veil of the CellData
+                ColorInput foreGroundImage = new ColorInput(
+                        0, 0, NORMAL_TILE_FIT_SIZE, NORMAL_TILE_FIT_SIZE, null);
                 foreGroundImage.paintProperty().bind(observableData.map(CellData::veil));
 
                 blend.setTopInput(foreGroundImage);
                 group.setEffect(blend);
 
-
-                    group.setOnMouseClicked(event -> {
-
-                            if (observableGameState.getValue().nextAction()== GameState.Action.PLACE_TILE
-                                && observableGameState.getValue().board().canAddTile(
-                                    new PlacedTile(observableGameState.getValue().tileToPlace(),
-                                            observableGameState.getValue().currentPlayer(),
-                                            observableRotation.getValue(),
-                                            posOfTheTile,
-                                            null))
-                                    && event.getButton() == MouseButton.PRIMARY
-                                    && event.isStillSincePress()) {
-                                posConsumer.accept(posOfTheTile);
-                            }
-                            if (event.getButton() == MouseButton.SECONDARY
-                                && event.isStillSincePress()) {
-                                if (event.isAltDown())
-                                    rotationConsume.accept(Rotation.RIGHT);
-                                else
-                                    rotationConsume.accept(Rotation.LEFT);
-                            }
+                /** When the player clicks on the group, call the posConsumer if the tile can be placed
+                 * If the player right clicks, call the rotationConsumer with the right rotation
+                 * else call the rotationConsumer with the left rotation
+                 */
+                group.setOnMouseClicked(event -> {
+                    if (event.isStillSincePress()) {
+                        GameState currentGameState = observableGameState.getValue();
+                        boolean canPlace = (currentGameState.nextAction() == GameState.Action.PLACE_TILE
+                                && currentGameState.board().canAddTile(
+                                new PlacedTile(currentGameState.tileToPlace(),
+                                        currentGameState.currentPlayer(),
+                                        observableRotation.getValue(),
+                                        posOfTheTile)));
+                        //Case when the player uses the left click
+                        //TODO faire boolean
+                        if (canPlace && event.getButton() == MouseButton.PRIMARY) {
+                            posConsumer.accept(posOfTheTile);
                         }
-                );
-
-
-                gridPane.add(group, x+reach,y+reach);
-
-
+                        //Case when the right click is used
+                        else if (event.getButton() == MouseButton.SECONDARY) {
+                            rotationConsume.accept ( event.isAltDown() ? Rotation.RIGHT : Rotation.LEFT);
+                        }
+                    }
+                }
+            );
+            gridPane.add(group, x+reach,y+reach);
             }
         }
+        //Set the scrollPane to the center
         scrollPane.setHvalue(0.5);
         scrollPane.setVvalue(0.5);
         return scrollPane;
     }
 
-
-
+    /**
+     * Private record to store the data of a cell.
+     * Contains a cache to store the images of the cells.
+     * @param dataImage the image of the cell
+     * @param rotation the rotation of the cell
+     * @param veil the veil of the cell
+     */
     private record CellData(Image dataImage, int rotation, Color veil) {
+
+        //Cache to store the images of the cells, with the id of the tile as key
         public static Map<Integer, Image> cache = new HashMap<>();
     }
 }
