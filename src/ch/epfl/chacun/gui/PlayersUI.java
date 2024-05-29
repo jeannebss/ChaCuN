@@ -1,7 +1,4 @@
-package ch.epfl.chacun.gui;/*
- *	Author:      Guillaume, Jeanne
- *	Date:        19/04/2024
- */
+package ch.epfl.chacun.gui;
 
 import ch.epfl.chacun.GameState;
 import ch.epfl.chacun.Occupant;
@@ -11,98 +8,114 @@ import javafx.beans.value.ObservableValue;
 import javafx.scene.Node;
 import javafx.scene.layout.VBox;
 import javafx.scene.shape.Circle;
-import javafx.scene.shape.SVGPath;
 import javafx.scene.text.Text;
 import javafx.scene.text.TextFlow;
-
 import java.util.*;
 
-/** Class de l'interface utilisateur qui représente les joueurs et leurs occupands disponibles
+/**
+ * Final class that represents the UI of the players and their available occupants
+ *
  * @author Jeanne
  * @author Guillaume
  */
+
 public final class PlayersUI {
 
+    // Private constructor to prevent instantiation
     private PlayersUI(){}
 
     /**
+     * @param observableGameState observable value of the game state.
+     * @param textMaker text maker.
      *
-     * @param observableGameState version observable de l'état actuel de la partie
-     * @param textMaker générateur de text.
-     *
-     * @return un Node de type VBox qui affiche les La couleur des joueurs, leur nom, leurs points ainsi que les occupants
-     *          disponibles. Les points se mettent automatiquement à jour et les occupants restants aussi.
+     * @return Node of type VBox that displays the players' colors, their names, their points as well
+     * as the available occupants. The points and the remaining occupants are automatically updated.
      */
     public static Node create(ObservableValue<GameState> observableGameState, TextMaker textMaker){
 
+        //vBox is created with its style and id
         VBox vbox = new VBox();
         vbox.getStylesheets().add("/players.css");
         vbox.setId("players");
 
-        // Valeur observable contenant les points des joueurs
-        ObservableValue<Map<PlayerColor, Integer>> playersPoints = observableGameState.map(gameState -> gameState.messageBoard().points());
+        // Observable value of the points of the players
+        ObservableValue<Map<PlayerColor, Integer>> playersPoints =
+                observableGameState.map(gameState -> gameState.messageBoard().points());
 
-
+        // For each player, a textFlow is created with the player's color, name, points and available occupants
         for (PlayerColor playerColor : observableGameState.getValue().players()){
-                TextFlow textFlow = new TextFlow();
-                textFlow.getStyleClass().add("player");
 
-                Circle circle = new Circle(5, ColorMap.fillColor(playerColor));
+            // TextFlow is created with its style class
+            TextFlow textFlow = new TextFlow();
+            textFlow.getStyleClass().add("player");
 
-                ObservableValue<String> pointsText = playersPoints.map((map) -> {
-                            int points = map.getOrDefault(playerColor,0);
-                            return STR." \{textMaker.playerName(playerColor)} : \{points} \{points == 0 || points == 1 ? "point" : "points"} \n";
-                        });
+            // Circle is created with the player's color
+            Circle circle = new Circle(5, ColorMap.fillColor(playerColor));
 
-                Text textForPoints = new Text();
-                textForPoints.textProperty().bind(pointsText);
+            // PointsText is created with the player's points
+            ObservableValue<String> pointsText = playersPoints.map(map -> {
+                        int points = map.getOrDefault(playerColor,0);
+                        return STR." \{textMaker.playerName(playerColor)} : \{textMaker.points(points)}\n";
+                    });
 
-                textFlow.getChildren().addAll(circle,textForPoints);
+            // TextForPoints is created and bind to the pointsText
+            Text textForPoints = new Text();
+            textForPoints.textProperty().bind(pointsText);
 
-                for (int i = 1; i <= 3; ++i){
-                    int valueI = i;
-                    ObservableValue<Double> hut =
-                            observableGameState.map(gameState -> gameState.freeOccupantsCount(playerColor, Occupant.Kind.HUT)< valueI ? 0.1 : 1);
-                    SVGPath hutIcon = (SVGPath) new Icon().newFor(playerColor, Occupant.Kind.HUT);
-                    hutIcon.opacityProperty().bind(hut);
-                    textFlow.getChildren().add(hutIcon);
-                }
+            textFlow.getChildren().addAll(circle,textForPoints);
 
-                /**
-                 ObjectProperty<SVGPath> pawn1Property = new SimpleObjectProperty<>();
-                 pawn1Property.set(hut1);
-                 pawn1Property.addListener((o,oldHut,newHut) -> hut1.);
-                 */
-                //TODO peut etre faire une méthode qui permet d'éviter la duplication des deux boules for au dessus et en dessous
-                Text spaceText = new Text("   ");
-                textFlow.getChildren().add(spaceText);
+            //Creation of the Hut occupants
+            createOccupants(Occupant.Kind.HUT, observableGameState,textFlow,playerColor);
 
-                for (int i = 1; i <= 5; ++i){
-                    int finalI = i;
-                    ObservableValue<Double> pawn =
-                            observableGameState.map(gameState -> gameState.freeOccupantsCount(playerColor, Occupant.Kind.PAWN)< finalI ? 0.1 : 1);
-                    SVGPath pawnIcon = (SVGPath) new Icon().newFor(playerColor, Occupant.Kind.PAWN);
-                    pawnIcon.opacityProperty().bind(pawn);
-                    textFlow.getChildren().add(pawnIcon);
-                }
+            // Delimiter between the points and the occupants
+            Text spaceText = new Text("   ");
+            textFlow.getChildren().add(spaceText);
 
+            // Creation of the Pawn occupants
+            createOccupants(Occupant.Kind.PAWN, observableGameState,textFlow,playerColor);
 
-                ObservableValue<PlayerColor> currentPlayerO = observableGameState.map(GameState::currentPlayer);
+            // Observable value of the current player
+            ObservableValue<PlayerColor> currentPlayer = observableGameState.map(GameState::currentPlayer);
 
-            if (playerColor == observableGameState.getValue().currentPlayer()){
+            // The first player gets the "current" style class
+            if (playerColor == currentPlayer.getValue()){
                 textFlow.getStyleClass().add("current");
             }
-                currentPlayerO.addListener((o, oldPlayer, newPlayer) -> {
-                        if (playerColor == newPlayer){
-                            textFlow.getStyleClass().add("current");}
-                        else if (playerColor == oldPlayer) {
-                            textFlow.getStyleClass().remove("current");
-                        }
 
-                });
+            //Updates the style class of the current player
+            currentPlayer.addListener((o, oldPlayer, newPlayer) -> {
+                    if (playerColor == newPlayer){
+                        textFlow.getStyleClass().add("current");}
+                    else if (playerColor == oldPlayer) {
+                        textFlow.getStyleClass().remove("current");
+                    }
+            });
 
-                vbox.getChildren().add(textFlow);
-            }
+            vbox.getChildren().add(textFlow);
+        }
         return vbox;
+    }
+
+    /** Method that creates the occupants of a player
+     * Iterates over the number of occupants of a kind and creates the corresponding icon
+     * The opacity of the icon is set to 0.1 if the player has no more available occupants of this kind
+     * The icon is then added to the text flow
+     *
+     * @param kind the kind of the occupant
+     * @param observableGameState observable value of the game state
+     * @param textFlow the text flow where the occupants are added
+     * @param playerColor the color of the player
+     */
+    private static void createOccupants(Occupant.Kind kind, ObservableValue<GameState> observableGameState,
+                                        TextFlow textFlow, PlayerColor playerColor){
+        for (int i = 0; i < Occupant.occupantsCount(kind); ++i){
+            int valueI = i;
+            ObservableValue<Double> opacityProperty =
+                    observableGameState.map(gameState ->
+                            gameState.freeOccupantsCount(playerColor, kind) <= valueI ? 0.1 : 1);
+            Node icon = Icon.newFor(playerColor, kind);
+            icon.opacityProperty().bind(opacityProperty);
+            textFlow.getChildren().add(icon);
+        }
     }
 }

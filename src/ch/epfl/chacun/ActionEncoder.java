@@ -1,4 +1,5 @@
-package ch.epfl.chacun;/*
+package ch.epfl.chacun;
+/*
  *	Author:      Jeanne, Guillaume
  *	Date:        08/05/2024
  */

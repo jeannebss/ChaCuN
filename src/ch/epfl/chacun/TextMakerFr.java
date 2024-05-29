@@ -33,7 +33,7 @@ public final class TextMakerFr implements TextMaker {
 
         @Override
         public String points(int points) {
-            return String.valueOf(points);
+            return STR. "\{points} \{points == 0 || points == 1 ? "point" : "points"}";
         }
 
         @Override
@@ -128,7 +128,7 @@ public final class TextMakerFr implements TextMaker {
     }
 
     private String scorersPlurielOrNotWithPoints(Set<PlayerColor> scorers, int points){
-        return STR."\{scorersPlurielOrNot(scorers)} \{points} \{points == 1 ? "point" : "points"}";
+        return STR."\{scorersPlurielOrNot(scorers)} \{points(points)}";
     }
 
     private String scorersPlurielOrNot(Set<PlayerColor> scorers){

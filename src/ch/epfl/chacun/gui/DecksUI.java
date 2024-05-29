@@ -64,11 +64,11 @@ public final class DecksUI {
 
         Text text = new Text();
         text.textProperty().bind(textToDisplay);
-        text.visibleProperty().bind(textToDisplay.map(textToDisplayValue -> !textToDisplayValue.isEmpty()));
+        //text.visibleProperty().bind(textToDisplay.map(textToDisplayValue -> !textToDisplayValue.isEmpty()));
         text.setWrappingWidth(0.8 * LARGE_TILE_FIT_SIZE);
         text.setOnMouseClicked(event -> eventHandler.accept(null));
 
-        imageView.visibleProperty().bind(textToDisplay.map(String::isEmpty));
+        //imageView.visibleProperty().bind(textToDisplay.map(String::isEmpty));
 
         stackPaneTileToPlace.getChildren().addAll(imageView,text);
 
