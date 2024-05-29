@@ -1,25 +1,22 @@
-package ch.epfl.chacun.gui;/*
- *	Author:      Guillaume, Jeanne
- *	Date:        19/04/2024
- */
+package ch.epfl.chacun.gui;
 
 import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
 
-import static java.lang.StringTemplate.STR;
-
-/** Classe qui donne l'image de tuile
+/** Final class that loads the images of the game
  *
  * @author Jeanne
  * @author Guillaume
  */
 public final class ImageLoader {
 
-
+    // Private constructor to prevent instantiation
     private ImageLoader(){}
 
     /**
-     * Ce sont les tailles en pixels des differentes images selon l'endroit ou elles sont affichées
+     * Constant string for the size of the tiles and markers
+     * Distinction between the pixel size and the fit size
+     * Distinction between the large and normal tiles, and the marker
      */
     public static final int LARGE_TILE_PIXEL_SIZE = 512;
     public static final int LARGE_TILE_FIT_SIZE = 256;
@@ -28,25 +25,30 @@ public final class ImageLoader {
     public static final int MARKER_PIXEL_SIZE = 96;
     public static final int MARKER_FIT_SIZE = 48;
 
-
-    /**
+    /** Load the normal image of the tile associated with the id
      *
-     * @param id identifiant de la tuile
-     * @return l'image de taille normale de la tuille associée à id
+     * @param id the identifier of the tile
+     * @return the wanted image
      */
     public static Image normalImageForTile(int id){
         return new Image(STR."/256/\{id < 10 ? "0" : ""}\{id}.jpg");
     }
 
-    /**
+    /** Load the large image of the tile associated with the id
      *
-     * @param id identifiant de la tuile
-     * @return l'image de grande taille de la tuille associée à id
+     * @param id the identifier of the tile
+     * @return the wanted image
      */
     public static Image largeImageForTile(int id){
         return new Image(STR."/512/\{id < 10 ? "0" : ""}\{id}.jpg");
     }
 
+    /** Public method that creates an ImageView and fits it to a constant size
+     * The Height and Width are set to the constant size
+     *
+     * @param constant the constant size to fit the ImageView
+     * @return the new ImageView
+     */
     public static ImageView createAndFit(int constant){
         ImageView imageView = new ImageView();
         imageView.setFitHeight(constant);
