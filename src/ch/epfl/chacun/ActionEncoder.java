@@ -1,28 +1,30 @@
 package ch.epfl.chacun;
-/*
- *	Author:      Jeanne, Guillaume
- *	Date:        08/05/2024
- */
 
-import javax.xml.validation.SchemaFactoryLoader;
 import java.util.Comparator;
 
-/** Classe des actions du jeu encodées
+/** Final class that encodes and decodes actions
+ *
  * @author Jeanne
  * @author Guillaume
  */
 public final class ActionEncoder {
 
+    // Private constructor to prevent instantiation
     private ActionEncoder(){}
 
-    /**
+    /** Realizes the action of placing a tile
+     * Calls the method withPlacedTile
+     * Calculates the index of the position and the index of the rotation
      *
-     * @param actualGameState le gamestate actuel
-     * @param placedTile la dernière tuile placée
-     * @return une instance de StateAction avec la valeur encodée de l'action effectuée sur la dernière
-     *          tuile posée
+     * @param actualGameState the current gamestate
+     * @param placedTile the last placed tile
+     * @return a StateAction instance with the encoded value of the action performed on the last placed tile
      */
     public static StateAction withPlacedTile(GameState actualGameState, PlacedTile placedTile){
+
+        /**Iterates on the insertion positions of the board and sorts them by x and y
+         * Get the index of the position of the tile to place
+         */
         int indexOfPos = actualGameState.board()
                 .insertionPositions()
                 .stream()
@@ -31,17 +33,19 @@ public final class ActionEncoder {
                 toList().
                 indexOf(placedTile.pos());
 
+        //Get the ordinal of the rotation of the tile to place
         int indexOfRotation = placedTile.rotation().ordinal();
         return new StateAction(actualGameState.withPlacedTile(placedTile),
                 Base32.encodeBits10(indexOfPos<<2|indexOfRotation));
     }
 
-    /**
+    /** Realizes the action of placing an occupant
+     * Calls the method withNewOccupant
+     * Calculates the index of the occupant and the index of the zone occupied
      *
-     * @param actualGameState le gamestate actuel
-     * @param occupant le dernier occupant placé
-     * @return une instance de stateAction avec la valeur encodée de l'action effectuée sur le dernier
-     *      occupant placé
+     * @param actualGameState the current gamestate
+     * @param occupant the last placed occupant
+     * @return a StateAction instance with the encoded value of the action performed on the last placed occupant
      */
     public static StateAction withNewOccupant(GameState actualGameState, Occupant occupant){
         int code;
@@ -56,18 +60,22 @@ public final class ActionEncoder {
                 Base32.encodeBits5(code));
     }
 
-    /**
+    /** Realizes the action of removing an occupant from the board
+     * Calls the method withOccupantRemoved
+     * Calculates the index of the occupant to remove
      *
-     * @param actualGameState le gamestate actuel
-     * @param occupant l'occupant à retirer du board
-     * @return une instance de stateAction avec la valeur encodée de l'action effectuée sur l'occupant
-     *          retiré
+     * @param actualGameState the current gamestate
+     * @param occupant the occupant to remove
+     * @return a StateAction instance with the encoded value of the action performed on the occupant to remove
      */
     public static StateAction withOccupantRemoved(GameState actualGameState, Occupant occupant){
         int indexOfOccupant;
         if (occupant == null){
             indexOfOccupant = 0b11111;
         } else {
+            /** Filter the occupants of the board to get the pawns and sort them by zoneId
+             * Get the index of the occupant to remove
+             */
             indexOfOccupant = actualGameState.board()
                     .occupants()
                     .stream()
@@ -76,19 +84,16 @@ public final class ActionEncoder {
                     .toList()
                     .indexOf(occupant);
         }
-
         return new StateAction(actualGameState.withOccupantRemoved(occupant),
                 Base32.encodeBits5(indexOfOccupant));
     }
 
-    /**
+    /** Decodes the action encoded in a string and applies it to the gamestate
      *
-     * @param gameState le gamestate actuel
-     * @param encodedString l'action encodée en string
-     * @return une instance de stateAction grâce à la méthode décode qui va décoder l'action encodée
-     *          en string
-     *
-     * Une exception peut être lancée par la méthode decode
+     * @param gameState the current gamestate
+     * @param encodedString the encoded value of the action to decode
+     * @return an instance of StateAction with the decoded value of the string given.
+     * Returns null if it catches a DecoderException.
      */
     public static StateAction decodeAndApply(GameState gameState, String encodedString){
         try {
@@ -98,30 +103,33 @@ public final class ActionEncoder {
         }
     }
 
-    /**
+    /** Decodes the action encoded in a string and applies it to the gamestate
      *
-     * @param gameState la valeur du gamestate actuel
-     * @param encodedString la valeur encodée de l'action, à décoder
-     *
-     * @return une instance de StateAction avec une valeur décodée du string associé à l'action encodée
-     *
-     *
-     * @throws DecoderException dans le cas ou la prochaine action n'est ni placeTile, ni occupyTile ni retake Pawn
-     *
-     *
+     * @param gameState the current gamestate
+     * @param encodedString the encoded string
+     * @return the corresponding StateAction
+     * @throws DecoderException if a condition is not respected
      */
     //TODO voir si tous les cas d'exceptions sont gérés.
     private static StateAction decode(GameState gameState, String encodedString) throws DecoderException{
+
+        //check if the string can be decoded by calling the static method
         checkArgument(Base32.canBeDecoded(encodedString));
         int decodedNumber = Base32.decode(encodedString);
 
         switch (gameState.nextAction()) {
             case GameState.Action.PLACE_TILE: {
+
+                //check if the length of the string is conformed to the encoding
                 checkArgument(encodedString.length() == 2);
+
                 int rotationIndex = decodedNumber & ((1 << 2) -1);
                 int positionIndex = decodedNumber >> 2;
+
+                //check if the indexes are in the bounds of the board
                 checkArgument(positionIndex< gameState.board().insertionPositions().size() && rotationIndex < Rotation.ALL.size());
 
+                //Get the position of the tile to place
                 Pos posOfTheTileToPlace
                         = gameState.board()
                         .insertionPositions()
@@ -131,33 +139,43 @@ public final class ActionEncoder {
                         .toList()
                         .get(positionIndex);
 
+                //Create the tile to place
                 PlacedTile tileToPlace
                         = new PlacedTile(gameState.tileToPlace(),
                                             gameState.currentPlayer(),
                                             Rotation.ALL.get(rotationIndex),
                                             posOfTheTileToPlace);
 
+                //check if the tile can be placed
                 checkArgument(gameState.board().canAddTile(tileToPlace));
                 return withPlacedTile(gameState, tileToPlace);
             }
             case GameState.Action.OCCUPY_TILE: {
                 Occupant occupantToPlace;
+
+                //check if the decoded number is specific
                 if (decodedNumber == 0b11111){
                     occupantToPlace = null;
                 } else {
-                    Occupant.Kind kindOfTheOccupantToPlace = (decodedNumber >> 4 == 0) ? Occupant.Kind.PAWN : Occupant.Kind.HUT;
+                    Occupant.Kind kindOfTheOccupantToPlace = (decodedNumber >> 4 == 0)
+                            ? Occupant.Kind.PAWN : Occupant.Kind.HUT;
                     int numberOfZoneOccupiedBy = decodedNumber & ((1 << 4) - 1);
-                    int idOfZoneOccupiedBy = gameState.board().lastPlacedTile().id() * 10 + numberOfZoneOccupiedBy;
+                    int idOfZoneOccupiedBy = gameState.board().lastPlacedTile().id() * 10
+                            + numberOfZoneOccupiedBy;
                     occupantToPlace = new Occupant(kindOfTheOccupantToPlace, idOfZoneOccupiedBy);
                 }
+
+                //check if the occupant can be placed
                 checkArgument(occupantToPlace == null || gameState.lastTilePotentialOccupants().contains(occupantToPlace));
                 return withNewOccupant(gameState,occupantToPlace);
             }
             case RETAKE_PAWN : {
                 Occupant occupantToRemove;
+                //check if the decoded number is specific
                 if (decodedNumber == 0b11111) {
                     occupantToRemove = null;
                 } else {
+                    //Get the occupant to remove
                     occupantToRemove = gameState.board()
                             .occupants()
                             .stream()
@@ -166,8 +184,10 @@ public final class ActionEncoder {
                             .toList()
                             .get(decodedNumber);
                 }
+                //check if the occupant can be removed
                 checkArgument(occupantToRemove == null ||
-                        gameState.board().tileWithId(Zone.tileId(occupantToRemove.zoneId())).placer() == gameState.currentPlayer());
+                        gameState.board().tileWithId(Zone.tileId(occupantToRemove.zoneId()))
+                                .placer() == gameState.currentPlayer());
                 return withOccupantRemoved(gameState, occupantToRemove);
             }
             case null, default:
@@ -175,13 +195,27 @@ public final class ActionEncoder {
         }
     }
 
+    /** Represents a state action
+     *
+     * @param gameState the current gamestate
+     * @param base32 the encoded string
+     */
     public record StateAction(GameState gameState, String base32){
     }
 
+    /** Private and personalized exception class
+     */
     private static class DecoderException extends Exception{
+
+        //Private constructor to prevent instantiation
         private DecoderException(){};
     }
 
+    /** Checks if a condition is respected
+     *
+     * @param shouldBeTrue the condition to check
+     * @throws DecoderException if the condition is not respected
+     */
     private static void checkArgument(boolean shouldBeTrue) throws DecoderException {
         if (!shouldBeTrue) throw new DecoderException();
     }

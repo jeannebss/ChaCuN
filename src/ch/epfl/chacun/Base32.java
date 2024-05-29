@@ -1,10 +1,7 @@
-package ch.epfl.chacun;/*
- *	Author:      Jeanne, Guillaume
- *	Date:        08/05/2024
- */
+package ch.epfl.chacun;
 
-
-/** Classe de l'encodage des actions
+/** Final class that encodes and decodes values in base 32
+ *
  * @author Jeanne
  * @author Guillaume
  *
