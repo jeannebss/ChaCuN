@@ -105,11 +105,11 @@ public final class TextMakerFr implements TextMaker {
                                       int points,
                                       int mushroomGroupCount,
                                       int tileCount) {
-        return scorersPlurielOrNotWithPoints(scorers,points)
-                + scorersPlurielOrNotEnd(scorers, "d'une forêt")
-                + tilesNumber(tileCount)
-                + (mushroomGroupCount>=1 ? STR. "et de \{withS(mushroomGroupCount, "groupe")
-                } de champignons." : ".");
+        return STR. "\{scorersPlurielOrNotWithPoints(scorers,points)} \{
+                scorersPlurielOrNotEnd(scorers, "d'une forêt")} \{
+                tilesNumber(tileCount)}\{
+                (mushroomGroupCount>=1 ? STR. " et de \{withS(mushroomGroupCount, "groupe")
+                        } de champignons." : ".")}";
     }
 
     /** Create a specific text when a river is closed
@@ -126,10 +126,10 @@ public final class TextMakerFr implements TextMaker {
                                      int points,
                                      int fishCount,
                                      int tileCount) {
-        return scorersPlurielOrNotWithPoints(scorers,points)
-                + scorersPlurielOrNotEnd(scorers, "d'une rivière")
-                + tilesNumber(tileCount)
-                + (fishCount>=1 ? STR. "et contenant \{withS(fishCount, "poisson")}." : ".");
+        return STR. "\{scorersPlurielOrNotWithPoints(scorers,points)} \{
+                scorersPlurielOrNotEnd(scorers, "d'une rivière")} \{
+                tilesNumber(tileCount)}\{
+                (fishCount>=1 ? STR. " et contenant \{withS(fishCount, "poisson")}." : ".")}";
     }
 
     /** Create a specific text when the hunting trap is scored
