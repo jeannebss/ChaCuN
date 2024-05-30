@@ -1,6 +1,7 @@
 package ch.epfl.chacun;
 
 import java.util.*;
+import java.util.stream.Collectors;
 
 /**
  * This class is used to create the text that will be displayed to the players in French.
@@ -36,10 +37,9 @@ public final class TextMakerFr implements TextMaker {
      * @return String the delimited scorers
      */
     private String scorers(Set<PlayerColor> scorers) {
-        List<String> players = new ArrayList<>();
-        for (PlayerColor playerColor : scorers) {
-            players.add(playerNames.get(playerColor));
-        }
+        List<String> players = scorers.stream()
+                .sorted(Comparator.comparing(PlayerColor::ordinal))
+                .map(this::playerName).toList();
         return delimited(players);
     }
 

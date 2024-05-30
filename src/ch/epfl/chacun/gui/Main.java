@@ -147,6 +147,7 @@ public final class Main extends Application {
                         stateAction = ActionEncoder.withNewOccupant(tempGameSate, occupant);
                 }
                 case RETAKE_PAWN -> {
+                    System.out.println("cc");
                     if (occupant == null || (occupant.kind()== Occupant.Kind.PAWN
                             && tempGameSate.board().tileWithId(Zone.tileId(occupant.zoneId()))
                             .placer() == observableGameState.getValue().currentPlayer()))

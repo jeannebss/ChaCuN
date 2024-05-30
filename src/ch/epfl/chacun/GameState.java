@@ -15,7 +15,12 @@ import java.util.stream.Stream;
  * @param messageBoard the message board
  */
 
-public record GameState(List<PlayerColor> players, TileDecks tileDecks, Tile tileToPlace, Board board, Action nextAction, MessageBoard messageBoard) {
+public record GameState(List<PlayerColor> players,
+                        TileDecks tileDecks,
+                        Tile tileToPlace,
+                        Board board,
+                        Action nextAction,
+                        MessageBoard messageBoard) {
 
     // Enum representing the possible actions in a game of ChaCuN
     public enum Action{
@@ -208,7 +213,7 @@ public record GameState(List<PlayerColor> players, TileDecks tileDecks, Tile til
      * @return a new game state with the current turn finished if the occupation is impossible
      */
     private GameState withTurnFinishedIfOccupationImpossible(){
-        return (lastTilePotentialOccupants().isEmpty() ? withTurnFinished() : this);
+        return (lastTilePotentialOccupants().isEmpty() && nextAction!=Action.RETAKE_PAWN ? withTurnFinished() : this);
     }
 
     /** Returns a new game state with the current turn finished.
@@ -230,8 +235,8 @@ public record GameState(List<PlayerColor> players, TileDecks tileDecks, Tile til
         boolean secondTurn = false;
         for (Area<Zone.Forest> area : newBoard.forestsClosedByLastTile()) {
             newMessageBoard=newMessageBoard.withScoredForest(area);
-            if (area.zones().stream().map(Zone.Forest::kind).anyMatch(kind -> kind== Zone.Forest.Kind.WITH_MENHIR)
-                    && newBoard.lastPlacedTile().kind().equals(Tile.Kind.NORMAL) && newTileDecks.deckSize(Tile.Kind.MENHIR)>0) {
+            if (!secondTurn && Area.hasMenhir(area)
+                    && newBoard.lastPlacedTile().kind().equals(Tile.Kind.NORMAL) && !newTileDecks.menhirTiles().isEmpty()) {
                 newMessageBoard = newMessageBoard.withClosedForestWithMenhir(currentPlayer(), area);
                 secondTurn = true;
             }
@@ -241,21 +246,18 @@ public record GameState(List<PlayerColor> players, TileDecks tileDecks, Tile til
         }
         newBoard = newBoard.withoutGatherersOrFishersIn(newBoard.forestsClosedByLastTile(), newBoard.riversClosedByLastTile());
 
-        if (secondTurn && newTileDecks.menhirTiles()!=null && !newTileDecks.menhirTiles().isEmpty()) {
+        if (secondTurn && !newTileDecks.menhirTiles().isEmpty()) {
             newTileDecks = newTileDecks.withTopTileDrawnUntil(Tile.Kind.MENHIR, newBoard::couldPlaceTile);
             tileToPlace = newTileDecks.topTile(Tile.Kind.MENHIR);
-            //TODO a enlever
-            //newTileDecks = newTileDecks.withTopTileDrawn(Tile.Kind.MENHIR);
+            newTileDecks = newTileDecks.withTopTileDrawn(Tile.Kind.MENHIR);
         } else if (newTileDecks.normalTiles()!=null && !(newTileDecks.normalTiles().isEmpty())) {
             newTileDecks = newTileDecks.withTopTileDrawnUntil(Tile.Kind.NORMAL, newBoard::couldPlaceTile);
             tileToPlace = newTileDecks.topTile(Tile.Kind.NORMAL);
-            //TODO a enlever
-            //newTileDecks = newTileDecks.withTopTileDrawn(Tile.Kind.NORMAL);
+            newTileDecks = newTileDecks.withTopTileDrawn(Tile.Kind.NORMAL);
         }
         if (tileToPlace != null) {
-            newTileDecks = newTileDecks.withTopTileDrawn(tileToPlace.kind());
-            //TODO condition pas necessaire
-            return new GameState(tileToPlace.kind()==Tile.Kind.NORMAL && !secondTurn ? changePlayer() : players, newTileDecks, tileToPlace, newBoard, Action.PLACE_TILE, newMessageBoard);
+            return new GameState(secondTurn
+                    ? players : changePlayer(), newTileDecks, tileToPlace, newBoard, Action.PLACE_TILE, newMessageBoard);
         }
         GameState gameState = new GameState(players, newTileDecks, null, newBoard, Action.END_GAME, newMessageBoard);
         return gameState.withFinalPointsCounted();
