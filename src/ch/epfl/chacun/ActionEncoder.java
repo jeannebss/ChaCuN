@@ -12,6 +12,9 @@ public final class ActionEncoder {
     // Private constructor to prevent instantiation
     private ActionEncoder(){}
 
+    //Constant for the case of a null occupant
+    private static final int NULL_OCCUPANT = 0b11111;
+
     /** Realizes the action of placing a tile
      * Calls the method withPlacedTile
      * Calculates the index of the position and the index of the rotation
@@ -50,11 +53,11 @@ public final class ActionEncoder {
     public static StateAction withNewOccupant(GameState actualGameState, Occupant occupant){
         int code;
         if (occupant == null){
-            code = 0b11111;
+            code = NULL_OCCUPANT;
         } else {
             int indexOfOccupant = occupant.kind().ordinal();
-            int occupiedZoneNumber = occupant.zoneId();
-            code = indexOfOccupant<<4|Zone.localId(occupiedZoneNumber);
+            int occupiedZoneNumber = Zone.localId(occupant.zoneId());
+            code = indexOfOccupant<<4|occupiedZoneNumber;
         }
         return new StateAction(actualGameState.withNewOccupant(occupant),
                 Base32.encodeBits5(code));
@@ -71,7 +74,7 @@ public final class ActionEncoder {
     public static StateAction withOccupantRemoved(GameState actualGameState, Occupant occupant){
         int indexOfOccupant;
         if (occupant == null){
-            indexOfOccupant = 0b11111;
+            indexOfOccupant = NULL_OCCUPANT;
         } else {
             /** Filter the occupants of the board to get the pawns and sort them by zoneId
              * Get the index of the occupant to remove
@@ -154,7 +157,7 @@ public final class ActionEncoder {
                 Occupant occupantToPlace;
 
                 //check if the decoded number is specific
-                if (decodedNumber == 0b11111){
+                if (decodedNumber == NULL_OCCUPANT){
                     occupantToPlace = null;
                 } else {
                     Occupant.Kind kindOfTheOccupantToPlace = (decodedNumber >> 4 == 0)
@@ -172,7 +175,7 @@ public final class ActionEncoder {
             case RETAKE_PAWN : {
                 Occupant occupantToRemove;
                 //check if the decoded number is specific
-                if (decodedNumber == 0b11111) {
+                if (decodedNumber == NULL_OCCUPANT) {
                     occupantToRemove = null;
                 } else {
                     //Get the occupant to remove
