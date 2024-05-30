@@ -130,8 +130,8 @@ public final class Main extends Application {
         Collections.shuffle(shuffledTiles, randomFactory);
         Map<Tile.Kind, List<Tile>> groups = shuffledTiles.stream().collect(Collectors.groupingBy(Tile::kind));
 
-        List<Tile>  normalTiles = groups.get(Tile.Kind.NORMAL);
-        List<Tile> menhirTiles = groups.get(Tile.Kind.MENHIR);
+        List<Tile>  menhirTiles = groups.get(Tile.Kind.NORMAL);
+        List<Tile> normalTiles = groups.get(Tile.Kind.MENHIR);
         List<Tile> startTiles = groups.get(Tile.Kind.START);
 
         // Create the game state with an initial deck of tiles, a text maker, and the map of players
