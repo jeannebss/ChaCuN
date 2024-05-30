@@ -57,6 +57,8 @@ public final class BoardUI {
                               Consumer<Pos> posConsumer,
                               Consumer<Occupant> occupantConsumer){
 
+        Preconditions.checkArgument(reach>0);
+
         // Creation of the gridPane and the scrollPane
         GridPane gridPane= new GridPane();
         gridPane.setId("board-grid");
