@@ -130,7 +130,8 @@ public final class ActionEncoder {
                 int positionIndex = decodedNumber >> 2;
 
                 //check if the indexes are in the bounds of the board
-                checkArgument(positionIndex< gameState.board().insertionPositions().size() && rotationIndex < Rotation.ALL.size());
+                checkArgument(positionIndex< gameState.board().insertionPositions().size()
+                        && rotationIndex < Rotation.ALL.size());
 
                 //Get the position of the tile to place
                 Pos posOfTheTileToPlace
@@ -169,7 +170,8 @@ public final class ActionEncoder {
                 }
 
                 //check if the occupant can be placed
-                checkArgument(occupantToPlace == null || gameState.lastTilePotentialOccupants().contains(occupantToPlace));
+                checkArgument(occupantToPlace == null
+                        || gameState.lastTilePotentialOccupants().contains(occupantToPlace));
                 return withNewOccupant(gameState,occupantToPlace);
             }
             case RETAKE_PAWN : {
