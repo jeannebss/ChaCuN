@@ -244,18 +244,17 @@ public record GameState(List<PlayerColor> players, TileDecks tileDecks, Tile til
             newTileDecks = newTileDecks.withTopTileDrawnUntil(Tile.Kind.MENHIR, newBoard::couldPlaceTile);
             tileToPlace = newTileDecks.topTile(Tile.Kind.MENHIR);
             //TODO a enlever
-            newTileDecks = newTileDecks.withTopTileDrawn(Tile.Kind.MENHIR);
+            //newTileDecks = newTileDecks.withTopTileDrawn(Tile.Kind.MENHIR);
         } else if (newTileDecks.normalTiles()!=null && !(newTileDecks.normalTiles().isEmpty())) {
             newTileDecks = newTileDecks.withTopTileDrawnUntil(Tile.Kind.NORMAL, newBoard::couldPlaceTile);
             tileToPlace = newTileDecks.topTile(Tile.Kind.NORMAL);
             //TODO a enlever
-            newTileDecks = newTileDecks.withTopTileDrawn(Tile.Kind.NORMAL);
+            //newTileDecks = newTileDecks.withTopTileDrawn(Tile.Kind.NORMAL);
         }
         if (tileToPlace != null) {
-            //newTileDecks = newTileDecks.withTopTileDrawn(tileToPlace.kind());
+            newTileDecks = newTileDecks.withTopTileDrawn(tileToPlace.kind());
             //TODO condition pas necessaire
-            //tileToPlace.kind()==Tile.Kind.NORMAL
-            return new GameState(!secondTurn ? changePlayer() : players, newTileDecks, tileToPlace, newBoard, Action.PLACE_TILE, newMessageBoard);
+            return new GameState(tileToPlace.kind()==Tile.Kind.NORMAL && !secondTurn ? changePlayer() : players, newTileDecks, tileToPlace, newBoard, Action.PLACE_TILE, newMessageBoard);
         }
         GameState gameState = new GameState(players, newTileDecks, null, newBoard, Action.END_GAME, newMessageBoard);
         return gameState.withFinalPointsCounted();
