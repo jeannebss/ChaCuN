@@ -313,6 +313,15 @@ public record MessageBoard(TextMaker textMaker, List<Message> messages) {
                 animalRepartition.getOrDefault(Animal.Kind.DEER, 0));
     }
 
+    /** Returns a message board with a message added.
+     * Get the old message list and add a new message to it.
+     *
+     * @param text the text of the message
+     * @param points the points gained by the message
+     * @param scorers the players who scored the message
+     * @param zoneConcerned the zone concerned by the message
+     * @return the message board with the message added
+     */
     private <Z extends Zone>  MessageBoard  newMessageBoard(String text, int points, Set<PlayerColor> scorers, Area<Z> zoneConcerned){
         List<Message> messageList = new ArrayList<>(messages);
         messageList.add(new Message(

@@ -50,7 +50,9 @@ public final class MessageBoardUI {
          */
         observableMessages.addListener((o,oldList,newList) -> {
             for (int i=0; i < newList.size()- oldList.size(); ++i) {
+
                 MessageBoard.Message message = newList.get(oldList.size()+i);
+
                 Text text = new Text(message.text());
                 text.setWrappingWidth(LARGE_TILE_FIT_SIZE);
                 text.setOnMouseEntered(event -> tilesToHighlight.setValue(message.tileIds()));
