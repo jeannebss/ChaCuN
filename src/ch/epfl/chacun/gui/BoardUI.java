@@ -29,6 +29,9 @@ import static ch.epfl.chacun.gui.ImageLoader.*;
  */
 
 public final class BoardUI {
+
+    //intensity of the color gray for empty cells
+    private static final double GRAY_INTENTITY = 0.98;
     //center value for board height
     private static final double TO_CENTER_H = 0.5;
     // center value for board width
@@ -80,7 +83,7 @@ public final class BoardUI {
         WritableImage emptyTileImage = new WritableImage(1, 1);
         emptyTileImage
                 .getPixelWriter()
-                .setColor(0, 0, Color.gray(0.98));
+                .setColor(0, 0, Color.gray(GRAY_INTENTITY));
 
         // Iteration over the board
         for (int y = -reach; y <= reach; ++y){
