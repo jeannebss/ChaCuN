@@ -1,7 +1,6 @@
 package ch.epfl.chacun;
 
 import java.util.*;
-import java.util.stream.Collectors;
 
 /**
  * This class is used to create the text that will be displayed to the players in French.
@@ -11,6 +10,9 @@ import java.util.stream.Collectors;
  * @author Guillaume
  */
 public final class TextMakerFr implements TextMaker {
+
+    // value under which the word doesn't require an 's' at the end
+    private static final int NOT_PLURAL = 1;
 
     //The map that contains the player's color and their name
     private final Map<PlayerColor, String> playerNames;
@@ -108,7 +110,7 @@ public final class TextMakerFr implements TextMaker {
         return STR. "\{scorersPlurielOrNotWithPoints(scorers,points)} \{
                 scorersPlurielOrNotEnd(scorers, "d'une forêt")} \{
                 tilesNumber(tileCount)}\{
-                (mushroomGroupCount>=1 ? STR. " et de \{withS(mushroomGroupCount, "groupe")
+                (mushroomGroupCount>= NOT_PLURAL ? STR. " et de \{withS(mushroomGroupCount, "groupe")
                         } de champignons." : ".")}";
     }
 
@@ -129,7 +131,7 @@ public final class TextMakerFr implements TextMaker {
         return STR. "\{scorersPlurielOrNotWithPoints(scorers,points)} \{
                 scorersPlurielOrNotEnd(scorers, "d'une rivière")} \{
                 tilesNumber(tileCount)}\{
-                (fishCount>=1 ? STR. " et contenant \{withS(fishCount, "poisson")}." : ".")}";
+                (fishCount>=NOT_PLURAL ? STR. " et contenant \{withS(fishCount, "poisson")}." : ".")}";
     }
 
     /** Create a specific text when the hunting trap is scored
@@ -307,7 +309,7 @@ public final class TextMakerFr implements TextMaker {
      * @return String the text for the scorers
      */
     private String scorersPlurielOrNot(Set<PlayerColor> scorers){
-        return scorers.size()>1 ? STR. "\{scorers(scorers)} ont remporté"
+        return scorers.size()>NOT_PLURAL ? STR. "\{scorers(scorers)} ont remporté"
                 : STR. "\{scorers(scorers)} a remporté";
     }
 
@@ -318,7 +320,7 @@ public final class TextMakerFr implements TextMaker {
      * @return String the text for the scorers
      */
     private String scorersPlurielOrNotEnd(Set<PlayerColor> scorers, String specificText){
-        return scorers.size()>1 ? STR. "en tant qu'occupant·e·s majoritaires \{specificText}"
+        return scorers.size()>NOT_PLURAL ? STR. "en tant qu'occupant·e·s majoritaires \{specificText}"
                 : STR. "en tant qu'occupant·e majoritaire \{specificText}";
     }
 
@@ -340,6 +342,6 @@ public final class TextMakerFr implements TextMaker {
      * @return String the text for the points
      */
     private String withS(int number, String word){
-        return STR. "\{number} \{number>1 ? STR."\{word}s" : word}";
+        return STR. "\{number} \{number>NOT_PLURAL ? STR."\{word}s" : word}";
     }
 }

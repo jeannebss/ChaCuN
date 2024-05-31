@@ -11,6 +11,14 @@ public final class Base32 {
     // Alphabet used for encoding and decoding
     public static final String ALPHABET = "ABCDEFGHIJKLMNOPQRSTUVWXYZ234567";
 
+    // Correct length of the code for the place tile case
+    public static final int CODE_LENGTH_CASE_PLACE_TILE = 2;
+    public static final int CODE_LENGTH_CASE_OCCUPYTILE_OR_UNOCCUPY = 1 ;
+
+    // Shift value used for encoding and decoding
+    private static final int SCHIFT_BY_5 = 5;
+
+
     // Private constructor to prevent instantiation
     private Base32(){}
 
@@ -37,10 +45,10 @@ public final class Base32 {
      * @return the corresponding value in base 32
      */
     public static String encodeBits5(int bitString ){
-        Preconditions.checkArgument(bitString >= 0 && bitString < 32);
+        Preconditions.checkArgument(bitString >= 0 && bitString < Integer.SIZE);
         int index = 0;
         for (int i = 4; i >= 0; --i){
-            index += (bitString & 1 << i);
+            index += (bitString & (1 << i));
         }
         return STR."\{ALPHABET.charAt(index)}";
     }
@@ -51,8 +59,8 @@ public final class Base32 {
      * @return the corresponding value in base 32
      */
     public static String encodeBits10(int bitString){
-        return STR."\{encodeBits5(bitString >> 5)
-                + encodeBits5(bitString & ((1 << 5) - 1))}";
+        return STR."\{encodeBits5(bitString >> SCHIFT_BY_5)
+                + encodeBits5(bitString & ((1 << SCHIFT_BY_5) - 1))}";
     }
 
     /** Decodes a value in base 32
@@ -62,10 +70,10 @@ public final class Base32 {
      */
     public static int decode (String string){
         Preconditions.checkArgument(canBeDecoded(string));
-        if (string.length() == 1)
+        if (string.length() == CODE_LENGTH_CASE_OCCUPYTILE_OR_UNOCCUPY)
             return ALPHABET.indexOf(string);
         else
-            return ALPHABET.indexOf(string.charAt(0)) << 5 | ALPHABET.indexOf(string.charAt(1));
+            return ALPHABET.indexOf(string.charAt(0)) << SCHIFT_BY_5 | ALPHABET.indexOf(string.charAt(1));
     }
 
     /** Checks if a string can be decoded
@@ -76,6 +84,6 @@ public final class Base32 {
      * @return true if the string is valid and has a length of 1 or 2, false otherwise
      */
     public static boolean canBeDecoded(String string){
-        return isValid(string) && (string.length() == 1 || string.length() == 2);
+        return isValid(string) && (string.length() == CODE_LENGTH_CASE_OCCUPYTILE_OR_UNOCCUPY || string.length() == CODE_LENGTH_CASE_PLACE_TILE);
     }
 }

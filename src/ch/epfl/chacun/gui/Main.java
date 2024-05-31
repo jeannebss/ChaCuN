@@ -15,13 +15,23 @@ import java.util.random.RandomGenerator;
 import java.util.random.RandomGeneratorFactory;
 import java.util.stream.Collectors;
 
-import static ch.epfl.chacun.GameState.Action.OCCUPY_TILE;
 import static ch.epfl.chacun.GameState.Action.RETAKE_PAWN;
 
 /**
  * The main class of the ChaCuN application.
  */
 public final class Main extends Application {
+
+    // The width and height values of the game
+    private static final int WIDTH_VALUE_OF_THE_GAME = 1440;
+    private static final int HEIGHT_VALUE_OF_THE_GAME = 1080;
+
+    // Limits of the number of players
+    private static final int MINIMUM_PLAYERS_NUMBER = 2;
+    private static final int MAXIMUM_PLAYERS_NUMBER = 5;
+
+    // The reach chosen
+    private static final int REACH_CHOSEN = 12;
 
     /**
      * The main method of the ChaCuN application.
@@ -43,13 +53,13 @@ public final class Main extends Application {
 
         // Set the title and the size of the primary stage
         primaryStage.setTitle("ChaCuN");
-        primaryStage.setWidth(1440);
-        primaryStage.setHeight(1080);
+        primaryStage.setWidth(WIDTH_VALUE_OF_THE_GAME);
+        primaryStage.setHeight(HEIGHT_VALUE_OF_THE_GAME);
 
         // Get the parameters of the application and check their validity
         Parameters parameters = getParameters();
         List<String> players = parameters.getUnnamed();
-        Preconditions.checkArgument(players.size() >= 2 && players.size() <= 5);
+        Preconditions.checkArgument(players.size() >= MINIMUM_PLAYERS_NUMBER && players.size() <= MAXIMUM_PLAYERS_NUMBER);
 
         // Create the map of players
         Map<PlayerColor, String> playersMap = new HashMap<>();
@@ -174,7 +184,7 @@ public final class Main extends Application {
         BorderPane firstBorderPane = new BorderPane();
 
         // The board is created and all the observable values and consumers are passed to it
-        Node board = BoardUI.create(12,
+        Node board = BoardUI.create(REACH_CHOSEN,
                 observableGameState,
                 observableRotation,
                 observableOccupants,
@@ -230,8 +240,6 @@ public final class Main extends Application {
         Scene scene = new Scene(firstBorderPane);
         primaryStage.setScene(scene);
 
-        //TODO a ne pas mettre pour le rendu
-        primaryStage.setFullScreen(true);
         primaryStage.show();
     }
 
