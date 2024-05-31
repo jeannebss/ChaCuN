@@ -24,9 +24,9 @@ public final class ActionUI {
     // Private constructor to prevent instantiation
     private ActionUI(){}
 
-    /** Creates a Node of type HBox representing the base32 encoded text of the last four actions that took place during
-     * the game. The actions of the Node are automatically updated using the map function. The Node can also accept a
-     * text input representing an action and will execute it.
+    /** Creates a Node of type HBox representing the base32 encoded text of the last four actions that took
+     * place during the game. The actions of the Node are automatically updated using the map function.
+     * The Node can also accept a text input representing an action and will execute it.
      *
      * @param observableListOfAllActions the observable list of all the actions that took place during the game
      * @param stringConsumer a consumer used to accept the base32 encoded text of an action and execute it
@@ -64,10 +64,13 @@ public final class ActionUI {
         TextField textField = new TextField();
         textField.setId("action-field");
 
-        //Formatter that converts the text to uppercase and filters it to keep only the characters in the base32 alphabet
+        /** Formatter that converts the text to uppercase and filters it to keep only the characters in the base32
+         alphabet */
         textField.setTextFormatter(new TextFormatter<>(change -> {
-            change.setText(change.getText().toUpperCase().chars().mapToObj(integer ->
-                    String.valueOf((char) integer)).filter(Base32.ALPHABET::contains).collect(Collectors.joining()));
+            change.setText(change.getText().toUpperCase().chars()
+                    .mapToObj(integer -> String.valueOf((char) integer))
+                    .filter(Base32.ALPHABET::contains)
+                    .collect(Collectors.joining()));
             return change;
         }));
 

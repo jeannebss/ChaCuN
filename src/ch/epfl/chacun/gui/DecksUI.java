@@ -10,9 +10,7 @@ import javafx.scene.layout.HBox;
 import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
 import javafx.scene.text.Text;
-
 import java.util.function.Consumer;
-
 import static ch.epfl.chacun.gui.ImageLoader.*;
 
 /** Final class that creates the decks UI
