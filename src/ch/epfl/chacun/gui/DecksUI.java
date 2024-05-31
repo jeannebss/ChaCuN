@@ -23,6 +23,7 @@ public final class DecksUI {
     // Private constructor to prevent instantiation
     private DecksUI(){}
 
+    // Constant for the wrapping value
     private static final double WRAPPING_VALUE= 0.8;
 
     /** Creates the Node that represents the decks UI
