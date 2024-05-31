@@ -21,6 +21,10 @@ import java.util.*;
 
 public final class PlayersUI {
 
+    private static final int RADIUS = 5;
+    private static final double OPACITY_WHEN_NOT_IN_HAND = 0.1;
+    private static final int OPACITY_WHEN_IN_HAND = 1;
+
     // Private constructor to prevent instantiation
     private PlayersUI(){}
 
@@ -31,7 +35,8 @@ public final class PlayersUI {
      * @param textMaker text maker.
      * @return Node of type VBox
      */
-    public static Node create(ObservableValue<GameState> observableGameState, TextMaker textMaker){
+    public static Node create(ObservableValue<GameState> observableGameState,
+                              TextMaker textMaker){
 
         //vBox is created with its style and id
         VBox vbox = new VBox();
@@ -50,7 +55,7 @@ public final class PlayersUI {
             textFlow.getStyleClass().add("player");
 
             // Circle is created with the player's color
-            Circle circle = new Circle(5, ColorMap.fillColor(playerColor));
+            Circle circle = new Circle(RADIUS, ColorMap.fillColor(playerColor));
 
             // PointsText is created with the player's points
             ObservableValue<String> pointsText = playersPoints.map(map -> {
@@ -99,20 +104,25 @@ public final class PlayersUI {
     /** Method that creates the occupants of a player
      * Iterates over the number of occupants of a kind and creates the corresponding icon
      * The opacity of the icon is set to 0.1 if the player has no more available occupants of this kind
-     * The icon is then added to the text flow
+     * The icon is added to the text flow
      *
      * @param kind the kind of the occupant
      * @param observableGameState observable value of the game state
      * @param textFlow the text flow where the occupants are added
      * @param playerColor the color of the player
      */
-    private static void createOccupants(Occupant.Kind kind, ObservableValue<GameState> observableGameState,
-                                        TextFlow textFlow, PlayerColor playerColor){
+    private static void createOccupants(Occupant.Kind kind,
+                                        ObservableValue<GameState> observableGameState,
+                                        TextFlow textFlow,
+                                        PlayerColor playerColor){
+
         for (int i = 0; i < Occupant.occupantsCount(kind); ++i){
+
             int valueI = i;
-            ObservableValue<Double> opacityProperty =
-                    observableGameState.map(gameState ->
-                            gameState.freeOccupantsCount(playerColor, kind) <= valueI ? 0.1 : 1);
+            ObservableValue<Double> opacityProperty = observableGameState.map(gameState ->
+                            gameState.freeOccupantsCount(playerColor, kind) <= valueI
+                                    ? OPACITY_WHEN_NOT_IN_HAND : OPACITY_WHEN_IN_HAND);
+
             Node icon = Icon.newFor(playerColor, kind);
             icon.opacityProperty().bind(opacityProperty);
             textFlow.getChildren().add(icon);
