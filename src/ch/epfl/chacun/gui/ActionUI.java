@@ -21,6 +21,9 @@ import java.util.stream.IntStream;
 
 public final class ActionUI {
 
+    //value of the maximum number of encoded action we can see
+    private static final int MAX_ACTION_VIEW = 4;
+
     // Private constructor to prevent instantiation
     private ActionUI(){}
 
@@ -48,7 +51,8 @@ public final class ActionUI {
          */
         ObservableValue<String> textToDisplay = observableListOfAllActions.map(action -> {
             int actionSize = action.size();
-            List<String> newList = action.subList(Math.max(actionSize - 4, 0), actionSize);
+            List<String> newList = action.subList(Math.max(actionSize - MAX_ACTION_VIEW, 0), actionSize);
+
 
             return IntStream.range(0, newList.size())
                     .mapToObj(i -> STR."\{actionSize - newList.size() + i + 1}:\{newList.get(i)}")
