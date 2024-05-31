@@ -29,12 +29,17 @@ import static ch.epfl.chacun.gui.ImageLoader.*;
  */
 
 public final class BoardUI {
+    //center value for board height
+    private static final double TO_CENTER_H = 0.5;
+    // center value for board width
+    private static final double TO_CENTER_V = 0.5;
+    // opacity of the blend
+    private final static double BLEND_OPACITY = 0.5;
 
     // Private constructor to prevent instantiation
     private BoardUI(){}
 
-    // opacity of the blend
-    private final static double BLEND_OPACITY = 0.5;
+
 
     /**
      * Creates the board of the game.
@@ -251,8 +256,8 @@ public final class BoardUI {
             }
         }
         //Set the scrollPane to the center
-        scrollPane.setHvalue(0.5);
-        scrollPane.setVvalue(0.5);
+        scrollPane.setHvalue(TO_CENTER_H);
+        scrollPane.setVvalue(TO_CENTER_V);
         return scrollPane;
     }
 
