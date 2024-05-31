@@ -13,6 +13,9 @@ public final class ImageLoader {
     // Private constructor to prevent instantiation
     private ImageLoader(){}
 
+    //to prevent a one digit case
+    private static final int AT_LEAST_TWO_DIGITS = 10;
+
     /**
      * Constant string for the size of the tiles and markers
      * Distinction between the pixel size and the fit size
@@ -31,7 +34,7 @@ public final class ImageLoader {
      * @return the wanted image
      */
     public static Image normalImageForTile(int id){
-        return new Image(STR."/256/\{id < 10 ? "0" : ""}\{id}.jpg");
+        return new Image(STR."/256/\{id < AT_LEAST_TWO_DIGITS ? "0" : ""}\{id}.jpg");
     }
 
     /** Load the large image of the tile associated with the id
@@ -40,7 +43,7 @@ public final class ImageLoader {
      * @return the wanted image
      */
     public static Image largeImageForTile(int id){
-        return new Image(STR."/512/\{id < 10 ? "0" : ""}\{id}.jpg");
+        return new Image(STR."/512/\{id < AT_LEAST_TWO_DIGITS ? "0" : ""}\{id}.jpg");
     }
 
     /** Public method that creates an ImageView and fits it to a constant size
