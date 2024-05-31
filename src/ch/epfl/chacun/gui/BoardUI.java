@@ -48,6 +48,7 @@ public final class BoardUI {
      * @return un Node de type scrollPane qui est le plateau de jeu. Il est découpé en cases sur lesquelles sont
      *          placées les tuiles et les occupants ou non.
      */
+    private final static double BLEND_OPACITY = 0.5;
     public static Node create(int reach,
                               ObservableValue<GameState> observableGameState,
                               ObservableValue<Rotation> observableRotation,
@@ -198,15 +199,21 @@ public final class BoardUI {
 
                 //Create the blend and set the opacity
                 Blend blend = new Blend(BlendMode.SRC_OVER);
-                blend.setOpacity(0.5);
+                blend.setOpacity(BLEND_OPACITY);
 
                 //Create the color input, set its size and bind its property to the veil of the CellData
                 ColorInput foreGroundImage = new ColorInput(
                         0, 0, NORMAL_TILE_FIT_SIZE, NORMAL_TILE_FIT_SIZE, null);
                 foreGroundImage.paintProperty().bind(observableData.map(CellData::veil));
 
+                ObservableValue<Blend> blendObs = observableData.map(cellData -> {
+                    if (cellData.veil != Color.TRANSPARENT)
+                        return blend;
+                    else return null;
+                });
+
                 blend.setTopInput(foreGroundImage);
-                group.setEffect(blend);
+                group.effectProperty().bind(blendObs);
 
                 /** When the player clicks on the group, call the posConsumer if the tile can be placed
                  * If the player right clicks, call the rotationConsumer with the right rotation

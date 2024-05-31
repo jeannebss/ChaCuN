@@ -57,7 +57,7 @@ public final class ActionEncoder {
         } else {
             int indexOfOccupant = occupant.kind().ordinal();
             int occupiedZoneNumber = Zone.localId(occupant.zoneId());
-            code = indexOfOccupant<<4|occupiedZoneNumber;
+            code = indexOfOccupant << 4 | occupiedZoneNumber;
         }
         return new StateAction(actualGameState.withNewOccupant(occupant),
                 Base32.encodeBits5(code));
@@ -126,11 +126,11 @@ public final class ActionEncoder {
                 //check if the length of the string is conformed to the encoding
                 checkArgument(encodedString.length() == 2);
 
-                int rotationIndex = decodedNumber & ((1 << 2) -1);
+                int rotationIndex = decodedNumber & ((1 << 2) - 1);
                 int positionIndex = decodedNumber >> 2;
 
                 //check if the indexes are in the bounds of the board
-                checkArgument(positionIndex< gameState.board().insertionPositions().size()
+                checkArgument(positionIndex < gameState.board().insertionPositions().size()
                         && rotationIndex < Rotation.ALL.size());
 
                 //Get the position of the tile to place

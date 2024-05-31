@@ -37,10 +37,10 @@ public final class Base32 {
      * @return the corresponding value in base 32
      */
     public static String encodeBits5(int bitString ){
-        Preconditions.checkArgument(bitString>=0 && bitString<32);
+        Preconditions.checkArgument(bitString >= 0 && bitString < 32);
         int index = 0;
-        for (int i = 4; i>=0;--i){
-            index += (bitString & 1<<i);
+        for (int i = 4; i >= 0; --i){
+            index += (bitString & 1 << i);
         }
         return STR."\{ALPHABET.charAt(index)}";
     }
@@ -51,8 +51,8 @@ public final class Base32 {
      * @return the corresponding value in base 32
      */
     public static String encodeBits10(int bitString){
-        return STR."\{encodeBits5(bitString>>5)
-                + encodeBits5(bitString & ((1<<5)-1))}";
+        return STR."\{encodeBits5(bitString >> 5)
+                + encodeBits5(bitString & ((1 << 5) - 1))}";
     }
 
     /** Decodes a value in base 32
@@ -62,7 +62,7 @@ public final class Base32 {
      */
     public static int decode (String string){
         Preconditions.checkArgument(canBeDecoded(string));
-        if (string.length()==1)
+        if (string.length() == 1)
             return ALPHABET.indexOf(string);
         else
             return ALPHABET.indexOf(string.charAt(0)) << 5 | ALPHABET.indexOf(string.charAt(1));
@@ -76,6 +76,6 @@ public final class Base32 {
      * @return true if the string is valid and has a length of 1 or 2, false otherwise
      */
     public static boolean canBeDecoded(String string){
-        return isValid(string) && (string.length()==1||string.length()==2);
+        return isValid(string) && (string.length() == 1 || string.length() == 2);
     }
 }
