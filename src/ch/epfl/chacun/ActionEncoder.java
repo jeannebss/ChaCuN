@@ -22,7 +22,7 @@ public final class ActionEncoder {
     private static final int SCHIFT_BY_4 = 4;
 
     // Constant to compute the zoneId
-    private static final int TO_CONVERT_TO_ZONE_ID = 4;
+    private static final int TO_CONVERT_TO_ZONE_ID = 10;
 
 
     /** Realizes the action of placing a tile
