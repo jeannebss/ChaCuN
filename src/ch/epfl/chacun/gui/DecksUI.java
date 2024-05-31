@@ -83,7 +83,9 @@ public final class DecksUI {
      * @param remainingTiles the observable value of the number of tiles remaining in the deck
      * @return the stack pane
      */
-    private static StackPane createStackPane(String id, ObservableValue<Integer> remainingTiles){
+    private static StackPane createStackPane(String id,
+                                             ObservableValue<Integer> remainingTiles){
+
         StackPane stackPane = new StackPane();
 
         ImageView imageView = createAndFit(NORMAL_TILE_FIT_SIZE);

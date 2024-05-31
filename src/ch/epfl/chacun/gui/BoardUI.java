@@ -33,6 +33,9 @@ public final class BoardUI {
     // Private constructor to prevent instantiation
     private BoardUI(){}
 
+    // opacity of the blend
+    private final static double BLEND_OPACITY = 0.5;
+
     /**
      * Creates the board of the game.
      * Iterates over the board and creates a group for each cell.
@@ -48,7 +51,6 @@ public final class BoardUI {
      * @return un Node de type scrollPane qui est le plateau de jeu. Il est découpé en cases sur lesquelles sont
      *          placées les tuiles et les occupants ou non.
      */
-    private final static double BLEND_OPACITY = 0.5;
     public static Node create(int reach,
                               ObservableValue<GameState> observableGameState,
                               ObservableValue<Rotation> observableRotation,

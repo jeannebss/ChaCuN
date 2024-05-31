@@ -11,6 +11,11 @@ import javafx.scene.paint.Color;
 
 public final class ColorMap {
 
+    private static final int HUE_SHIFT = 0;
+    private static final int SATURATION_FACTOR = 1;
+    private static final double BRIGHTNESS_FACTOR = 0.6;
+    private static final int OPACITY_FACTOR = 1;
+
     /**
      * Associates a color to a player in order to fill its occupant's icon.
      * @param color the color of a player
@@ -38,9 +43,9 @@ public final class ColorMap {
             case PlayerColor.BLUE ->
                     Color.WHITE;
             case PlayerColor.GREEN ->
-                    Color.LIME.deriveColor(0, 1, 0.6, 1);
+                    Color.LIME.deriveColor(HUE_SHIFT, SATURATION_FACTOR, BRIGHTNESS_FACTOR, OPACITY_FACTOR);
             case PlayerColor.YELLOW ->
-                    Color.YELLOW.deriveColor(0, 1, 0.6, 1);
+                    Color.YELLOW.deriveColor(HUE_SHIFT, SATURATION_FACTOR, BRIGHTNESS_FACTOR, OPACITY_FACTOR);
             case PlayerColor.PURPLE ->
                     Color.WHITE;
         };
