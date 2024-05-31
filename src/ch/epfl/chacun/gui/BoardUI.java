@@ -206,6 +206,11 @@ public final class BoardUI {
                         0, 0, NORMAL_TILE_FIT_SIZE, NORMAL_TILE_FIT_SIZE, null);
                 foreGroundImage.paintProperty().bind(observableData.map(CellData::veil));
 
+                /** creates an observable value of the blend for the group depending on the veil of the cell
+                 * it only returns the blend if the group has something in it.
+                 * it reduces the calculations of the computer in order to make the board more fluid.
+                 *
+                 */
                 ObservableValue<Blend> blendObs = observableData.map(cellData -> {
                     if (cellData.veil != Color.TRANSPARENT)
                         return blend;
