@@ -10,7 +10,7 @@ import javafx.scene.text.Text;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
-import static ch.epfl.chacun.gui.ImageLoader.LARGE_TILE_FIT_SIZE;
+import static ch.epfl.chacun.gui.ImageLoader.*;
 
 /** Final class that creates the message board UI
  *
@@ -18,6 +18,8 @@ import static ch.epfl.chacun.gui.ImageLoader.LARGE_TILE_FIT_SIZE;
  * @author Guillaume
  */
 public final class MessageBoardUI {
+
+    private static final int VVALUE = 1;
 
     // Private constructor to prevent instantiation
     private MessageBoardUI(){}
@@ -35,12 +37,11 @@ public final class MessageBoardUI {
                               ObjectProperty<Set<Integer>> tilesToHighlight){
 
         VBox vbox = new VBox();
-
         ScrollPane messageScrollPane = new ScrollPane(vbox);
 
         // Set the scrollPane parameters
         messageScrollPane.layout();
-        messageScrollPane.setVvalue(1);
+        messageScrollPane.setVvalue(VVALUE);
         messageScrollPane.setId("message-board");
         messageScrollPane.getStylesheets().add("message-board.css");
 
