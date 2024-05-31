@@ -51,8 +51,10 @@ public final class ImageLoader {
      */
     public static ImageView createAndFit(int constant){
         ImageView imageView = new ImageView();
+
         imageView.setFitHeight(constant);
         imageView.setFitWidth(constant);
+
         return imageView;
     }
 }
