@@ -23,6 +23,8 @@ public final class DecksUI {
     // Private constructor to prevent instantiation
     private DecksUI(){}
 
+    private static final double WRAPPING_VALUE= 0.8;
+
     /** Creates the Node that represents the decks UI
      * It is a VBox with two HBox, one for the two decks of tiles and the other for the tile to place
      *
@@ -40,7 +42,6 @@ public final class DecksUI {
                               ObservableValue<Integer> remainingTilesMENHIR,
                               ObservableValue<String> textToDisplay,
                               Consumer<Occupant> eventHandler){
-
         //create the VBox
         VBox vbox = new VBox();
         vbox.getStylesheets().add("decks.css");
@@ -49,15 +50,15 @@ public final class DecksUI {
         StackPane stackPaneTileToPlace = new StackPane();
         stackPaneTileToPlace.setId("next-tile");
 
-        //create the image view for the tile to place and bind it to the observable value of the tile to place
+        //create the image view and bind it to the observable value of the tile to place
         ImageView imageView = createAndFit(LARGE_TILE_FIT_SIZE);
         ObservableValue<Image> currentImage = tileToPlace.map(tile -> ImageLoader.largeImageForTile(tile.id()));
         imageView.imageProperty().bind(currentImage);
 
-        //create the text to display and bind it to the observable value of the text to display
+        //create the text and bind it to the observable value of the text to display
         Text text = new Text();
         text.textProperty().bind(textToDisplay);
-        text.setWrappingWidth(0.8 * LARGE_TILE_FIT_SIZE);
+        text.setWrappingWidth(WRAPPING_VALUE * LARGE_TILE_FIT_SIZE);
         text.setOnMouseClicked(event -> eventHandler.accept(null));
 
         stackPaneTileToPlace.getChildren().addAll(imageView,text);
@@ -76,6 +77,7 @@ public final class DecksUI {
     }
 
     /** Creates a stack pane with an image view and a text
+     * Binds the text to the observable value of the number of tiles remaining in the deck
      *
      * @param id the id of the stack pane
      * @param remainingTiles the observable value of the number of tiles remaining in the deck
@@ -83,10 +85,13 @@ public final class DecksUI {
      */
     private static StackPane createStackPane(String id, ObservableValue<Integer> remainingTiles){
         StackPane stackPane = new StackPane();
+
         ImageView imageView = createAndFit(NORMAL_TILE_FIT_SIZE);
         imageView.setId(id);
+
         Text text = new Text();
         text.textProperty().bind(remainingTiles.map(Object::toString));
+
         stackPane.getChildren().addAll(imageView,text);
         return stackPane;
     }
