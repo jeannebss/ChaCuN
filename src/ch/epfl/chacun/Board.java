@@ -239,12 +239,6 @@ public final class Board {
                 forestRecentlyClosed.add(forestArea);
         }
         return forestRecentlyClosed;
-
-        //TODO quel est le mieux ?
-        /**return lastPlacedTile().forestZones().stream()
-                .map(this::forestArea)
-                .filter(Area::isClosed)
-                .collect(Collectors.toSet());**/
     }
 
     /** Get the set of the rivers closed by the last placed tile
@@ -261,12 +255,6 @@ public final class Board {
                 riverRecentlyClosed.add(riverArea);
         }
         return riverRecentlyClosed;
-
-        //TODO quel est le mieux ?
-        /**return lastPlacedTile().riverZones().stream()
-         .map(this::riverArea)
-         .filter(Area::isClosed)
-         .collect(Collectors.toSet());**/
     }
 
     /** Returns whether a tile can be added on the board

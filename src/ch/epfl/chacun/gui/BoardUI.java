@@ -244,7 +244,6 @@ public final class BoardUI {
                                         observableRotation.getValue(),
                                         posOfTheTile)));
                         //Case when the player uses the left click
-                        //TODO faire boolean
                         if (canPlace && event.getButton() == MouseButton.PRIMARY) {
                             posConsumer.accept(posOfTheTile);
                         }

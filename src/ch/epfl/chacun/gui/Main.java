@@ -222,8 +222,6 @@ public final class Main extends Application {
         SimpleObjectProperty<Tile> tileToPlace = new SimpleObjectProperty<>();
         tileToPlace.bind(observableGameState.map(GameState::tileToPlace));
 
-        //TODO méthode privée pour instancier ?
-
         // An observable value of the remaining tiles is initialized and bound to the observable game state
         SimpleObjectProperty<Integer> remainingTilesNORMAL = new SimpleObjectProperty<>();
         remainingTilesNORMAL.bind(observableGameState.map(gs -> gs.tileDecks().deckSize(Tile.Kind.NORMAL)));
