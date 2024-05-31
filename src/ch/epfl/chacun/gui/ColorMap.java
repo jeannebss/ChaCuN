@@ -11,6 +11,7 @@ import javafx.scene.paint.Color;
 
 public final class ColorMap {
 
+    // Constants for the hueShift, saturation, brightness and opacity factors
     private static final int HUE_SHIFT = 0;
     private static final int SATURATION_FACTOR = 1;
     private static final double BRIGHTNESS_FACTOR = 0.6;
