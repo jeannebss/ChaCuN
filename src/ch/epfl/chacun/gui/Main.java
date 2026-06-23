@@ -53,8 +53,7 @@ public final class Main extends Application {
 
         // Set the title and the size of the primary stage
         primaryStage.setTitle("ChaCuN");
-        primaryStage.setWidth(WIDTH_VALUE_OF_THE_GAME);
-        primaryStage.setHeight(HEIGHT_VALUE_OF_THE_GAME);
+        primaryStage.setMaximized(true);
 
         // Get the parameters of the application and check their validity
         Parameters parameters = getParameters();
