@@ -6,8 +6,6 @@ import java.util.Set;
 
 /** A record representing a tile
  *
- * @author Jeanne
- * @author Guillaume
  * @param id the id of the tile
  * @param kind the kind of the tile
  * @param n the north side of the tile

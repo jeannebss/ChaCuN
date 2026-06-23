@@ -5,8 +5,6 @@ package ch.epfl.chacun;
  *
  * @param id the id of the animal
  * @param kind the kind of the animal
- * @author Jeanne
- * @author Guillaume
  */
 public record Animal(int id, Kind kind) {
 

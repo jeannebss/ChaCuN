@@ -9,8 +9,6 @@ import java.util.function.Predicate;
  * Contains the start, normal and menhir decks
  * Makes the decks immutable
  *
- * @author Jeanne
- * @author Guillaume
  * @param startTiles the start tiles
  * @param normalTiles the normal tiles
  * @param menhirTiles the menhir tiles

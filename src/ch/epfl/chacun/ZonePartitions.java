@@ -5,8 +5,6 @@ package ch.epfl.chacun;
  * The partitions are represented by ZonePartition records
  * The record is immutable
  *
- * @author Jeanne
- * @author Guillaume
  * @param forests the partition of the forests
  * @param meadows the partition of the meadows
  * @param rivers the partition of the rivers

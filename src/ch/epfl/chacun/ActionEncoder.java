@@ -4,8 +4,6 @@ import java.util.Comparator;
 
 /** Final class that encodes and decodes actions
  *
- * @author Jeanne
- * @author Guillaume
  */
 public final class ActionEncoder {
 

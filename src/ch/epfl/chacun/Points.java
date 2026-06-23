@@ -2,8 +2,6 @@ package ch.epfl.chacun;
 
 /** Represents the number of points for a given forest, river, meadow, river system, with logboat or raft
  *
- * @author Jeanne
- * @author Guillaume
  */
 public final class Points {
 

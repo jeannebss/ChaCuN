@@ -1,5 +1,4 @@
 package ch.epfl.chacun.gui.tests;/*
- *	Author:      Jeanne
  *	Date:        23/04/2024
  */
 

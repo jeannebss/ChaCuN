@@ -5,8 +5,6 @@ import java.util.stream.Stream;
 
 /** Record representing the state of a game of ChaCuN.
  *
- * @author Jeanne
- * @author Guillaume
  * @param players the list of players
  * @param tileDecks the tile decks
  * @param tileToPlace the tile to place

@@ -3,8 +3,6 @@ package ch.epfl.chacun;
 /** A record representing a position in a 2D grid
  * A position is represented by its x and y coordinates
  *
- * @author Jeanne
- * @author Guillaume
  */
 public record Pos(int x, int y){
 

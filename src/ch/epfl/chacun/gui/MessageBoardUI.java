@@ -14,8 +14,6 @@ import static ch.epfl.chacun.gui.ImageLoader.*;
 
 /** Final class that creates the message board UI
  *
- * @author Jeanne
- * @author Guillaume
  */
 public final class MessageBoardUI {
 

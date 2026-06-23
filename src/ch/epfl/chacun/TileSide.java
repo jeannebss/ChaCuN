@@ -8,8 +8,6 @@ import java.util.List;
  * The sides of the tiles are divided into 4 types: forest, meadow, lake and river
  * Each type of side has its own record class
  *
- * @author Jeanne
- * @author Guillaume
  */
 
 public sealed interface TileSide {

@@ -9,8 +9,6 @@ import java.util.Set;
  * Represents the board of the game
  * Immutable class
  *
- * @author Jeanne
- * @author Guillaume
  **/
 
 public final class Board {

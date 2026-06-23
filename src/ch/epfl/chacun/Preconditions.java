@@ -2,8 +2,6 @@ package ch.epfl.chacun;
 
 /** Utility class for checking preconditions
  *
- * @author Jeanne
- * @author Guillaume
  */
 public final class Preconditions {
 

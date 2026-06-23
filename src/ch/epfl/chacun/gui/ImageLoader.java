@@ -5,8 +5,6 @@ import javafx.scene.image.ImageView;
 
 /** Final class that loads the images of the game
  *
- * @author Jeanne
- * @author Guillaume
  */
 public final class ImageLoader {
 

@@ -6,8 +6,6 @@ import java.util.*;
  * This class is used to create the text that will be displayed to the players in French.
  * It implements the TextMaker interface.
  *
- * @author Jeanne
- * @author Guillaume
  */
 public final class TextMakerFr implements TextMaker {
 

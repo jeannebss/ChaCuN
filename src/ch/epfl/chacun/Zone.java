@@ -6,8 +6,6 @@ import java.util.List;
  *
  * The zones are divided into 4 types: forest, meadow, lake and river
  * Each type of zone has its own record class
- * @author Jeanne
- * @author Guillaume
  */
 public sealed interface Zone {
 

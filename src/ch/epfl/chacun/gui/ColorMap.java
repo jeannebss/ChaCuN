@@ -5,8 +5,6 @@ import javafx.scene.paint.Color;
 
 /** Final class that associates a color to a player
  *
- * @author Jeanne
- * @author Guillaume
  */
 
 public final class ColorMap {

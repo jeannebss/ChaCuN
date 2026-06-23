@@ -4,8 +4,6 @@ import java.util.*;
 
 /** A record representing a tile placed on the board
  *
- * @author Jeanne
- * @author Guillaume
  * @param tile the tile placed
  * @param placer the player who placed the tile
  * @param rotation the rotation of the tile

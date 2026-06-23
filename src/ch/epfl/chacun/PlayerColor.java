@@ -4,8 +4,6 @@ import java.util.List;
 
 /** An enumeration of the different colors a player can have.
  *
- * @author Jeanne
- * @author Guillaume
  */
 public enum PlayerColor {
 

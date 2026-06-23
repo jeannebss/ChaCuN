@@ -4,8 +4,6 @@ import java.util.*;
 
 /**Record representing the message board of the game.
  *
- * @author Jeanne
- * @author Guillaume
  * @param textMaker the textMaker used to generate the messages
  * @param messages the list of messages
  */

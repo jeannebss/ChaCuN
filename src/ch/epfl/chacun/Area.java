@@ -7,8 +7,6 @@ import java.util.stream.IntStream;
 /**
  * A record representing an area of a tile
  *
- * @author Jeanne
- * @author Guillaume
  * @param <Z> the type of the zone
  * @param zones the zones of the area
  * @param occupants the occupants of the area

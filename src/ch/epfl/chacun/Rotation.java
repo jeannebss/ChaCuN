@@ -4,8 +4,6 @@ import java.util.List;
 
 /** Enumeration of the four possible rotations
  *
- * @author Jeanne
- * @author Guillaume
  */
 public enum Rotation {
 

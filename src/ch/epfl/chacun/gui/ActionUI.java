@@ -15,8 +15,6 @@ import java.util.stream.IntStream;
 /**
  * Final class that represents the UI of the actions
  *
- * @author Jeanne
- * @author Guillaume
  */
 
 public final class ActionUI {

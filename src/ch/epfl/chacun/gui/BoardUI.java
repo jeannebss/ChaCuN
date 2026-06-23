@@ -24,8 +24,6 @@ import static ch.epfl.chacun.gui.ImageLoader.*;
 /**
  * Finale class of the user interface of the game board.
  * It creates the board of the game, with the tiles and the occupants.
- * @author Jeanne
- * @author Guillaume
  */
 
 public final class BoardUI {

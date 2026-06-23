@@ -8,8 +8,6 @@ import javafx.scene.shape.SVGPath;
 /**
  * Final class that creates the icon of the player's occupant
  *
- * @author Jeanne
- * @author Guillaume
  */
 public final class Icon {
 

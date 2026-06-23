@@ -2,8 +2,6 @@ package ch.epfl.chacun;
 
 /** Final class that encodes and decodes values in base 32
  *
- * @author Jeanne
- * @author Guillaume
  *
  */
 public final class Base32 {

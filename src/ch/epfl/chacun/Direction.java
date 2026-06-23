@@ -4,8 +4,6 @@ import java.util.List;
 
 /** The four cardinal directions.
  *
- * @author Jeanne
- * @author Guillaume
  */
 public enum Direction {
 

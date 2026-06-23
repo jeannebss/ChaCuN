@@ -4,8 +4,6 @@ import java.util.Objects;
 
 /** The class that represents an occupant
  *
- * @author Jeanne
- * @author Guillaume
  * @param kind the kind of the occupant
  * @param zoneId the id of the zone where the occupant is
  */

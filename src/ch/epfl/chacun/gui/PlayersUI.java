@@ -15,8 +15,6 @@ import java.util.*;
 /**
  * Final class that represents the UI of the players and their available occupants
  *
- * @author Jeanne
- * @author Guillaume
  */
 
 public final class PlayersUI {

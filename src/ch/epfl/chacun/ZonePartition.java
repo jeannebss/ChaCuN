@@ -8,8 +8,6 @@ import java.util.Set;
 /**
  * A record representing a partition of the zones of a tile
  *
- * @author Jeanne
- * @author Guillaume
  * @param <Z> the type of the zones
  * @param areas the areas of the partition
  */
