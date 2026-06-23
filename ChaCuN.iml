@@ -9,8 +9,8 @@
     </content>
     <orderEntry type="inheritedJdk" />
     <orderEntry type="sourceFolder" forTests="false" />
-    <orderEntry type="library" exported="" scope="TEST" name="junit.jupiter" level="application" />
-    <orderEntry type="library" exported="" name="OpenJFX 22" level="application" />
+    <orderEntry type="library" exported="" name="OpenJFX 22" level="project" />
     <orderEntry type="library" name="javafx-swt" level="application" />
+    <orderEntry type="library" name="junit.jupiter" level="project" />
   </component>
 </module>
